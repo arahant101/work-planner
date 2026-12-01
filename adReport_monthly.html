@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>유튜브 광고 월간 리포트</title>
+<style>
+:root{
+  --bg:#f5f5f8; --surface:#ffffff; --surface-2:#fafafb; --border:#e6e6ec;
+  --text:#1c1c22; --text-muted:#7a7a86; --text-light:#b0b0ba;
+  --hp:#2f80ed; --success:#0f7b6c; --danger:#eb5757; --warn:#f2994a;
+  --th-fill:#f1f1f3; --manual:#fff7db;
+  --radius:12px; --radius-sm:8px;
+  --font:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  --font-num:var(--font);
+  --shadow:0 1px 2px rgba(20,20,30,.04),0 4px 16px rgba(20,20,30,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:15.1px;line-height:1.55;padding-bottom:80px;}
+::selection{background:#cfe0fb;}
+h1,h2,h3{font-weight:800;letter-spacing:-.01em;}
+input,textarea,select,button{font-family:var(--font);}
+input,textarea{color:var(--text);}
+button{cursor:pointer;}
+
+/* ===== Topbar (mediaReport.html과 동일한 구성) ===== */
+.topbar{position:sticky; top:0; z-index:50; background:rgba(255,255,255,.85); backdrop-filter:blur(10px); border-bottom:1px solid var(--border);}
+.topbar-inner{max-width:1320px; margin:0 auto; padding:10px 22px; display:flex; align-items:center; gap:18px; flex-wrap:wrap;}
+.brand{display:flex; align-items:center; gap:10px; margin-right:auto;}
+.brand-text h1{font-size:17.3px;}
+.brand-text span{font-size:12.4px;color:var(--text-muted);}
+.doc-number{display:none;}
+.mode-badge{font-size:11.3px; color:#fff; background:var(--warn); border-radius:20px; padding:2px 9px; font-weight:700;}
+.period-picker{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--text-muted);}
+.period-picker input{border:1px solid var(--border);border-radius:7px;padding:6px 8px;font-size:13.5px;color:var(--text);background:var(--surface-2);}
+.period-label{font-size:12.4px;color:var(--text-light);margin-right:2px;white-space:nowrap;}
+.period-text{font-size:14px;color:var(--text);font-weight:700;min-width:96px;text-align:center;}
+.period-print-block{display:none;}
+.period-print-label,.print-date-label{display:none;}
+.week-nav-btn{padding:6px 10px; font-size:13px; white-space:nowrap;}
+.toolbar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.btn{border:1px solid var(--border); background:var(--surface); color:var(--text); padding:8px 14px; border-radius:8px; font-size:14px; font-weight:400; display:inline-flex; align-items:center; gap:6px; transition:.12s;}
+.btn:hover{background:var(--surface-2); border-color:#d5d5de;}
+.btn-primary{background:var(--text); color:#fff; border-color:var(--text);}
+.btn-primary:hover{background:#000;}
+.btn-small{padding:5px 11px; font-size:12.4px;}
+.btn-on{background:var(--text); color:#fff; border-color:var(--text);}
+
+/* ===== 상태 표시줄 ===== */
+.status-bar{max-width:1320px; margin:10px auto 0; padding:0 22px;}
+.status-inner{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12.4px; color:var(--text-muted); background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px 14px;}
+.status-inner b{color:var(--text); font-weight:600;}
+.st-chip{display:inline-block; padding:0 8px; border-radius:20px; font-size:11.9px; font-weight:600;}
+.st-none{background:#f0f0f3; color:#6b6b75;} .st-prov{background:#fff3e0; color:#9a5b00;} .st-rech{background:#e8f1fd; color:#1d5fb8;}
+.st-final{background:#e7f5f2; color:var(--success);} .st-err{background:#fdecec; color:#b42318;} .st-manual{background:#f4f0ff; color:#5b3fb8;}
+.error-banner{margin-top:8px; padding:9px 14px; border-radius:10px; background:#fdecec; color:#8f1d14; font-size:13px; border:1px solid #f6c9c9;}
+.edit-target{display:flex; gap:6px; align-items:center; margin-top:8px; font-size:12.4px; color:var(--text-muted);}
+
+/* ===== Layout ===== */
+.wrap{max-width:1320px;margin:0 auto;padding:14px 22px 40px;}
+.section{margin-bottom:16px;}
+.section-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.section-head h2{font-size:17.3px;}
+.section-head .eyebrow{font-size:10.8px; font-weight:400; letter-spacing:.09em; text-transform:uppercase; color:var(--text-light);}
+.section-desc{font-size:12.4px;color:var(--text-muted);margin-bottom:10px;}
+.card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow);}
+.pad{padding:12px 14px;}
+.sub-title{font-size:13.5px; font-weight:800; margin:12px 0 6px; display:flex; align-items:baseline; gap:6px;}
+.sub-title:first-child{margin-top:0;}
+.sub-title .cnt-badge{font-size:10.8px; font-weight:400; color:var(--text-light);}
+
+/* ===== 요약 카드 ===== */
+.summary-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+.summary-card{padding:11px 13px;}
+.summary-card label{font-size:11.3px;color:var(--text-muted);display:block;margin-bottom:3px;}
+.summary-card b{font-family:var(--font-num);font-size:20.5px;font-weight:400;display:block;line-height:1.25;}
+.summary-card .sub{font-size:11.3px;color:var(--text-light);margin-top:3px;}
+.delta-badge{font-size:11.9px;font-weight:400;padding:2px 8px;border-radius:20px;display:inline-flex;align-items:center;gap:3px;margin-top:6px;white-space:nowrap;}
+.delta-badge.good{color:var(--success);background:#e7f5f2;} .delta-badge.bad{color:var(--danger);background:#fdecec;}
+.delta-badge.neutral{color:#3d4f66;background:#edf1f6;} .delta-badge.flat,.delta-badge.na{color:var(--text-muted);background:var(--surface-2);}
+.d-good{color:var(--success);} .d-bad{color:var(--danger);} .d-neutral{color:#3d4f66;} .d-na{color:var(--text-light);}
+
+/* ===== 표 ===== */
+.table-wrap{overflow-x:auto;}
+table.dt{width:100%; border-collapse:collapse; font-size:12.4px;}
+table.dt th{background:var(--th-fill); text-align:left; font-size:11.3px; color:#55555f; font-weight:400; padding:6px 6px; border-bottom:1px solid var(--border); white-space:nowrap; vertical-align:bottom;}
+table.dt th.num, table.dt td.num{text-align:right;}
+table.dt td{padding:3px 4px; border-bottom:1px solid #f0f0f3; vertical-align:top;}
+table.dt td.lbl{padding:7px 6px 3px; white-space:nowrap;}
+table.dt td.lbl small{display:block; font-size:10.8px; color:var(--text-muted);}
+table.dt td.drv{font-family:var(--font-num); padding:7px 8px 3px 4px; white-space:nowrap; text-align:right;}
+table.dt td.muted{color:var(--text-muted);}
+table.dt tr.total td{background:var(--surface-2); border-top:1px solid #d9d9e0;}
+table.dt input, table.dt select{width:100%; min-width:0; border:1px solid transparent; background:transparent; border-radius:6px; padding:5px 6px; font-size:12.4px;}
+table.dt input.num{text-align:right; font-family:var(--font-num);}
+table.dt input::placeholder{color:#b9b9c2;}
+table.dt input:hover, table.dt input:focus, table.dt select:hover, table.dt select:focus{border-color:var(--border); background:var(--surface-2); outline:none;}
+table.dt input.src-manual{background:var(--manual);}
+.cmp{font-size:10.8px; color:var(--text-light); text-align:right; padding:0 6px 3px; white-space:nowrap; min-height:14px;}
+#campTable .cmp{white-space:normal; line-height:1.3;}
+.drv .cmp{padding-right:0;}
+.row-del{border:none; background:transparent; color:var(--text-light); font-size:13px; padding:3px 5px; border-radius:4px;}
+.row-del:hover{color:#fff; background:var(--danger);}
+.tag{display:inline-block; font-size:10.3px; border-radius:20px; padding:0 7px; border:1px solid var(--border); color:var(--text-muted); white-space:nowrap;}
+.add-row{margin-top:8px;}
+.legend-manual{display:inline-block; width:10px; height:10px; background:var(--manual); border:1px solid #e9dca8; border-radius:2px; vertical-align:-1px; margin-right:4px;}
+#campTable{min-width:1060px; table-layout:fixed;}
+
+/* ===== 퍼널 ===== */
+.funnel-row{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px;}
+.funnel-box{border:1px solid var(--border); border-radius:10px; padding:9px 11px; background:var(--surface);}
+.funnel-box h4{font-size:12.4px; margin-bottom:6px;}
+.fn-row{display:grid; grid-template-columns:96px 1fr; align-items:center; gap:6px; margin:2px 0;}
+.fn-label{font-size:11.3px; color:var(--text-muted); white-space:nowrap;}
+.fn-track{display:flex; align-items:center; gap:5px; min-width:0;}
+.fn-bar{height:16px; border-radius:3px; flex-shrink:0;}
+.fn-val{font-size:11.9px; font-family:var(--font-num); white-space:nowrap;}
+.fn-step{font-size:10.8px; color:var(--text-muted); padding-left:102px;}
+.fn-step b{font-weight:700; color:var(--text);}
+
+/* ===== 그래프 ===== */
+.chart-title{font-size:11.9px;color:var(--text-muted);margin-bottom:6px;}
+.svg-wrap svg{width:100%; height:auto; display:block;}
+.legend-row{display:flex;gap:14px;flex-wrap:wrap;font-size:11.3px;color:var(--text-muted);margin-top:6px;}
+.lg-box{display:inline-block; width:10px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:4px;}
+.lg-line{display:inline-block; width:18px; height:0; border-top:2.5px solid; vertical-align:middle; margin-right:4px;}
+.empty-note{font-size:12.4px;color:var(--text-light);padding:10px 2px;}
+
+/* ===== 집계 기준(고정 문구) ===== */
+.calc-note{margin-top:8px; padding:7px 10px; border-left:2px solid #d6d6de; background:var(--surface-2); border-radius:0 6px 6px 0;}
+.calc-note p{font-size:11.3px; color:var(--text-muted); line-height:1.55;}
+.calc-note p + p{margin-top:2px;}
+
+/* ===== 자동 점검 ===== */
+.an-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;}
+.an-col h4{font-size:12.4px; margin-bottom:6px; display:flex; align-items:center; gap:6px;}
+.an-col ul{list-style:none;}
+.an-col li{font-size:12.4px; padding:6px 9px; border-radius:7px; background:var(--surface-2); margin-bottom:5px; line-height:1.5;}
+.an-col.hyp li{background:#fff8ec;} .an-col.hold li{background:#f3f3f6; color:#55555f;}
+.k-chip{font-size:10.3px; border-radius:5px; padding:1px 6px; color:#fff;}
+.meet-box{margin-top:12px; border:1px solid var(--border); border-radius:10px; padding:10px 12px;}
+.meet-box h4{font-size:12.4px; margin:8px 0 3px;} .meet-box h4:first-child{margin-top:0;}
+.meet-box ul{padding-left:18px;} .meet-box li{font-size:12.4px; margin:2px 0;}
+
+/* ===== 변경 기록 ===== */
+.chg-form{display:grid; grid-template-columns:130px 110px 120px 1fr auto; gap:6px; margin-top:8px;}
+.chg-form input, .chg-form select{border:1px solid var(--border); border-radius:7px; padding:6px 8px; font-size:12.4px; background:var(--surface-2);}
+
+/* ===== 세부 분석(펼침) ===== */
+details.more{border:1px solid var(--border); border-radius:10px; padding:8px 12px; margin-bottom:8px; background:var(--surface);}
+details.more summary{cursor:pointer; font-size:13px; font-weight:700;}
+details.more summary small{font-weight:400; color:var(--text-muted); margin-left:6px;}
+details.more[open] summary{margin-bottom:8px;}
+
+/* ===== 메모 / 이력 ===== */
+.memo-area{width:100%; min-height:90px; border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:13.5px; line-height:1.6; resize:vertical; background:var(--surface);}
+.memo-area:focus{outline:none; border-color:#c9c9d3;}
+.memo-print{display:none; white-space:pre-wrap; font-size:12.4px; line-height:1.55;}
+.rev-list{font-size:12px; color:var(--text-muted); max-height:260px; overflow:auto;}
+.rev-list div{padding:3px 0; border-bottom:1px dashed #ececf0;}
+
+/* ===== Toast / 모달 ===== */
+.toast{position:fixed; bottom:26px; left:50%; transform:translateX(-50%); background:var(--text); color:#fff; padding:10px 20px; border-radius:20px; font-size:14px; box-shadow:0 6px 18px rgba(0,0,0,.2); z-index:999; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(-6px);}
+.hm-overlay{position:fixed; inset:0; background:rgba(20,20,26,.45); z-index:2000; display:flex; align-items:center; justify-content:center; padding:20px;}
+.hm-modal{background:#fff; border-radius:14px; padding:20px 22px; width:min(640px, 92vw); max-height:80vh; overflow:auto; box-shadow:0 24px 60px rgba(0,0,0,.35);}
+.hm-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;}
+.hm-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px; border:1px solid var(--border); border-radius:9px; margin-bottom:6px; font-size:13.5px;}
+
+/* ===== Print (A4 세로) ===== */
+@page{ size:A4 portrait; margin:11mm 9mm 13mm 9mm; }
+@page{ @bottom-right{ content: counter(page) "/" counter(pages); font-size:12px; color:#333; padding-bottom:2mm; } }
+@media print{
+  :root{ --text:#000; --text-muted:#333; --text-light:#555; --th-fill:#efefef; --manual:transparent; }
+  html, body{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .btn, .no-print, .toast, .hm-overlay{display:none !important;}
+  body{background:#fff; padding:0; font-size:12.6px;}
+  .wrap{max-width:100%; padding:0; margin-top:2mm;}
+  .status-bar{max-width:100%; padding:0; margin:4px 0 0;}
+  .status-inner{border-color:#ddd; padding:4px 8px; font-size:10.3px; gap:2px 12px;}
+  .card{box-shadow:none; border:1px solid #ddd;}
+  .section{margin-bottom:6px;}
+  .calc-note, .summary-card, table.dt tr, .funnel-box, .an-col li, .meet-box, svg{break-inside:avoid; page-break-inside:avoid;}
+  .funnel-row{grid-template-columns:repeat(3,1fr) !important;} .an-grid{grid-template-columns:repeat(3,1fr) !important;}
+  .fn-row{grid-template-columns:70px 1fr;} .fn-step{padding-left:76px;}
+  #detailsSection:not(.has-data){display:none;}
+  .section-head{margin-bottom:3px; break-after:avoid; page-break-after:avoid;}
+  .section-head h2{font-size:13.5px;}
+  .section-desc{display:none;}
+  .topbar{display:block !important; position:static !important; background:#fff; backdrop-filter:none; border-bottom:1px solid #ddd;}
+  .topbar-inner{padding:0 0 4px; gap:8px; flex-wrap:nowrap !important;}
+  .brand-text h1{font-size:12.5px; white-space:nowrap;} .brand-text span{font-size:8.3px; white-space:nowrap;}
+  .doc-number{display:inline-block !important; font-size:15.6px; color:#000; font-weight:800; align-self:flex-end; padding:1px 7px; background:#eef0f4; border-radius:4px; white-space:nowrap;}
+  .toolbar-actions, #cloudStatus, .mode-badge{display:none !important;}
+  .period-label, .period-picker input, .period-picker .btn, .period-text{display:none !important;}
+  .period-print-block{display:flex !important; flex-direction:column; align-items:flex-end; gap:2px;}
+  .period-print-label{display:inline !important; font-size:9.9px; color:var(--text-muted); white-space:nowrap;}
+  .print-date-label{display:inline !important; font-size:8.3px; color:var(--text-muted); white-space:nowrap;}
+  .summary-grid{grid-template-columns:repeat(5,1fr) !important; gap:4px !important;}
+  .summary-card{padding:5px 7px;} .summary-card b{font-size:15px;} .summary-card label{font-size:10px;} .summary-card .sub{font-size:9px;}
+  .delta-badge{font-size:9px; padding:1px 4px; margin-top:2px;}
+  .pad{padding:6px 8px;}
+  .table-wrap{overflow:visible;}
+  #campTable{min-width:0 !important;}
+  table.dt{font-size:9.6px;} table.dt th{font-size:8.8px; padding:3px 3px;} table.dt td{padding:0 2px;}
+  table.dt td.lbl{padding:3px 3px 0;} table.dt td.drv{padding:3px 3px 0 2px;}
+  table.dt input, table.dt select{padding:1px 2px !important; font-size:9.6px !important; -webkit-appearance:none; appearance:none; background-image:none !important;}
+  table.dt input::placeholder{color:#888;}
+  table.dt tr.empty-row{display:none;}
+  .cmp{font-size:8.3px; padding:0 2px 1px; min-height:0;}
+  .tag{font-size:8px; padding:0 4px;}
+  .funnel-row{gap:4px; margin-top:4px;} .funnel-box{padding:3px 6px;} .fn-bar{height:10px;} .fn-label,.fn-val{font-size:9.3px;} .fn-step{font-size:8.6px;}
+  .an-grid{gap:4px;} .an-col li{font-size:9.6px; padding:2px 6px; margin-bottom:2px;}
+  .meet-box{margin-top:4px; padding:4px 8px;} .meet-box li{font-size:9.6px;}
+  .calc-note{margin-top:4px; padding:3px 7px;} .calc-note p{font-size:8.4px; line-height:1.4;}
+  .legend-row{font-size:9.3px; margin-top:2px;}
+  details.more{border:none; padding:0; margin:0;} details.more:not(.has-data){display:none;} details.more summary{font-size:10.5px;}
+  .memo-area{display:none !important;} .memo-print{display:block !important; font-size:10px;}
+  .memo-print:empty::before{content:'—';}
+  .chg-form{display:none !important;}
+}
+@media (max-width:1100px){ .summary-grid{grid-template-columns:repeat(3,1fr);} .an-grid{grid-template-columns:1fr;} .funnel-row{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-text">
+        <h1>유튜브 광고 월간 리포트</h1>
+        <span>BMD팀 허서윤PD</span>
+      </div>
+      <span class="doc-number" id="docNumber"></span>
+      <span class="mode-badge no-print" id="modeBadge" style="display:none"></span>
+    </div>
+    <div class="period-picker" id="periodPicker"></div>
+    <div class="toolbar-actions">
+      <button class="btn" onclick="openHistoryManager()" title="저장된 이력을 확인합니다">🗂 이력 관리</button>
+      <button class="btn" onclick="window.print()">🖨 인쇄</button>
+      <button class="btn" onclick="savePDF()">📄 PDF로 저장</button>
+      <button class="btn btn-primary" onclick="saveNow(true)">💾 저장</button>
+      <span id="cloudStatus" style="font-size:11px;color:#9b9a97;margin-left:6px;white-space:nowrap;">☁ 연결 중...</span>
+    </div>
+  </div>
+</div>
+
+<div class="status-bar"><div class="status-inner" id="statusInner"></div><div id="errorBanner"></div><div id="editTarget" class="edit-target no-print"></div></div>
+
+<div class="wrap">
+  <div class="section">
+    <div class="section-head"><span class="eyebrow">SUMMARY</span><h2 id="summaryTitle">요약</h2></div>
+    <div class="summary-grid" id="summaryGrid"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="eyebrow">01</span><h2>캠페인별 성과 · 예산</h2></div>
+    <p class="section-desc">Google Ads 캠페인 기준. 목표가 다른 캠페인의 전환은 따로 계산합니다. <span class="legend-manual"></span>노란 칸은 수동 입력값(자동 갱신 시 유지)</p>
+    <div class="card pad">
+      <div class="table-wrap"><table class="dt" id="campTable"></table></div>
+      <button class="btn btn-small add-row no-print" onclick="addCampaign()">＋ 캠페인 추가</button>
+      <div class="sub-title">예산 현황 <span class="cnt-badge" id="budgetAsOf"></span></div>
+      <div class="table-wrap"><table class="dt" id="budgetTable"></table></div>
+      <div class="calc-note">
+        <p>※ 클릭률 = 클릭 ÷ 노출 × 100 / 클릭당 비용 = 비용 ÷ 클릭 / 조회당 비용 = 비용 ÷ 조회 / 전환당 비용 = 비용 ÷ 전환 — 목표(상담·구독)가 다른 캠페인의 전환과 전환당 비용은 합쳐 계산하지 않음.</p>
+        <p>※ 구독 목표 캠페인의 전환은 Google Ads가 광고 기여로 집계한 구독이며, 채널 전체 순증 구독자와 다른 지표임. 분모가 0이면 "산출 불가", 값이 없으면 "미수집"으로 표시.</p>
+        <p>※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="eyebrow">02</span><h2>홈페이지 유입 · 상담 단계</h2></div>
+    <p class="section-desc">구글 애널리틱스(GA4) 사용자 기준. 상담 단계는 같은 사용자가 방문 → 작성 시작 → 제출 순서로 진행한 인원(유입경로 탐색 기준)이며, 이벤트 발생 횟수가 아닙니다.</p>
+    <div class="card pad">
+      <div class="table-wrap"><table class="dt" id="gaTable"></table></div>
+      <div class="funnel-row" id="funnelRow"></div>
+      <div class="calc-note">
+        <p>※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.</p>
+        <p>※ 전체 유입 = 중복 제거 전체 사용자 / 광고 유입 = yt01로 식별된 인스트림 광고 유입 세션의 사용자 / 광고 외 유입 = yt01로 식별되지 않은 세션의 사용자(순수 자연 유입과 구분) / 작성 시작률 = 작성 시작자 ÷ 상담 페이지 방문자 × 100 / 작성 완료율 = 정상 제출자 ÷ 작성 시작자 × 100 / 최종 신청률 = 정상 제출자 ÷ 상담 페이지 방문자 × 100 / 테스트 신청 제외 / 방문 횟수와 방문자 수는 다른 지표</p>
+        <p id="periodUserNote">※ 기간별 사용자 수와 상담 단계별 인원은 해당 기간 전체를 GA4에서 따로 조회한 값이며, 주간 값을 더하지 않음.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="eyebrow">03</span><h2>성과 구분 · 참고 지표</h2></div>
+    <p class="section-desc">광고 전환, 사이트 제출 기록, 실제 고객 접수, 유효 문의, 계약을 서로 다른 지표로 나눠 봅니다. 테스트는 실제 성과에서 제외합니다.</p>
+    <div class="card pad">
+      <div class="table-wrap"><table class="dt" id="outTable"></table></div>
+      <div class="calc-note">
+        <p>※ Google Ads 광고 전환은 광고 클릭 후 30일 안의 제출까지 나중에 추가될 수 있음(전환 인정 기간). GA4 제출 기록은 사이트에서 측정된 제출 완료이며, 아임웹 실제 고객 접수와 다를 수 있음 — 테스트·중복 여부를 대조해 확인.</p>
+        <p>※ 아임웹 방문 횟수는 방문 수(세션) 기준의 참고 지표이며, GA4 사용자 수와 섞어 비교하지 않음.</p>
+        <p>※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="eyebrow">04</span><h2 id="trendTitle">비용 · 전환 추이</h2></div>
+    <div class="card pad">
+      <div class="chart-title" id="trendDesc"></div>
+      <div class="svg-wrap" id="trendChart"></div>
+      <div class="legend-row">
+        <span><span class="lg-box" style="background:#c9d3e0"></span>총 광고비(원, 왼쪽 축)</span>
+        <span><span class="lg-line" style="border-color:#ff0000"></span>광고 기여 구독(오른쪽 축)</span>
+        <span><span class="lg-line" style="border-color:#2f80ed"></span>상담 광고 전환(오른쪽 축)</span>
+        <span><span class="lg-line" style="border-color:#1c1c22;border-top-style:dashed"></span>GA4 정상 제출자(오른쪽 축)</span>
+      </div>
+      <div class="calc-note">
+        <p>※ 진행 중인 기간(*)은 현재까지의 누적 실적임. 최근 기간은 잠정치이며 재조회로 바뀔 수 있음.</p>
+        <p>※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="eyebrow">05</span><h2>자동 점검 · 회의용 요약</h2></div>
+    <p class="section-desc">확인된 사실, 점검이 필요한 가설, 표본이 적어 판단을 보류한 항목을 나눠 보여줍니다. 판단 기준은 설계의뢰(실제 상담)입니다.</p>
+    <div class="card pad">
+      <div class="an-grid" id="anGrid"></div>
+      <div class="meet-box" id="meetBox"></div>
+      <div class="no-print" style="margin-top:8px"><button class="btn btn-small" onclick="copyMeeting()">📋 회의용 요약 복사</button></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="eyebrow">06</span><h2>설정 변경 기록</h2></div>
+    <p class="section-desc">예산·입찰 전략·타겟팅·소재·도착 페이지 등 변경 사항 (이 기간에 해당하는 기록만 표시)</p>
+    <div class="card pad">
+      <div class="table-wrap"><table class="dt" id="chgTable"></table></div>
+      <div class="chg-form no-print">
+        <input type="date" id="chgDate">
+        <select id="chgCode"></select>
+        <select id="chgCat"><option>예산</option><option>입찰 전략</option><option>타겟팅</option><option>소재</option><option>도착 페이지</option><option>기타</option></select>
+        <input type="text" id="chgText" placeholder="변경 내용 (예: 총예산 300,000 → 350,000원)">
+        <button class="btn btn-small" onclick="addChangeFromForm()">＋ 기록 추가</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="detailsSection">
+    <div class="section-head"><span class="eyebrow">07</span><h2>세부 분석</h2></div>
+    <p class="section-desc">필요할 때 펼쳐서 확인합니다. 값이 있는 항목만 인쇄됩니다.</p>
+    <div id="detailsBox"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="eyebrow">08</span><h2>메모</h2></div>
+    <p class="section-desc">수동 메모 — 자동 갱신 때 지워지거나 바뀌지 않습니다.</p>
+    <div class="card pad">
+      <textarea class="memo-area" id="memo" placeholder="특이사항, 회의 결정 사항 등" oninput="onMemoInput(this)"></textarea>
+      <div class="memo-print" id="memoPrint"></div>
+    </div>
+  </div>
+
+  <div class="section no-print">
+    <details class="more"><summary>수정 이력 <small id="revCount"></small></summary><div class="rev-list" id="revList"></div></details>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="hm-overlay no-print" id="hmOverlay" style="display:none;">
+  <div class="hm-modal">
+    <div class="hm-head"><h3>저장된 이력</h3><button type="button" class="btn" onclick="closeHistoryManager()">닫기</button></div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">내용이 있는 기간만 이력과 문서번호 계산에 포함됩니다.</p>
+    <div id="hmList"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script>
+/* ===================================================================
+   로그인 (2026-12-01 추가)
+   · 저장소: 회사 계정(arahant101)의 Firebase 프로젝트 inho-work-planner
+   · 승인된 Google 계정만 읽고 쓸 수 있습니다(Firestore 보안 규칙에서 관리).
+   · 처음 한 번 로그인하면 이 브라우저에서는 로그인이 유지됩니다.
+=================================================================== */
+window.authGate = (function(){
+  let promise = null;
+  const css = '#authOverlay{position:fixed;inset:0;z-index:99990;background:rgba(245,245,248,.96);display:flex;align-items:center;justify-content:center;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}'
+    + '#authOverlay .ab{background:#fff;border:1px solid #e6e6ec;border-radius:14px;padding:26px 28px;width:min(420px,90vw);box-shadow:0 8px 30px rgba(20,20,30,.08);text-align:center}'
+    + '#authOverlay h3{font-size:17px;margin:0 0 6px}#authOverlay p{font-size:13px;color:#6b6b75;margin:0 0 16px;line-height:1.6}'
+    + '#authOverlay button{border:1px solid #1c1c22;background:#1c1c22;color:#fff;border-radius:8px;padding:10px 18px;font-size:14px;cursor:pointer}'
+    + '#authOverlay .ae{color:#c0392b;font-size:12.4px;margin-top:10px;min-height:16px}'
+    + '#authBadge{position:fixed;left:10px;bottom:10px;z-index:9990;font-size:11px;color:#7a7a86;background:rgba(255,255,255,.9);border:1px solid #e6e6ec;border-radius:20px;padding:3px 10px;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}'
+    + '#authBadge a{color:#7a7a86;cursor:pointer;text-decoration:underline;margin-left:6px}'
+    + '@media print{#authBadge,#authOverlay{display:none !important}}';
+  function addStyle(){ if(document.getElementById('authStyle')) return; const s = document.createElement('style'); s.id = 'authStyle'; s.textContent = css; document.head.appendChild(s); }
+  function overlay(msg, err){
+    addStyle(); let o = document.getElementById('authOverlay');
+    if(!o){ o = document.createElement('div'); o.id = 'authOverlay'; document.body.appendChild(o); }
+    o.innerHTML = '<div class="ab"><h3>로그인이 필요합니다</h3><p>' + msg + '</p><button type="button" id="authBtn">Google 계정으로 로그인</button><div class="ae">' + (err || '') + '</div></div>';
+    document.getElementById('authBtn').onclick = login;
+  }
+  function hideOverlay(){ const o = document.getElementById('authOverlay'); if(o) o.remove(); }
+  function badge(user){
+    addStyle(); let b = document.getElementById('authBadge');
+    if(!b){ b = document.createElement('div'); b.id = 'authBadge'; document.body.appendChild(b); }
+    b.innerHTML = '👤 ' + user.email + '<a id="authOut">로그아웃</a>';
+    document.getElementById('authOut').onclick = () => firebase.auth().signOut().then(() => location.reload());
+  }
+  function login(){
+    const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
+    firebase.auth().signInWithPopup(p).catch(e => {
+      if(e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) return firebase.auth().signInWithRedirect(p);
+      overlay('회사에서 승인한 Google 계정으로 로그인하세요.', '로그인 실패: ' + (e && e.code ? e.code : e));
+    });
+  }
+  return function(){
+    if(promise) return promise;
+    promise = new Promise(resolve => {
+      if(!firebase.apps.length) firebase.initializeApp(_firebaseConfig);
+      firebase.auth().onAuthStateChanged(async user => {
+        if(!user){ overlay('회사에서 승인한 Google 계정으로 로그인하세요.<br>처음 한 번만 로그인하면 이 브라우저에서는 유지됩니다.'); return; }
+        try{
+          await firebase.firestore().collection('_access').doc('check').get(); // 권한 확인(문서가 없어도 읽기 권한만 확인)
+        }catch(e){
+          if(e && e.code === 'permission-denied'){
+            overlay(user.email + ' 계정은 접근 권한이 없습니다.<br>승인된 계정으로 다시 로그인하세요.');
+            const btn = document.getElementById('authBtn'); btn.textContent = '다른 계정으로 로그인';
+            btn.onclick = () => firebase.auth().signOut().then(login);
+            return;
+          }
+        }
+        hideOverlay(); badge(user); resolve(user);
+      });
+    });
+    return promise;
+  };
+})();
+</script>
+
+<script>
+/* ===================================================================
+   설정 — 리포트 종류와 저장소
+   · mediaReport.html과 같은 Firebase 프로젝트, 컬렉션은 ad_report_store.
+   · ?local=1  → 이 브라우저(localStorage)에만 저장 (공개 저장소에 쓰지 않는 시험용)
+   · ?col=test → ad_report_store_test 컬렉션 (가짜 값 시험용)
+=================================================================== */
+const KIND = 'monthly';
+const KINDS = {
+  weekly:    {name:'주간', unit:'주',   cmp:'전주',   prefix:'hist_', chartN:8, todayBtn:'이번 주'},
+  monthly:   {name:'월간', unit:'월',   cmp:'전월',   prefix:'m_',    chartN:6, todayBtn:'이번 달'},
+  quarterly: {name:'분기', unit:'분기', cmp:'전분기', prefix:'q_',    chartN:4, todayBtn:'이번 분기'},
+  yearly:    {name:'연간', unit:'연',   cmp:'전년',   prefix:'y_',    chartN:3, todayBtn:'올해'},
+};
+const KI = KINDS[KIND];
+const IS_WEEKLY = KIND === 'weekly';
+const PARAMS = new URLSearchParams(window.__AD_PARAMS__ || location.search);
+const LOCAL_MODE = PARAMS.get('local') === '1';
+const FS_COL = PARAMS.get('col') === 'test' ? 'ad_report_store_test' : 'ad_report_store';
+const LS_PREFIX = 'adrep_local::' + FS_COL + '::';
+const CONVERSION_WINDOW_DAYS = 30;   // Google Ads 전환 인정 기간(전환 액션 설정값으로 확인 필요)
+const PROVISIONAL_DAYS = 3;          // 기간 종료 후 이 일수 안에 조회한 값은 잠정
+const SAMPLE = {visitors:30, starters:10, conv:10, clicks:100, users:30, impressions:1000};
+
+const _firebaseConfig = {
+  apiKey: "AIzaSyBplhhL7AsqF9AjRNEfqDJYGoVzEcIJCvk",
+  authDomain: "inho-work-planner.firebaseapp.com",
+  projectId: "inho-work-planner",
+  storageBucket: "inho-work-planner.firebasestorage.app",
+  messagingSenderId: "424108801875",
+  appId: "1:424108801875:web:6f4373f038a73d81d8aba6"
+};
+let _db = null;
+function getDb(){ if(_db) return _db; if(!firebase.apps.length) firebase.initializeApp(_firebaseConfig); _db = firebase.firestore(); return _db; }
+async function storeGet(key){
+  if(LOCAL_MODE){ const s = localStorage.getItem(LS_PREFIX + key); return s ? JSON.parse(s) : null; }
+  const snap = await getDb().collection(FS_COL).doc(key).get(); return snap.exists ? snap.data().v : null;
+}
+async function storeSet(key, value){
+  try{
+    if(LOCAL_MODE){ localStorage.setItem(LS_PREFIX + key, JSON.stringify(value)); return true; }
+    await getDb().collection(FS_COL).doc(key).set({v: JSON.parse(JSON.stringify(value))}); return true;
+  }catch(e){ console.error(e); return false; }
+}
+async function storeList(prefix){
+  if(LOCAL_MODE){
+    return Object.keys(localStorage).filter(k => k.startsWith(LS_PREFIX + prefix))
+      .map(k => ({id: k.slice(LS_PREFIX.length), v: JSON.parse(localStorage.getItem(k))}));
+  }
+  const snap = await getDb().collection(FS_COL)
+    .where(firebase.firestore.FieldPath.documentId(), '>=', prefix)
+    .where(firebase.firestore.FieldPath.documentId(), '<', prefix + '').get();
+  return snap.docs.map(d => ({id: d.id, v: d.data().v}));
+}
+async function storeDelete(key){
+  try{ if(LOCAL_MODE){ localStorage.removeItem(LS_PREFIX + key); return true; } await getDb().collection(FS_COL).doc(key).delete(); return true; }
+  catch(e){ console.error(e); return false; }
+}
+function setCloudStatus(text, isError){
+  const el = document.getElementById('cloudStatus'); if(!el) return;
+  el.textContent = text; el.style.color = isError ? '#c0392b' : '#9b9a97';
+}
+
+/* ===================================================================
+   날짜 유틸
+=================================================================== */
+const pad2 = n => String(n).padStart(2,'0');
+function ymd(y,m,d){ return `${y}-${pad2(m)}-${pad2(d)}`; }
+function parseD(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function fmtD(d){ return ymd(d.getFullYear(), d.getMonth()+1, d.getDate()); }
+function addDays(s, n){ const d = parseD(s); d.setDate(d.getDate()+n); return fmtD(d); }
+function diffDays(a, b){ return Math.round((parseD(b) - parseD(a)) / 86400000); }   // b - a
+function todayStr(){ return fmtD(new Date()); }
+function yesterdayStr(){ return addDays(todayStr(), -1); }
+function dim(y,m){ return new Date(y, m, 0).getDate(); }
+function md(s){ if(!s) return ''; const [,m,d] = s.split('-'); return `${Number(m)}/${Number(d)}`; }
+function dot(s){ if(!s) return ''; const [y,m,d] = s.split('-'); return `${y}. ${m}. ${d}.`; }
+function minS(a,b){ return a < b ? a : b; }
+function maxS(a,b){ return a > b ? a : b; }
+
+/* ===================================================================
+   기간 — 주간 화~월 / 월간 1일~말일 / 분기 1~3·4~6·7~9·10~12월 / 연간 1/1~12/31
+=================================================================== */
+function makePeriod(start){
+  const [y,m] = start.split('-').map(Number);
+  if(KIND === 'weekly'){
+    const end = addDays(start, 6);
+    return {start, end, key:'hist_' + end, label:`${dot(start)} ~ ${dot(end)}`, short:`${md(start)}~${md(end)}`};
+  }
+  if(KIND === 'monthly'){
+    return {start:ymd(y,m,1), end:ymd(y,m,dim(y,m)), key:`m_${y}-${pad2(m)}`, label:`${y}년 ${m}월`, short:`${String(y).slice(2)}.${pad2(m)}`};
+  }
+  if(KIND === 'quarterly'){
+    const q = Math.floor((m-1)/3) + 1, sm = (q-1)*3 + 1, em = sm + 2;
+    return {start:ymd(y,sm,1), end:ymd(y,em,dim(y,em)), key:`q_${y}-Q${q}`, label:`${y}년 ${q}분기`, short:`${y} Q${q}`};
+  }
+  return {start:ymd(y,1,1), end:ymd(y,12,31), key:`y_${y}`, label:`${y}년`, short:`${y}`};
+}
+function periodContaining(dateStr){
+  if(KIND === 'weekly'){ const d = parseD(dateStr); const back = (d.getDay() + 5) % 7; return makePeriod(addDays(dateStr, -back)); } // 화요일 시작
+  return makePeriod(dateStr);
+}
+function shiftPeriod(p, dir){
+  if(KIND === 'weekly') return makePeriod(addDays(p.start, 7*dir));
+  const [y,m] = p.start.split('-').map(Number);
+  const step = KIND === 'monthly' ? 1 : KIND === 'quarterly' ? 3 : 12;
+  const t = new Date(y, m-1 + step*dir, 1);
+  return makePeriod(ymd(t.getFullYear(), t.getMonth()+1, 1));
+}
+function periodFromKey(key){
+  if(key.startsWith('hist_')) return makePeriod(addDays(key.slice(5), -6));
+  if(key.startsWith('m_')) return makePeriod(key.slice(2) + '-01');
+  if(key.startsWith('q_')){ const [y,q] = key.slice(2).split('-Q').map(Number); return makePeriod(ymd(y,(q-1)*3+1,1)); }
+  if(key.startsWith('y_')) return makePeriod(key.slice(2) + '-01-01');
+  return null;
+}
+/* 기본 기간: 주간은 mediaReport와 같이 '전주 화요일 ~ 가장 최근 월요일', 나머지는 어제가 속한 기간 */
+function defaultPeriod(){
+  if(KIND === 'weekly'){ const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return makePeriod(addDays(fmtD(d), -6)); }
+  return periodContaining(yesterdayStr());
+}
+function expectedAsOf(p){ return minS(p.end, yesterdayStr()); }
+function isInProgress(p, asOf){ return (asOf || expectedAsOf(p)) < p.end; }
+/* 비교 기간: 진행 중이면 직전 기간의 같은 경과 일수, 끝난 기간이면 직전 기간 전체 */
+function compareRange(p, asOf){
+  const prev = shiftPeriod(p, -1);
+  asOf = asOf || expectedAsOf(p);
+  if(asOf >= p.end) return {start:prev.start, end:prev.end, full:true};
+  if(asOf < p.start) return {start:prev.start, end:prev.start, full:false, notStarted:true};
+  const elapsed = diffDays(p.start, asOf) + 1;
+  return {start:prev.start, end:minS(addDays(prev.start, elapsed-1), prev.end), full:false};
+}
+
+/* ===================================================================
+   데이터 구조
+=================================================================== */
+const DEFAULT_CAMPAIGNS = [
+  {name:'인스트림1', code:'yt01', goal:'상담'},
+  {name:'인피드1',   code:'yt02', goal:'구독'},
+];
+const GOAL_CONV = {'상담':'리드(설계의뢰 폼 제출)', '구독':'YouTube 채널 구독', '':'전환 종류 미지정'};
+const CAMP_NUM = ['cost','impressions','clicks','views','conversions','followViews'];
+const SEGS = [
+  {k:'all',     label:'전체 유입',    note:'중복 제거'},
+  {k:'yt01',    label:'광고 유입',    note:'yt01'},
+  {k:'nonYt01', label:'광고 외 유입', note:'yt01 아닌 세션'},
+];
+const SEG_NUM = ['users','visitors','starters','submits'];
+const DETAIL_TYPES = {
+  viewDrop:  {label:'시청 구간별 이탈',     cols:[['p25','25% 시청률'],['p50','50% 시청률'],['p75','75% 시청률'],['p100','100% 시청률']], t:'dec'},
+  age:       {label:'연령별',               cols:[['impressions','노출'],['clicks','클릭'],['views','조회'],['cost','비용'],['conversions','전환']], t:'num', hasLabel:true},
+  device:    {label:'기기별',               cols:[['impressions','노출'],['clicks','클릭'],['views','조회'],['cost','비용'],['conversions','전환']], t:'num', hasLabel:true},
+  placement: {label:'게재 위치별',          cols:[['impressions','노출'],['clicks','클릭'],['views','조회'],['cost','비용'],['conversions','전환']], t:'num', hasLabel:true},
+  sitelink:  {label:'사이트링크별',         cols:[['impressions','노출'],['clicks','클릭']], t:'num', hasLabel:true},
+};
+function emptySeg(){ return {users:'', visitors:'', starters:'', submits:'', tests:''}; }
+function emptyCampaign(b){ b = b || {}; return {name:b.name||'', code:b.code||'', goal:b.goal||'', cost:'', impressions:'', clicks:'', views:'', conversions:'', followViews:''}; }
+function emptyDataset(){
+  return {campaigns:[], ga:{all:emptySeg(), yt01:emptySeg(), nonYt01:emptySeg()},
+    outcomes:{imwebInquiries:'', imwebTests:'', validInquiries:'', contracts:''},
+    youtube:{netSubs:''}, imweb:{visits:'', visitsYoutube:''}};
+}
+function emptyDoc(p){
+  return {schema:2, kind:KIND, key:p.key, period:{start:p.start, end:p.end},
+    data:emptyDataset(), compare: IS_WEEKLY ? null : emptyDataset(),
+    campaignStatus:{}, details:{viewDrop:[], age:[], device:[], placement:[], sitelink:[]},
+    meta:{source:'', queryStart:'', queryEnd:'', compareStart:'', compareEnd:'', lastFetchedAt:'', lastFetchOk:null, lastError:'', lastErrorAt:'', fetchCount:0},
+    src:{}, revisions:[], memo:''};
+}
+function normDataset(d){
+  const o = emptyDataset(); if(!d) return o;
+  o.campaigns = (Array.isArray(d.campaigns) ? d.campaigns : []).map(c => Object.assign(emptyCampaign(), c));
+  SEGS.forEach(s => o.ga[s.k] = Object.assign(emptySeg(), d.ga && d.ga[s.k]));
+  o.outcomes = Object.assign(o.outcomes, d.outcomes); o.youtube = Object.assign(o.youtube, d.youtube); o.imweb = Object.assign(o.imweb, d.imweb);
+  return o;
+}
+function normalizeDoc(v, key){
+  const p = periodFromKey(key); if(!p || !v) return null;
+  const d = emptyDoc(p);
+  if(v.schema !== 2) return d; // 이전 형식(v1)은 무시
+  d.data = normDataset(v.data);
+  d.compare = IS_WEEKLY ? null : normDataset(v.compare);
+  d.campaignStatus = v.campaignStatus || {};
+  Object.keys(d.details).forEach(k => d.details[k] = Array.isArray(v.details && v.details[k]) ? v.details[k] : []);
+  d.meta = Object.assign(d.meta, v.meta); d.src = v.src || {}; d.revisions = Array.isArray(v.revisions) ? v.revisions : []; d.memo = v.memo || '';
+  return d;
+}
+
+/* ===================================================================
+   숫자 유틸 — 빈칸은 '미수집', 0은 확인된 0
+=================================================================== */
+function escH(s){ return (s===null||s===undefined ? '' : String(s)).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function isBlank(v){ return v===undefined || v===null || String(v).trim()===''; }
+function cleanNum(v, signed){
+  if(v===undefined || v===null) return '';
+  let s = String(v).trim(); const neg = signed && /^[-−]/.test(s);
+  s = s.replace(/[^0-9.]/g,''); if(!s) return '';
+  const parts = s.split('.'); s = parts[0] + (parts.length > 1 ? '.' + parts.slice(1).join('') : '');
+  return (neg ? '-' : '') + s;
+}
+function num(v){ if(isBlank(v)) return null; const n = Number(String(v).replace(/[^0-9.\-]/g,'')); return isFinite(n) ? n : null; }
+function fmtN(n, d){ return (n===null||n===undefined||!isFinite(n)) ? '미수집' : n.toLocaleString('en-US', {maximumFractionDigits: d===undefined ? 2 : d}); }
+function fmtVal(v){ const n = num(v); return n === null ? '' : n.toLocaleString('en-US', {maximumFractionDigits:2}); }
+function u(n, unit){ return (n===null||n===undefined||!isFinite(n)) ? '미수집' : n.toLocaleString('en-US', {maximumFractionDigits:2}) + unit; }
+function won(n){ return (n===null||n===undefined||!isFinite(n)) ? '미수집' : Math.round(n).toLocaleString('en-US') + '원'; }
+/* 비율·단가: 분자/분모가 없으면 '미수집', 분모가 0이면 '산출 불가' */
+function ratio(n, d){ if(n===null || n===undefined || d===null || d===undefined) return {v:null, why:'미수집'}; if(d === 0) return {v:null, why:'산출 불가'}; return {v:n/d, why:''}; }
+function pctTxt(n, d, digits){ const r = ratio(n, d); return r.v === null ? r.why : (r.v*100).toFixed(digits===undefined ? 1 : digits) + '%'; }
+function perTxt(cost, cnt){ const r = ratio(cost, cnt); return r.v === null ? r.why : won(r.v); }
+function rate(n, d){ const r = ratio(n, d); return r.v === null ? null : r.v * 100; }
+function sumN(arr){ let s = null; arr.forEach(v => { if(v !== null && v !== undefined) s = (s||0) + v; }); return s; }
+
+/* ===================================================================
+   경로 접근 — 'data.campaigns.yt01.cost' 처럼 캠페인은 코드로 찾음
+=================================================================== */
+function getPath(obj, path){
+  const ks = path.split('.'); let o = obj;
+  for(let i = 0; i < ks.length; i++){
+    if(o === null || o === undefined) return undefined;
+    if(ks[i] === 'campaigns' && Array.isArray(o.campaigns)){ const code = ks[++i]; o = o.campaigns.find(c => String(c.code).toLowerCase() === String(code).toLowerCase()); continue; }
+    o = o[ks[i]];
+  }
+  return o;
+}
+function setPath(obj, path, val){
+  const ks = path.split('.'); let o = obj;
+  for(let i = 0; i < ks.length - 1; i++){
+    if(ks[i] === 'campaigns' && Array.isArray(o.campaigns)){
+      const code = ks[++i];
+      let c = o.campaigns.find(x => String(x.code).toLowerCase() === String(code).toLowerCase());
+      if(!c){ c = emptyCampaign({code}); o.campaigns.push(c); }
+      o = c; continue;
+    }
+    if(o[ks[i]] === undefined || o[ks[i]] === null) o[ks[i]] = {};
+    o = o[ks[i]];
+  }
+  o[ks[ks.length - 1]] = val;
+}
+function pathType(path){
+  if(/\.netSubs$/.test(path)) return 'signed';
+  if(/\.(name|code|goal)$/.test(path) || /Date$/.test(path)) return 'text';
+  return 'num';
+}
+function normVal(path, v){ const t = pathType(path); return t === 'text' ? String(v === null || v === undefined ? '' : v).trim() : cleanNum(v, t === 'signed'); }
+
+/* ===================================================================
+   상태
+=================================================================== */
+let docs = {};          // key -> doc (이 종류의 저장된 리포트)
+let changelog = {items:[]};
+let period = null, doc = null;
+let editRoot = 'data';  // 기간 리포트에서 입력 대상: data(이번 기간) / compare(비교 기간)
+let _ready = false, _saveTimer = null, _resolveReady;
+window.adReportReady = new Promise(r => _resolveReady = r);
+
+function reportHasContent(d){
+  if(!d) return false;
+  const ds = [d.data, d.compare].filter(Boolean);
+  for(const x of ds){
+    if(x.campaigns.some(c => CAMP_NUM.some(k => !isBlank(c[k])))) return true;
+    if(SEGS.some(s => Object.values(x.ga[s.k]).some(v => !isBlank(v)))) return true;
+    if([x.outcomes, x.youtube, x.imweb].some(o => Object.values(o).some(v => !isBlank(v)))) return true;
+  }
+  if(Object.values(d.campaignStatus || {}).some(s => Object.values(s).some(v => !isBlank(v)))) return true;
+  if(d.memo && d.memo.trim()) return true;
+  if(Object.values(d.details || {}).some(a => a.length)) return true;
+  return false;
+}
+function lastCampaigns(beforeStart){
+  let src = null;
+  Object.values(docs).forEach(d => { if(d.period.start < beforeStart && d.data.campaigns.length && (!src || d.period.start > src.period.start)) src = d; });
+  return (src ? src.data.campaigns : DEFAULT_CAMPAIGNS).map(c => emptyCampaign({name:c.name, code:c.code, goal:c.goal}));
+}
+function loadPeriod(p){
+  period = p;
+  doc = docs[p.key] ? docs[p.key] : (() => { const d = emptyDoc(p); d.data.campaigns = lastCampaigns(p.start); if(d.compare) d.compare.campaigns = d.data.campaigns.map(c => emptyCampaign(c)); return d; })();
+  editRoot = 'data';
+}
+function compareDataset(){
+  if(!IS_WEEKLY) return doc.compare;
+  const prev = docs[shiftPeriod(period, -1).key];
+  return prev && reportHasContent(prev) ? prev.data : null;
+}
+function compareLabel(){
+  if(IS_WEEKLY) return KI.cmp;
+  const r = doc.meta.compareStart ? {start:doc.meta.compareStart, end:doc.meta.compareEnd} : compareRange(period, doc.meta.queryEnd || expectedAsOf(period));
+  return `비교(${md(r.start)}~${md(r.end)})`;
+}
+
+/* ===================================================================
+   집계
+=================================================================== */
+function aggregate(ds){
+  if(!ds) return null;
+  const cs = ds.campaigns, by = g => cs.filter(c => c.goal === g);
+  const sum = (arr, k) => sumN(arr.map(c => num(c[k])));
+  const con = by('상담'), sub = by('구독');
+  const a = {
+    totalCost: sum(cs,'cost'), totalImp: sum(cs,'impressions'), totalClicks: sum(cs,'clicks'), totalViews: sum(cs,'views'),
+    conCost: sum(con,'cost'), conImp: sum(con,'impressions'), conClicks: sum(con,'clicks'), conViews: sum(con,'views'), conConv: sum(con,'conversions'),
+    subCost: sum(sub,'cost'), subImp: sum(sub,'impressions'), subClicks: sum(sub,'clicks'), subViews: sum(sub,'views'), subConv: sum(sub,'conversions'),
+    netSubs: num(ds.youtube.netSubs), visits: num(ds.imweb.visits), visitsYoutube: num(ds.imweb.visitsYoutube),
+    imwebInquiries: num(ds.outcomes.imwebInquiries), imwebTests: num(ds.outcomes.imwebTests),
+    validInquiries: num(ds.outcomes.validInquiries), contracts: num(ds.outcomes.contracts),
+    seg: {},
+  };
+  SEGS.forEach(s => {
+    const g = ds.ga[s.k];
+    const o = {users:num(g.users), visitors:num(g.visitors), starters:num(g.starters), submits:num(g.submits), tests:num(g.tests)};
+    o.startRate = rate(o.starters, o.visitors); o.completeRate = rate(o.submits, o.starters); o.finalRate = rate(o.submits, o.visitors);
+    a.seg[s.k] = o;
+  });
+  a.subCpa = ratio(a.subCost, a.subConv).v;
+  a.conCpa = ratio(a.conCost, a.conConv).v;
+  a.conCtr = rate(a.conClicks, a.conImp);
+  a.conCpc = ratio(a.conCost, a.conClicks).v;
+  a.submits = a.seg.all.submits;
+  return a;
+}
+
+/* mode: up(늘면 좋음) / down(줄면 좋음, 단가) / neutral */
+function delta(cur, prev, mode, isRate){
+  if(cur === null || cur === undefined) return {cls:'na', txt:''};
+  if(prev === null || prev === undefined) return {cls:'na', txt:'비교 미수집'};
+  const diff = cur - prev;
+  if(Math.abs(diff) < 1e-9) return {cls:'flat', txt:'변화 없음'};
+  const arrow = diff > 0 ? '▲' : '▼';
+  const cls = mode === 'neutral' ? 'neutral' : ((diff > 0) === (mode !== 'down') ? 'good' : 'bad');
+  if(isRate) return {cls, txt:`${arrow} ${Math.abs(diff).toFixed(1)}%p`};
+  const pct = prev !== 0 ? ` (${diff > 0 ? '+' : ''}${(diff/Math.abs(prev)*100).toFixed(1)}%)` : '';
+  return {cls, txt:`${arrow} ${fmtN(Math.abs(diff), 0)}${pct}`};
+}
+
+function deltaShort(cur, prev, mode){
+  if(cur === null || cur === undefined || prev === null || prev === undefined) return null;
+  const diff = cur - prev; if(Math.abs(diff) < 1e-9) return {cls:'flat', txt:'–'};
+  const cls = mode === 'neutral' ? 'neutral' : ((diff > 0) === (mode !== 'down') ? 'good' : 'bad');
+  const arrow = diff > 0 ? '▲' : '▼';
+  return {cls, txt: prev === 0 ? `${arrow}${fmtN(Math.abs(diff),0)}` : `${arrow}${Math.abs(diff/prev*100).toFixed(0)}%`};
+}
+/* ===================================================================
+   집계 상태
+=================================================================== */
+function statusInfo(){
+  const m = doc.meta, has = reportHasContent(doc);
+  if(m.lastFetchOk === false) return {cls:'st-err', txt:'자동 조회 실패'};
+  if(!has && !m.lastFetchedAt) return {cls:'st-none', txt:'미수집'};
+  if(!m.lastFetchedAt) return {cls:'st-manual', txt:'수동 입력 (자동 조회 전)'};
+  const fetchedDay = fmtD(new Date(m.lastFetchedAt));
+  const asOf = m.queryEnd || expectedAsOf(period);
+  if(asOf < period.end) return {cls:'st-prov', txt:`진행 중 · ${md(asOf)}까지 누적 (잠정)`};
+  const d = diffDays(period.end, fetchedDay);
+  if(d < PROVISIONAL_DAYS) return {cls:'st-prov', txt:'잠정 (마지막 날 데이터 처리 지연 — 재조회 예정)'};
+  if(d < CONVERSION_WINDOW_DAYS) return {cls:'st-rech', txt:`재조회 완료 · 광고 전환은 종료 후 ${CONVERSION_WINDOW_DAYS}일까지 바뀔 수 있음`};
+  return {cls:'st-final', txt:'확정'};
+}
+function fmtTime(iso){ if(!iso) return '없음'; const d = new Date(iso); return `${fmtD(d)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+
+/* ===================================================================
+   렌더링
+=================================================================== */
+function renderPicker(){
+  const el = document.getElementById('periodPicker');
+  let mid;
+  if(IS_WEEKLY) mid = `<input type="date" id="pStart" value="${period.start}" onchange="onPickDate(this.value)"><span class="period-sep">~</span><input type="date" value="${period.end}" disabled>`;
+  else if(KIND === 'monthly') mid = `<input type="month" value="${period.start.slice(0,7)}" onchange="onPickDate(this.value + '-01')">`;
+  else mid = `<span class="period-text">${period.label}</span>`;
+  el.innerHTML = `<span class="period-label">리포트 ${KI.name === '연간' ? '연도' : KI.name}</span>
+    <button class="btn week-nav-btn" onclick="go(-1)">◀ 이전</button>${mid}<button class="btn week-nav-btn" onclick="go(1)">다음 ▶</button>
+    <button class="btn week-nav-btn" onclick="goToday()" title="${IS_WEEKLY ? '전주 화요일 ~ 이번주 월요일' : '어제가 속한 기간'}">${KI.todayBtn}</button>
+    <div class="period-print-block"><span class="period-print-label">${period.label}${isInProgress(period, doc.meta.queryEnd) ? ` · ${md(doc.meta.queryEnd || expectedAsOf(period))}까지 누적` : ''}</span><span class="print-date-label">작성일자 : ${dot(todayStr())}</span></div>`;
+}
+function renderStatus(){
+  const m = doc.meta, st = statusInfo();
+  const q = m.queryStart ? `${md(m.queryStart)}~${md(m.queryEnd)}` : `${md(period.start)}~${md(expectedAsOf(period))} (예정)`;
+  const cmp = IS_WEEKLY ? (compareDataset() ? `${KI.cmp} 리포트(${shiftPeriod(period,-1).short})` : `${KI.cmp} 리포트 없음`)
+    : (() => { const r = m.compareStart ? {start:m.compareStart, end:m.compareEnd} : compareRange(period, m.queryEnd || expectedAsOf(period)); return `${md(r.start)}~${md(r.end)}${r.full === false || (!m.compareStart && isInProgress(period, m.queryEnd)) ? ' (같은 경과 기간)' : ''}`; })();
+  document.getElementById('statusInner').innerHTML =
+    `<span>집계 상태 <span class="st-chip ${st.cls}">${st.txt}</span></span>
+     <span>데이터 출처 <b>${escH(m.source || (reportHasContent(doc) ? '수동 입력' : '—'))}</b></span>
+     <span>조회 기간 <b>${q}</b></span>
+     <span>비교 기간 <b>${cmp}</b></span>
+     <span>마지막 조회 <b>${fmtTime(m.lastFetchedAt)}</b>${m.fetchCount ? ` (${m.fetchCount}회)` : ''}</span>`;
+  document.getElementById('errorBanner').innerHTML = m.lastFetchOk === false
+    ? `<div class="error-banner">⚠ 자동 조회 실패 (${fmtTime(m.lastErrorAt)}): ${escH(m.lastError)} — 아래 값은 ${m.lastFetchedAt ? fmtTime(m.lastFetchedAt) + ' 조회분' : '이전 조회분이 없는 상태'}이며 최신 실적이 아닙니다.</div>` : '';
+  document.getElementById('editTarget').innerHTML = IS_WEEKLY ? '' :
+    `입력 대상 <button class="btn btn-small ${editRoot==='data'?'btn-on':''}" onclick="setEditRoot('data')">이번 기간</button><button class="btn btn-small ${editRoot==='compare'?'btn-on':''}" onclick="setEditRoot('compare')">비교 기간</button>
+     <span>${editRoot==='compare' ? '지금 표에 보이는 값은 비교 기간 값입니다 — 인쇄 시 이번 기간으로 돌아갑니다.' : ''}</span>`;
+}
+function inp(rel, opts){
+  opts = opts || {};
+  const ds = doc[editRoot]; const full = editRoot + '.' + rel;
+  const v = getPath(doc, full);
+  const manual = doc.src[full] === 'manual' && !isBlank(v);
+  const t = pathType(full);
+  if(t === 'text') return `<input type="text" data-path="${full}" value="${escH(v)}" placeholder="${opts.ph||''}" class="${manual?'src-manual':''}">`;
+  return `<input type="text" class="num ${manual?'src-manual':''}" inputmode="decimal" data-path="${full}" value="${escH(fmtVal(v))}" placeholder="미수집"><div class="cmp" data-cmp="${rel}" data-mode="${opts.mode||'up'}"></div>`;
+}
+function renderCampaigns(){
+  const cs = doc[editRoot].campaigns;
+  const head = `<colgroup><col style="width:13%"><col style="width:10%"><col style="width:8.5%"><col style="width:7%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:6%"><col style="width:6%"><col style="width:6.5%"><col style="width:7%"><col style="width:7%"><col style="width:8%"><col class="no-print" style="width:2.5%"></colgroup>
+  <tr><th>캠페인 · 코드</th><th>목표 · 전환 종류</th><th class="num">비용(원)</th><th class="num">노출</th><th class="num">클릭</th><th class="num">조회</th><th class="num">전환</th><th class="num">후속 조회</th><th class="num">클릭률</th><th class="num">클릭당 비용</th><th class="num">조회당 비용</th><th class="num">전환당 비용</th><th class="no-print"></th></tr>`;
+  const rows = cs.map((c, i) => {
+    const code = c.code || ('new' + (i+1)); if(!c.code) c.code = code;
+    const b = `campaigns.${code}.`;
+    const empty = CAMP_NUM.every(k => isBlank(c[k]));
+    return `<tr class="${empty ? 'empty-row' : ''}">
+      <td>${inp(b+'name', {ph:'캠페인명'})}${inp(b+'code', {ph:'yt00'})}</td>
+      <td><select data-path="${editRoot}.${b}goal"><option value="" ${c.goal?'':'selected'}>목표 —</option><option ${c.goal==='상담'?'selected':''}>상담</option><option ${c.goal==='구독'?'selected':''}>구독</option></select><div class="cmp" style="text-align:left">${GOAL_CONV[c.goal||'']}</div></td>
+      <td>${inp(b+'cost',{mode:'neutral'})}</td><td>${inp(b+'impressions')}</td><td>${inp(b+'clicks')}</td><td>${inp(b+'views')}</td><td>${inp(b+'conversions')}</td><td>${inp(b+'followViews')}</td>
+      <td class="drv" id="dv-${code}-ctr"></td><td class="drv" id="dv-${code}-cpc"></td><td class="drv" id="dv-${code}-cpv"></td><td class="drv" id="dv-${code}-cpa"></td>
+      <td class="no-print"><button class="row-del" title="삭제" onclick="deleteCampaign(${i})">✕</button></td></tr>`;
+  }).join('');
+  const tot = ['상담','구독'].map(g => `<tr class="total"><td class="lbl">${g} 목표 합계</td><td class="lbl"><small>${GOAL_CONV[g]}</small></td>
+      <td class="drv" id="dt-${g}-cost"></td><td class="drv" id="dt-${g}-impressions"></td><td class="drv" id="dt-${g}-clicks"></td><td class="drv" id="dt-${g}-views"></td><td class="drv" id="dt-${g}-conversions"></td><td class="drv" id="dt-${g}-followViews"></td>
+      <td class="drv" id="dt-${g}-ctr"></td><td class="drv" id="dt-${g}-cpc"></td><td class="drv" id="dt-${g}-cpv"></td><td class="drv" id="dt-${g}-cpa"></td><td class="no-print"></td></tr>`).join('')
+    + `<tr class="total"><td class="lbl">전체 합계</td><td class="lbl"><small>전환은 목표별 별도</small></td><td class="drv" id="dt-all-cost"></td><td class="drv" id="dt-all-impressions"></td><td class="drv" id="dt-all-clicks"></td><td class="drv" id="dt-all-views"></td>
+      <td class="drv muted">별도</td><td class="drv muted">—</td><td class="drv" id="dt-all-ctr"></td><td class="drv" id="dt-all-cpc"></td><td class="drv" id="dt-all-cpv"></td><td class="drv muted">합산 안 함</td><td class="no-print"></td></tr>`;
+  document.getElementById('campTable').innerHTML = head + rows + tot;
+}
+function renderBudget(){
+  const codes = doc.data.campaigns.map(c => c.code);
+  const asOf = Object.values(doc.campaignStatus).map(s => s.asOf).filter(Boolean).sort().pop();
+  document.getElementById('budgetAsOf').textContent = asOf ? `(${dot(asOf)} 기준, 조회 시점 값)` : '(조회 시점 값)';
+  const bi = (code, k, ph) => { const full = `campaignStatus.${code}.${k}`; const v = getPath(doc, full); const man = doc.src[full] === 'manual' && !isBlank(v);
+    return /Date$/.test(k) ? `<input type="text" data-path="${full}" value="${escH(v)}" placeholder="${ph||'YYYY-MM-DD'}" class="${man?'src-manual':''}">`
+      : `<input type="text" class="num ${man?'src-manual':''}" inputmode="decimal" data-path="${full}" value="${escH(fmtVal(v))}" placeholder="미수집">`; };
+  document.getElementById('budgetTable').innerHTML = `<tr><th>캠페인</th><th class="num">전체 예산</th><th class="num">누적 사용액</th><th class="num">잔여 예산</th><th>시작일</th><th>종료일</th><th class="num">남은 일수</th><th class="num">종료일까지 필요한 일평균</th><th class="num">이 기간 일평균 사용</th></tr>`
+    + codes.map(code => { const c = doc.data.campaigns.find(x => x.code === code);
+      return `<tr><td class="lbl">${escH(c.name || code)} <small>${escH(code)}</small></td><td>${bi(code,'budget')}</td><td>${bi(code,'spent')}</td><td>${bi(code,'remaining')}<div class="cmp" id="rm-${code}"></div></td><td>${bi(code,'startDate')}</td><td>${bi(code,'endDate')}</td>
+        <td class="drv" id="bd-${code}-left"></td><td class="drv" id="bd-${code}-need"></td><td class="drv" id="bd-${code}-pace"></td></tr>`; }).join('');
+}
+function renderGA(){
+  const r = editRoot;
+  document.getElementById('gaTable').innerHTML = `<tr><th>구분</th><th class="num">홈페이지 사용자</th><th class="num">상담 페이지 방문자 (A)</th><th class="num">작성 시작자 (B)</th><th class="num">정상 제출자 (C)<br><small>테스트 제외</small></th><th class="num">작성 시작률</th><th class="num">작성 완료율</th><th class="num">최종 신청률</th></tr>`
+    + SEGS.map(s => `<tr><td class="lbl">${s.label} <span class="tag">${s.note}</span></td><td>${inp(`ga.${s.k}.users`)}</td><td>${inp(`ga.${s.k}.visitors`)}</td><td>${inp(`ga.${s.k}.starters`)}</td><td>${inp(`ga.${s.k}.submits`)}</td>
+      <td class="drv" id="gr-${s.k}-start"></td><td class="drv" id="gr-${s.k}-complete"></td><td class="drv" id="gr-${s.k}-final"></td></tr>`).join('')
+    + `<tr><td class="lbl">테스트 제출 <span class="tag">제외용</span><small>GA4 제출 중 테스트로 확인된 인원</small></td><td></td><td></td><td></td><td>${inp('ga.all.tests', {mode:'neutral'})}</td><td colspan="3" class="lbl"><small>실제 고객 성과(C)에 넣지 않음</small></td></tr>`;
+  document.getElementById('periodUserNote').style.display = IS_WEEKLY ? 'none' : '';
+}
+function renderOutcomes(){
+  const row = (label, srcTxt, cell, note) => `<tr><td class="lbl">${label}</td><td class="lbl"><small>${srcTxt}</small></td><td style="width:16%">${cell}</td><td class="lbl"><small>${note||''}</small></td></tr>`;
+  const ro = id => `<div class="drv" id="${id}" style="padding:6px 8px 0"></div><div class="cmp" id="${id}-cmp"></div>`;
+  document.getElementById('outTable').innerHTML = `<tr><th>지표</th><th>출처</th><th class="num">값</th><th>비고</th></tr>`
+    + `<tr><td class="lbl" colspan="4" style="font-weight:700;padding-top:8px">상담 (최종 목표: 설계의뢰)</td></tr>`
+    + row('광고 전환 (상담 목표)', 'Google Ads', ro('oc-adsLeads'), '광고 기여 전환 · 전환 인정 기간 동안 늘 수 있음')
+    + row('제출 완료 기록 — 전체', 'GA4', ro('oc-gaAll'), '테스트 제외 정상 제출자(C)')
+    + row('제출 완료 기록 — yt01', 'GA4', ro('oc-gaYt'), '광고 유입 세션의 정상 제출자')
+    + row('실제 고객 접수', '아임웹', inp('outcomes.imwebInquiries'), '테스트 제외, 모든 유입 경로 포함')
+    + row('테스트 접수 (제외)', '아임웹', inp('outcomes.imwebTests', {mode:'neutral'}), '실제 성과에서 제외')
+    + row('유효 문의', '담당자 확인', inp('outcomes.validInquiries'), '상담 가능성이 확인된 문의')
+    + row('계약', '담당자 확인', inp('outcomes.contracts'), '')
+    + `<tr><td class="lbl" colspan="4" style="font-weight:700;padding-top:8px">구독 (중간 목표)</td></tr>`
+    + row('광고 기여 구독 (구독 목표)', 'Google Ads', ro('oc-adsSubs'), '광고가 기여한 구독 전환')
+    + row('채널 전체 순증 구독자', 'YouTube Studio', inp('youtube.netSubs'), '광고·콘텐츠 전체 결과 (구독 − 구독 취소)')
+    + `<tr><td class="lbl" colspan="4" style="font-weight:700;padding-top:8px">참고 지표</td></tr>`
+    + row('아임웹 방문 횟수', '아임웹', inp('imweb.visits'), '방문 수 기준 — GA4 사용자 수와 다른 지표')
+    + row('아임웹 유튜브 UTM 방문 횟수', '아임웹', inp('imweb.visitsYoutube'), 'utm_source=youtube 방문');
+}
+function renderDetails(){
+  const box = document.getElementById('detailsBox');
+  const codes = doc.data.campaigns.map(c => c.code);
+  box.innerHTML = Object.entries(DETAIL_TYPES).map(([k, t]) => {
+    const rows = doc.details[k] || [];
+    const man = doc.src['details.' + k] === 'manual';
+    return `<details class="more ${rows.length ? 'has-data' : ''}" ${rows.length ? '' : ''}><summary>${t.label}<small>${rows.length ? rows.length + '행' + (man ? ' · 수동' : '') : '데이터 없음'}</small></summary>
+      <div class="table-wrap"><table class="dt"><tr><th>캠페인</th>${t.hasLabel ? '<th>구분</th>' : ''}${t.cols.map(c => `<th class="num">${c[1]}</th>`).join('')}<th class="no-print"></th></tr>
+      ${rows.map((r, i) => `<tr><td><select data-detail="${k}" data-i="${i}" data-f="code">${codes.map(c => `<option ${r.code===c?'selected':''}>${escH(c)}</option>`).join('')}</select></td>
+        ${t.hasLabel ? `<td><input type="text" data-detail="${k}" data-i="${i}" data-f="label" value="${escH(r.label)}"></td>` : ''}
+        ${t.cols.map(c => `<td><input type="text" class="num" data-detail="${k}" data-i="${i}" data-f="${c[0]}" value="${escH(fmtVal(r[c[0]]))}" placeholder="미수집"></td>`).join('')}
+        <td class="no-print"><button class="row-del" onclick="delDetailRow('${k}',${i})">✕</button></td></tr>`).join('')}
+      </table></div><button class="btn btn-small add-row no-print" onclick="addDetailRow('${k}')">＋ 행 추가</button></details>`;
+  }).join('');
+  document.getElementById('detailsSection').classList.toggle('has-data', Object.values(doc.details).some(a => a.length));
+}
+function renderChanges(){
+  const items = changelog.items.filter(it => it.date >= period.start && it.date <= period.end).sort((a,b) => a.date < b.date ? -1 : 1);
+  document.getElementById('chgTable').innerHTML = `<tr><th>날짜</th><th>캠페인</th><th>항목</th><th>변경 내용</th><th>기록</th><th class="no-print"></th></tr>`
+    + (items.length ? items.map(it => `<tr><td class="lbl">${it.date}</td><td class="lbl">${escH(it.code)}</td><td class="lbl"><span class="tag">${escH(it.category)}</span></td><td class="lbl" style="white-space:normal">${escH(it.content)}</td><td class="lbl"><small>${it.by === 'auto' ? '자동' : '수동'}</small></td>
+        <td class="no-print"><button class="row-del" onclick="delChange('${it.id}')">✕</button></td></tr>`).join('')
+      : `<tr><td colspan="6" class="lbl muted">이 기간의 변경 기록이 없습니다.</td></tr>`);
+  document.getElementById('chgCode').innerHTML = ['전체', ...doc.data.campaigns.map(c => c.code)].map(c => `<option>${escH(c)}</option>`).join('');
+  const dEl = document.getElementById('chgDate'); if(!dEl.value || dEl.value < period.start || dEl.value > period.end) dEl.value = maxS(period.start, minS(todayStr(), period.end));
+}
+function renderRevisions(){
+  const rv = [...doc.revisions].reverse().slice(0, 100);
+  document.getElementById('revCount').textContent = doc.revisions.length ? `${doc.revisions.length}건` : '없음';
+  document.getElementById('revList').innerHTML = rv.length ? rv.map(r => `<div>${fmtTime(r.at)} · ${r.by === 'auto' ? '자동' : '수동'} · ${escH(r.path)}: ${escH(r.old === '' ? '(빈칸)' : r.old)} → ${escH(r.new === '' ? '(빈칸)' : r.new)}${r.note ? ' · ' + escH(r.note) : ''}</div>`).join('') : '<div>수정 이력이 없습니다.</div>';
+}
+function renderAll(){
+  document.getElementById('summaryTitle').textContent = `${period.label} 요약`;
+  document.getElementById('trendTitle').textContent = `${KI.unit}별 비용 · 전환 추이`;
+  document.getElementById('trendDesc').textContent = `저장된 ${KI.name} 리포트 중 최근 ${KI.chartN}개 (이번 기간 포함)`;
+  renderPicker(); renderStatus(); renderCampaigns(); renderBudget(); renderGA(); renderOutcomes(); renderDetails(); renderChanges(); renderRevisions();
+  const memo = document.getElementById('memo'); memo.value = doc.memo || ''; document.getElementById('memoPrint').textContent = doc.memo || '';
+  refreshComputed();
+}
+
+/* ===== 계산값 갱신 (입력 중에는 이 함수만 호출해 커서가 튀지 않게 함) ===== */
+function refreshComputed(){
+  const ds = doc[editRoot];
+  const other = editRoot === 'data' ? compareDataset() : doc.data;
+  const otherLabel = editRoot === 'data' ? compareLabel() : '이번 기간';
+  // 입력칸 아래 비교값
+  document.querySelectorAll('.cmp[data-cmp]').forEach(el => {
+    const rel = el.dataset.cmp; const cv = other ? num(getPath(other, rel)) : null; const v = num(getPath(ds, rel));
+    if(!other){ el.textContent = ''; return; }
+    const d = deltaShort(v, cv, el.dataset.mode);
+    el.innerHTML = `${otherLabel} ${cv === null ? '미수집' : fmtN(cv)}${d && editRoot === 'data' ? ` <span class="d-${d.cls}">${d.txt}</span>` : ''}`;
+  });
+  // 캠페인 파생값
+  const cOther = c => other ? other.campaigns.find(x => x.code === c.code) : null;
+  ds.campaigns.forEach(c => {
+    const f = x => ({cost:num(x.cost), imp:num(x.impressions), clk:num(x.clicks), vw:num(x.views), cv:num(x.conversions)});
+    const a = f(c), o = cOther(c) ? f(cOther(c)) : null;
+    const set = (id, txt, ctxt) => { const el = document.getElementById(id); if(el) el.innerHTML = `${txt}${ctxt !== undefined ? `<div class="cmp">${ctxt}</div>` : ''}`; };
+    const cm = (fn) => o ? `${otherLabel} ${fn(o)}` : undefined;
+    set(`dv-${c.code}-ctr`, pctTxt(a.clk, a.imp, 2), cm(x => pctTxt(x.clk, x.imp, 2)));
+    set(`dv-${c.code}-cpc`, perTxt(a.cost, a.clk), cm(x => perTxt(x.cost, x.clk)));
+    set(`dv-${c.code}-cpv`, perTxt(a.cost, a.vw), cm(x => perTxt(x.cost, x.vw)));
+    set(`dv-${c.code}-cpa`, c.goal ? perTxt(a.cost, a.cv) : '목표 미지정', c.goal ? cm(x => perTxt(x.cost, x.cv)) : undefined);
+  });
+  const A = aggregate(ds), O = aggregate(other);
+  const T = (g) => g === 'all' ? {cost:A.totalCost, impressions:A.totalImp, clicks:A.totalClicks, views:A.totalViews}
+    : (() => { const cs = ds.campaigns.filter(c => c.goal === g); const s = k => sumN(cs.map(c => num(c[k]))); return {cost:s('cost'), impressions:s('impressions'), clicks:s('clicks'), views:s('views'), conversions:s('conversions'), followViews:s('followViews')}; })();
+  ['상담','구독','all'].forEach(g => {
+    const t = T(g); const st = (k, txt) => { const el = document.getElementById(`dt-${g}-${k}`); if(el) el.textContent = txt; };
+    ['cost','impressions','clicks','views','conversions','followViews'].forEach(k => { if(t[k] !== undefined) st(k, t[k] === null ? '미수집' : fmtN(t[k])); });
+    st('ctr', pctTxt(t.clicks, t.impressions, 2)); st('cpc', perTxt(t.cost, t.clicks)); st('cpv', perTxt(t.cost, t.views));
+    if(g !== 'all') st('cpa', perTxt(t.cost, t.conversions));
+  });
+  // 예산
+  const days = diffDays(period.start, doc.meta.queryEnd || expectedAsOf(period)) + 1;
+  doc.data.campaigns.forEach(c => {
+    const s = doc.campaignStatus[c.code] || {};
+    const budget = num(s.budget), spent = num(s.spent); let rem = num(s.remaining);
+    const rmEl = document.getElementById(`rm-${c.code}`);
+    if(rem === null && budget !== null && spent !== null){ rem = budget - spent; if(rmEl) rmEl.textContent = `계산값 ${fmtN(rem,0)}`; } else if(rmEl) rmEl.textContent = '';
+    const asOf = s.asOf || doc.meta.queryEnd || expectedAsOf(period);
+    const left = s.endDate ? diffDays(asOf, s.endDate) : null;
+    const set = (k, t) => { const el = document.getElementById(`bd-${c.code}-${k}`); if(el) el.textContent = t; };
+    set('left', left === null ? '미수집' : left < 0 ? '종료' : left + '일');
+    set('need', rem === null || left === null ? '미수집' : left <= 0 ? '산출 불가' : won(rem / left));
+    const cost = num(c.cost); set('pace', cost === null || days <= 0 ? '미수집' : won(cost / days));
+  });
+  // GA 비율
+  SEGS.forEach(s => {
+    const a = A.seg[s.k], o = O ? O.seg[s.k] : null;
+    const st = (k, cur, prev, n, d) => { const el = document.getElementById(`gr-${s.k}-${k}`); if(!el) return;
+      const dd = delta(cur, prev, 'up', true);
+      el.innerHTML = `${pctTxt(n, d)}<div class="cmp">${o ? `${otherLabel} ${prev === null ? '미수집' : prev.toFixed(1) + '%'}${editRoot==='data' && dd.txt && dd.cls !== 'na' ? ` <span class="d-${dd.cls}">${dd.txt}</span>` : ''}` : ''}</div>`; };
+    st('start', a.startRate, o ? o.startRate : null, a.starters, a.visitors);
+    st('complete', a.completeRate, o ? o.completeRate : null, a.submits, a.starters);
+    st('final', a.finalRate, o ? o.finalRate : null, a.submits, a.visitors);
+  });
+  // 성과 구분 (읽기 전용 값)
+  const oc = (id, v, pv) => { const el = document.getElementById(id); if(el) el.textContent = v === null ? '미수집' : fmtN(v); const c = document.getElementById(id + '-cmp'); if(c) c.innerHTML = O ? `${otherLabel} ${pv === null ? '미수집' : fmtN(pv)}` : ''; };
+  oc('oc-adsLeads', A.conConv, O ? O.conConv : null); oc('oc-gaAll', A.seg.all.submits, O ? O.seg.all.submits : null);
+  oc('oc-gaYt', A.seg.yt01.submits, O ? O.seg.yt01.submits : null); oc('oc-adsSubs', A.subConv, O ? O.subConv : null);
+  // 퍼널 막대
+  document.getElementById('funnelRow').innerHTML = SEGS.map(s => funnelBox(s, A.seg[s.k])).join('');
+  // 요약·분석·그래프
+  const AD = aggregate(doc.data), OD = aggregate(compareDataset());
+  renderSummary(AD, OD);
+  renderAnalysis(AD, OD);
+  document.getElementById('trendChart').innerHTML = buildTrendSVG();
+  updateDocNumber();
+}
+function funnelBox(s, a){
+  const max = Math.max(a.visitors || 0, a.starters || 0, a.submits || 0) || 1;
+  const row = (l, v, col) => `<div class="fn-row"><div class="fn-label">${l}</div><div class="fn-track"><div class="fn-bar" style="width:${v ? Math.max(1.5, v/max*70) : 0}%;background:${col}"></div><span class="fn-val">${v === null ? '미수집' : fmtN(v,0) + '명'}</span></div></div>`;
+  const step = (l, n, d) => `<div class="fn-step">↓ ${l} <b>${pctTxt(n, d)}</b></div>`;
+  return `<div class="funnel-box"><h4>${s.label} <span class="tag">${s.note}</span></h4>${row('A 상담 페이지', a.visitors, '#a9c2e4')}${step('작성 시작률', a.starters, a.visitors)}${row('B 작성 시작', a.starters, '#6596da')}${step('작성 완료율', a.submits, a.starters)}${row('C 정상 제출', a.submits, '#2160c4')}<div class="fn-step" style="padding-left:0">최종 신청률 <b>${pctTxt(a.submits, a.visitors)}</b></div></div>`;
+}
+function renderSummary(A, O){
+  const lab = `${IS_WEEKLY ? KI.cmp : '비교 기간'} 대비`;
+  const badge = (cur, prev, mode, wonU) => { if(cur === null) return ''; if(!O) return `<span class="delta-badge na">비교 미수집</span>`; const d = delta(cur, prev, mode);
+    if(!d.txt || d.cls === 'na') return `<span class="delta-badge na">비교 미수집</span>`;
+    const t = wonU && d.cls !== 'flat' ? d.txt.replace(/^([▲▼]) ([\d,]+)/, (m, a, b) => `${a} ${b}원`) : d.txt; return `<span class="delta-badge ${d.cls}">${t} ${d.cls === 'flat' ? '' : lab}</span>`; };
+  const P = O || {seg:{all:{}}};
+  document.getElementById('summaryGrid').innerHTML = `
+    <div class="card summary-card"><label>총 광고비</label><b>${won(A.totalCost)}</b><div class="sub">상담 ${won(A.conCost)} · 구독 ${won(A.subCost)}</div>${badge(A.totalCost, P.totalCost, 'neutral', true)}</div>
+    <div class="card summary-card"><label>구독 1건당 비용 (광고 기여)</label><b>${perTxt(A.subCost, A.subConv)}</b><div class="sub">광고 기여 구독 ${A.subConv === null ? '미수집' : fmtN(A.subConv) + '건'} · 채널 순증 ${A.netSubs === null ? '미수집' : fmtN(A.netSubs,0) + '명'}</div>${badge(A.subCpa, P.subCpa, 'down', true)}</div>
+    <div class="card summary-card"><label>상담 광고 클릭</label><b>${A.conClicks === null ? '미수집' : fmtN(A.conClicks,0) + '회'}</b><div class="sub">클릭률 ${pctTxt(A.conClicks, A.conImp, 2)} · 광고 전환 ${A.conConv === null ? '미수집' : fmtN(A.conConv) + '건'}</div>${badge(A.conClicks, P.conClicks, 'up')}</div>
+    <div class="card summary-card"><label>정상 제출자 (GA4, 테스트 제외)</label><b>${A.seg.all.submits === null ? '미수집' : fmtN(A.seg.all.submits,0) + '명'}</b><div class="sub">yt01 ${A.seg.yt01.submits === null ? '미수집' : fmtN(A.seg.yt01.submits,0) + '명'} · 최종 신청률 ${pctTxt(A.seg.all.submits, A.seg.all.visitors)}</div>${badge(A.seg.all.submits, P.seg.all.submits, 'up')}</div>
+    <div class="card summary-card"><label>실제 고객 접수 (아임웹)</label><b>${A.imwebInquiries === null ? '미수집' : fmtN(A.imwebInquiries,0) + '건'}</b><div class="sub">유효 ${A.validInquiries === null ? '미수집' : fmtN(A.validInquiries,0)} · 계약 ${A.contracts === null ? '미수집' : fmtN(A.contracts,0)}${A.imwebTests ? ` · 테스트 ${u(A.imwebTests,'건')} 제외` : ''}</div>${badge(A.imwebInquiries, P.imwebInquiries, 'up')}</div>`;
+}
+
+/* ===================================================================
+   자동 점검 — 사실 / 점검 필요(가설) / 판단 보류
+=================================================================== */
+function chg(cur, prev){ return (cur === null || prev === null || prev === undefined || prev === 0) ? null : (cur - prev) / Math.abs(prev); }
+function pc(x){ return (x >= 0 ? '+' : '') + (x*100).toFixed(0) + '%'; }
+function analyze(A, O){
+  const facts = [], checks = [], holds = [], todos = [];
+  const cmpName = IS_WEEKLY ? KI.cmp : '비교 기간';
+  const y = A.seg.yt01, all = A.seg.all, ny = A.seg.nonYt01;
+  const Oy = O ? O.seg.yt01 : null, Oall = O ? O.seg.all : null, Ony = O ? O.seg.nonYt01 : null;
+  // 사실
+  if(A.totalCost !== null) facts.push(`광고비 ${won(A.totalCost)} (상담 ${won(A.conCost)} · 구독 ${won(A.subCost)})${O && O.totalCost ? `, ${cmpName} ${won(O.totalCost)} 대비 ${pc(chg(A.totalCost, O.totalCost))}` : ''}.`);
+  if(A.subConv !== null) facts.push(`구독 광고: 광고 기여 구독 ${u(A.subConv,'건')}, 1건당 ${perTxt(A.subCost, A.subConv)}. 채널 전체 순증 ${A.netSubs === null ? '미수집' : fmtN(A.netSubs,0) + '명'} (서로 다른 지표).`);
+  if(A.conClicks !== null) facts.push(`상담 광고: 클릭 ${u(A.conClicks,'회')}(클릭률 ${pctTxt(A.conClicks, A.conImp, 2)}), Google Ads 광고 전환 ${u(A.conConv,'건')}.`);
+  if(y.visitors !== null || y.starters !== null) facts.push(`yt01 유입: 상담 페이지 방문 ${u(y.visitors,'명')} → 작성 시작 ${u(y.starters,'명')} → 정상 제출 ${u(y.submits,'명')} (작성 시작률 ${pctTxt(y.starters, y.visitors)}).`);
+  if(A.imwebInquiries !== null) facts.push(`아임웹 실제 고객 접수 ${u(A.imwebInquiries,'건')}${A.imwebTests ? `(테스트 ${u(A.imwebTests,'건')} 제외)` : ''}, 유효 문의 ${A.validInquiries === null ? '미수집' : fmtN(A.validInquiries,0) + '건'}, 계약 ${A.contracts === null ? '미수집' : fmtN(A.contracts,0) + '건'}.`);
+  // R1 구독 효율
+  if(A.subConv !== null && O && O.subConv !== null){
+    if(A.subConv < SAMPLE.conv || O.subConv < SAMPLE.conv) holds.push(`구독 전환 ${u(A.subConv,'건')} / ${cmpName} ${u(O.subConv,'건')} — ${SAMPLE.conv}건 미만이라 구독당 비용 변화는 판단 보류.`);
+    else { const c1 = chg(A.subCost, O.subCost), c2 = chg(A.subCpa, O.subCpa);
+      if(c1 !== null && c2 !== null && c1 >= 0.1 && c2 >= 0.1){ checks.push(`구독 광고비 ${pc(c1)}, 구독당 비용 ${pc(c2)} — 구독 광고 효율 저하 여부 확인 (가설: 소재 피로도·타겟 확장).`); todos.push('구독 광고 소재·타겟 변경 이력과 구독당 비용 추이를 확인한다.'); }
+      else if(c2 !== null && c2 <= -0.1) facts.push(`구독당 비용 ${pc(c2)} (${cmpName} 대비 개선).`); }
+  }
+  // R2 클릭↑ & 작성 시작률↓ (yt01)
+  if(y.visitors !== null && y.starters !== null){
+    if(y.visitors < SAMPLE.visitors) holds.push(`yt01 상담 페이지 방문자 ${u(y.visitors,'명')} — ${SAMPLE.visitors}명 미만이라 작성 시작률 판단 보류.`);
+    else if(O && Oy && Oy.visitors >= SAMPLE.visitors && Oy.startRate !== null){
+      const cc = chg(A.conClicks, O.conClicks), dr = y.startRate - Oy.startRate;
+      if(cc !== null && cc >= 0.1 && dr <= -Math.max(2, Oy.startRate * 0.2)){ checks.push(`상담 광고 클릭 ${pc(cc)}인데 yt01 작성 시작률 ${Oy.startRate.toFixed(1)}% → ${y.startRate.toFixed(1)}% — 광고 타겟과 상담 페이지의 적합성 점검.`); todos.push('상담 광고 타겟(맞춤 세그먼트)과 도착 페이지 첫 화면 문구가 맞는지 점검한다.'); }
+    }
+  }
+  // R3 시작률 유지 & 완료율↓
+  const segForComplete = y.starters !== null && y.starters >= SAMPLE.starters ? ['yt01', y, Oy] : ['전체', all, Oall];
+  { const [nm, s, os] = segForComplete;
+    if(s.starters !== null && s.starters < SAMPLE.starters) holds.push(`${nm} 작성 시작자 ${u(s.starters,'명')} — ${SAMPLE.starters}명 미만이라 작성 완료율 판단 보류.`);
+    else if(s.starters !== null && os && os.starters >= SAMPLE.starters && s.startRate !== null && os.startRate !== null && s.completeRate !== null && os.completeRate !== null){
+      const stable = Math.abs(s.startRate - os.startRate) <= Math.max(2, os.startRate * 0.2);
+      if(stable && s.completeRate - os.completeRate <= -Math.max(5, os.completeRate * 0.2)){ checks.push(`${nm} 작성 시작률은 비슷한데 작성 완료율 ${os.completeRate.toFixed(1)}% → ${s.completeRate.toFixed(1)}% — 신청서 입력 편의성·제출 과정 점검.`); todos.push('휴대폰에서 신청서를 직접 작성해 필수 칸·오류 문구·제출 버튼을 점검한다.'); }
+    } }
+  // R6 방문은 있는데 제출 0 / 측정 미수집
+  if(y.visitors !== null && y.visitors >= SAMPLE.visitors && y.submits === 0) checks.push(`yt01 상담 페이지 방문 ${u(y.visitors,'명')} 중 정상 제출 0명 — 광고 유입이 제출로 이어지지 않음 (가설: 도착 페이지·신청서 부담).`);
+  if(all.submits === null && (all.visitors !== null || A.conClicks !== null)){ holds.push('GA4 정상 제출자(C)가 미수집 — 제출 측정 검증 전에는 작성 완료율·최종 신청률 판단 보류.'); todos.push('GA4 제출 완료 이벤트가 실제 제출 1건당 1회 기록되는지 테스트로 검증한다.'); }
+  // R4 실제 접수
+  if(A.imwebInquiries !== null && A.imwebInquiries > 0){ facts.push(`실제 고객 접수 1건당 상담 광고비(참고) ${perTxt(A.conCost, A.imwebInquiries)} — 광고 외 경로 접수 포함.`); todos.push(`실제 접수 ${u(A.imwebInquiries,'건')}의 유입 경로와 유효 문의 여부를 확인해 '유효 문의'·'계약' 칸에 입력한다.`); }
+  // R5 광고 외 유입 증가
+  if(ny.users !== null && Ony && Ony.users !== null){
+    if(ny.users < SAMPLE.users || Ony.users < SAMPLE.users) holds.push(`광고 외 유입 사용자 ${u(ny.users,'명')} — 표본이 적어 증감 판단 보류.`);
+    else { const c = chg(ny.users, Ony.users); if(c !== null && c >= 0.2){ checks.push(`광고 외 유입 사용자 ${pc(c)} (${fmtN(Ony.users,0)} → ${u(ny.users,'명')}) — 검색·콘텐츠 유입 경로 분석.`); todos.push('GA4 세션 소스/매체로 광고 외 유입 증가 경로(검색·유튜브 콘텐츠·직접)를 확인한다.'); } }
+  }
+  // R7 측정값 불일치
+  if(A.conConv !== null && y.submits !== null && A.conConv !== y.submits) checks.push(`측정값 차이: Google Ads 광고 전환 ${u(A.conConv,'건')} · GA4 yt01 제출 ${u(y.submits,'명')}${A.imwebInquiries !== null ? ` · 아임웹 접수 ${u(A.imwebInquiries,'건')}` : ''} — 테스트·중복·전환 지연 대조 필요.`);
+  // R8 예산 소진 예상
+  const days = diffDays(period.start, doc.meta.queryEnd || expectedAsOf(period)) + 1;
+  doc.data.campaigns.forEach(c => { const s = doc.campaignStatus[c.code] || {}; const budget = num(s.budget), spent = num(s.spent); let rem = num(s.remaining); if(rem === null && budget !== null && spent !== null) rem = budget - spent;
+    const cost = num(c.cost); if(rem === null || !s.endDate || cost === null || days <= 0) return;
+    const left = diffDays(s.asOf || doc.meta.queryEnd || expectedAsOf(period), s.endDate); if(left <= 0) return;
+    const proj = cost / days * left;
+    if(proj < rem * 0.8) checks.push(`${c.name || c.code}: 현재 속도(일 ${won(cost/days)})면 종료일(${md(s.endDate)})까지 약 ${won(rem - proj)} 남을 것으로 예상 (예상치).`);
+    else if(proj > rem * 1.1) checks.push(`${c.name || c.code}: 현재 속도면 종료일 전 잔여 예산 ${won(rem)} 소진 예상 (약 ${Math.ceil(rem / (cost/days))}일 후, 예상치).`); });
+  // 클릭률 표본
+  if(A.conImp !== null && A.conImp < SAMPLE.impressions) holds.push(`상담 광고 노출 ${u(A.conImp,'회')} — ${SAMPLE.impressions}회 미만이라 클릭률 판단 보류.`);
+  // 설정 변경이 있었던 기간: 변경 전후를 섞어 해석하지 않도록 표시
+  const chs = changelog.items.filter(it => it.date >= period.start && it.date <= period.end).sort((x,y) => x.date < y.date ? -1 : 1);
+  chs.forEach(it => checks.push(`${md(it.date)} 설정 변경(${it.code}·${it.category}): ${it.content} — 변경 전후 일별 지표를 나눠 해석.`));
+  if(chs.length) todos.push('설정 변경일 전후로 일별 클릭·작성 시작을 비교해 변경 효과를 확인한다.');
+  if(doc.meta.lastFetchedAt) todos.push('자동 수집값을 Google Ads 캠페인 화면·GA4 유입경로 탐색과 대조한다.');
+  const st = statusInfo(); if(st.cls === 'st-prov') holds.push(`이번 ${KI.unit} 실적은 ${st.txt.includes('진행 중') ? '진행 중 누적' : '잠정'}치 — 재조회 후 바뀔 수 있음.`);
+  return {facts, checks, holds, todos:[...new Set(todos)]};
+}
+function renderAnalysis(A, O){
+  const r = analyze(A, O); window.__lastAnalysis = r;
+  const col = (cls, title, chip, color, arr, empty) => `<div class="an-col ${cls}"><h4><span class="k-chip" style="background:${color}">${chip}</span>${title}</h4><ul>${arr.length ? arr.map(t => `<li>${escH(t)}</li>`).join('') : `<li class="empty-note">${empty}</li>`}</ul></div>`;
+  document.getElementById('anGrid').innerHTML = col('', '확인된 사실', '사실', '#0f7b6c', r.facts, '입력된 데이터가 없습니다.')
+    + col('hyp', '점검 필요 · 개선 가설', '점검', '#c77700', r.checks, '조건에 해당하는 점검 항목이 없습니다.')
+    + col('hold', '판단 보류', '보류', '#6b6b75', r.holds, '보류 항목 없음');
+  const m = meetingSummary(r);
+  document.getElementById('meetBox').innerHTML = `<h4>광고 성과 요약</h4><ul>${m.summary.map(t => `<li>${escH(t)}</li>`).join('')}</ul><h4>문제점</h4><ul>${m.problems.map(t => `<li>${escH(t)}</li>`).join('')}</ul><h4>앞으로 할 일</h4><ul>${m.todos.map(t => `<li>${escH(t)}</li>`).join('')}</ul>`;
+}
+function meetingSummary(r){
+  const summary = r.facts.length ? r.facts.slice(0, 5) : ['확인된 실적 데이터가 아직 없습니다.'];
+  const problems = [...r.checks, ...r.holds.map(h => '판단 보류: ' + h)];
+  if(!problems.length) problems.push('조건에 해당하는 문제점이 없습니다(표본·측정 상태 확인 필요).');
+  const todos = r.todos.length ? r.todos : ['다음 회의까지 수치를 재조회해 잠정치를 확정한다.'];
+  return {summary, problems, todos};
+}
+async function copyMeeting(){
+  const m = meetingSummary(window.__lastAnalysis || analyze(aggregate(doc.data), aggregate(compareDataset())));
+  const txt = `[유튜브 광고 ${KI.name} 보고] ${period.label}${isInProgress(period, doc.meta.queryEnd) ? ` (${md(doc.meta.queryEnd || expectedAsOf(period))}까지 누적)` : ''}\n■ 광고 성과 요약\n${m.summary.map(t => '• ' + t).join('\n')}\n■ 문제점\n${m.problems.map(t => '• ' + t).join('\n')}\n■ 앞으로 할 일\n${m.todos.map(t => '• ' + t).join('\n')}\n※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.`;
+  try{ await navigator.clipboard.writeText(txt); showToast('회의용 요약을 복사했습니다'); }catch(e){ window.__meetingText = txt; showToast('복사 권한이 없어 복사하지 못했습니다', true); }
+  return txt;
+}
+
+/* ===================================================================
+   추이 그래프 (SVG — 화면·인쇄 동일)
+=================================================================== */
+function niceMax(v){ if(!v || v <= 0) return 1; const e = Math.pow(10, Math.floor(Math.log10(v))); const f = v/e; return (f<=1?1:f<=2?2:f<=4?4:f<=5?5:f<=8?8:10) * e; }
+function shortWon(n){ return n >= 10000 ? (Math.round(n/1000)/10).toLocaleString('en-US') + '만' : Math.round(n).toLocaleString('en-US'); }
+function buildTrendSVG(){
+  const map = {}; Object.values(docs).forEach(d => { if(reportHasContent(d)) map[d.key] = d; });
+  if(reportHasContent(doc)) map[doc.key] = doc;
+  const list = Object.values(map).filter(d => d.period.start <= period.start).sort((a,b) => a.period.start < b.period.start ? -1 : 1).slice(-KI.chartN);
+  if(!list.length) return '<div class="empty-note">저장된 데이터가 없습니다.</div>';
+  const pts = list.map(d => { const a = aggregate(d.data); const p = periodFromKey(d.key); return {lab: p.short + (isInProgress(p, d.meta.queryEnd) ? '*' : ''), cur: d.key === doc.key, cost:a.totalCost, sub:a.subConv, con:a.conConv, smt:a.seg.all.submits}; });
+  const W = 900, H = 240, L = 56, R = 44, T = 22, B = 36, pw = W-L-R, ph = H-T-B;
+  const cMax = niceMax(Math.max(...pts.map(p => p.cost || 0))), vMax = niceMax(Math.max(1, ...pts.flatMap(p => [p.sub, p.con, p.smt]).filter(v => v !== null)));
+  const slot = pw / pts.length, bw = Math.min(46, slot * .42), x = i => L + slot*(i+.5), yc = v => T + ph - v/cMax*ph, yv = v => T + ph - v/vMax*ph;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif">`;
+  for(let k = 0; k <= 4; k++){ const yy = T + ph*k/4; s += `<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#ececf0"/><text x="${L-6}" y="${yy+4}" font-size="10.5" fill="#8a8a94" text-anchor="end">${shortWon(cMax*(4-k)/4)}</text><text x="${W-R+6}" y="${yy+4}" font-size="10.5" fill="#8a8a94">${fmtN(vMax*(4-k)/4,1)}</text>`; }
+  pts.forEach((p, i) => { if(p.cost !== null){ const yy = yc(p.cost); s += `<rect x="${x(i)-bw/2}" y="${yy}" width="${bw}" height="${T+ph-yy}" rx="3" fill="${p.cur ? '#9fb0c6' : '#c9d3e0'}"/><text x="${x(i)}" y="${yy-5}" font-size="10.5" fill="#55555f" text-anchor="middle">${Math.round(p.cost).toLocaleString('en-US')}</text>`; }
+    s += `<text x="${x(i)}" y="${H-B+16}" font-size="11" fill="${p.cur ? '#1c1c22' : '#7a7a86'}" font-weight="${p.cur ? 700 : 400}" text-anchor="middle">${escH(p.lab)}</text>`; });
+  const LBL = {sub:[6,-8,'start'], con:[-6,-8,'end'], smt:[6,-8,'start']};
+  const line = (k, col, dash) => { let d = '', c = ''; const [dx,dy,an] = LBL[k]; pts.forEach((p, i) => { const v = p[k]; if(v === null) return; d += (d ? ' L' : 'M') + x(i) + ' ' + yv(v); c += `<circle cx="${x(i)}" cy="${yv(v)}" r="3.2" fill="#fff" stroke="${col}" stroke-width="2"/><text x="${x(i)+dx}" y="${yv(v)+dy}" font-size="10.5" fill="${col}" text-anchor="${an}">${fmtN(v)}</text>`; });
+    return d ? `<path d="${d}" fill="none" stroke="${col}" stroke-width="2"${dash ? ' stroke-dasharray="5 4"' : ''}/>` + c : ''; };
+  s += line('sub','#ff0000') + line('con','#2f80ed') + line('smt','#1c1c22',true) + `<line x1="${L}" y1="${T+ph}" x2="${W-R}" y2="${T+ph}" stroke="#c9c9d1"/></svg>`;
+  return s;
+}
+
+/* ===================================================================
+   문서번호 (주간만: AD-연도-일련번호)
+=================================================================== */
+function computeDocNumber(){
+  if(!IS_WEEKLY) return '';
+  const y = period.start.slice(0,4);
+  const n = Object.values(docs).filter(d => d.period.start.slice(0,4) === y && d.period.start < period.start && reportHasContent(d)).length;
+  return `AD-${y}-${String(n + 1).padStart(3,'0')}`;
+}
+function updateDocNumber(){ const el = document.getElementById('docNumber'); const n = computeDocNumber(); el.textContent = n; el.style.visibility = n ? '' : 'hidden'; }
+
+/* ===================================================================
+   입력 처리 — 수동 입력은 src='manual'로 표시, 변경은 수정 이력에 기록
+=================================================================== */
+const _editStart = {};
+document.addEventListener('focusin', e => { const p = e.target.dataset && e.target.dataset.path; if(p) _editStart[p] = getPath(doc, p) === undefined ? '' : getPath(doc, p); });
+document.addEventListener('input', e => {
+  const t = e.target; if(!t.dataset) return;
+  if(t.dataset.path){ if(t.tagName === 'SELECT' || /\.code$/.test(t.dataset.path)) return; setManual(t.dataset.path, t.value, false); }
+  else if(t.dataset.detail){ setDetail(t.dataset.detail, +t.dataset.i, t.dataset.f, t.value); }
+});
+document.addEventListener('change', e => {
+  const t = e.target; if(!t.dataset) return;
+  if(t.dataset.path){
+    if(t.tagName === 'SELECT' || /\.code$/.test(t.dataset.path)){ setManual(t.dataset.path, t.value, true); renderAll(); return; }
+    const p = t.dataset.path, old = _editStart[p] === undefined ? '' : _editStart[p], nv = getPath(doc, p);
+    if(String(old) !== String(nv === undefined ? '' : nv)) logRev(p, old, nv, 'manual');
+    if(pathType(p) === 'num' || pathType(p) === 'signed') t.value = fmtVal(nv);
+  } else if(t.dataset.detail && t.tagName === 'SELECT'){ setDetail(t.dataset.detail, +t.dataset.i, t.dataset.f, t.value); }
+});
+function setManual(path, raw, logNow){
+  const old = getPath(doc, path);
+  if(/\.code$/.test(path)){ // 코드 변경: 같은 행의 자동/수동 표시 경로도 함께 옮김
+    const oldCode = path.split('.')[2]; const v = String(raw).trim().toLowerCase(); if(!v || v === oldCode) return;
+    ['data','compare'].forEach(r => { const c = doc[r] && doc[r].campaigns.find(x => x.code === oldCode); if(c) c.code = v; });
+    if(doc.campaignStatus[oldCode]){ doc.campaignStatus[v] = doc.campaignStatus[oldCode]; delete doc.campaignStatus[oldCode]; }
+    logRev(path, oldCode, v, 'manual', '코드 변경'); scheduleSave(); return;
+  }
+  const v = normVal(path, raw);
+  setPath(doc, path, v);
+  if(isBlank(v)) delete doc.src[path]; else doc.src[path] = 'manual';
+  if(path.startsWith('data.campaigns.') && /\.(name|goal)$/.test(path) && doc.compare){ const code = path.split('.')[2]; const c = doc.compare.campaigns.find(x => x.code === code); if(c) c[path.split('.').pop()] = v; else doc.compare.campaigns.push(Object.assign(emptyCampaign(), {code, [path.split('.').pop()]: v})); }
+  if(logNow && String(old || '') !== String(v)) logRev(path, old || '', v, 'manual');
+  const el = document.querySelector(`[data-path="${CSS.escape(path)}"]`); if(el) el.classList.toggle('src-manual', !isBlank(v));
+  refreshComputed(); renderStatus(); scheduleSave();
+}
+function logRev(path, oldV, newV, by, note){
+  doc.revisions.push({at: new Date().toISOString(), path, old: oldV === undefined || oldV === null ? '' : String(oldV), new: newV === undefined || newV === null ? '' : String(newV), by, note: note || ''});
+  if(doc.revisions.length > 400) doc.revisions = doc.revisions.slice(-400);
+  renderRevisions();
+}
+function addCampaign(){
+  const n = doc.data.campaigns.length + 1; let code = 'yt' + pad2(n); while(doc.data.campaigns.some(c => c.code === code)) code = 'yt' + pad2(++n);
+  doc.data.campaigns.push(emptyCampaign({code})); if(doc.compare) doc.compare.campaigns.push(emptyCampaign({code}));
+  renderAll(); scheduleSave();
+}
+function deleteCampaign(i){
+  const c = doc.data.campaigns[i]; if(!c) return;
+  if(CAMP_NUM.some(k => !isBlank(c[k])) && !confirm(`${c.name || c.code} 행을 삭제할까요? 이 기간의 숫자도 함께 지워집니다.`)) return;
+  doc.data.campaigns.splice(i, 1); if(doc.compare) doc.compare.campaigns = doc.compare.campaigns.filter(x => x.code !== c.code);
+  logRev(`data.campaigns.${c.code}`, '(행)', '(삭제)', 'manual'); renderAll(); scheduleSave();
+}
+function setDetail(type, i, f, raw){
+  const r = doc.details[type][i]; if(!r) return;
+  r[f] = (f === 'code' || f === 'label') ? String(raw).trim() : cleanNum(raw);
+  doc.src['details.' + type] = 'manual'; scheduleSave();
+}
+function addDetailRow(type){ doc.details[type].push({code: (doc.data.campaigns[0] || {}).code || ''}); doc.src['details.' + type] = 'manual'; renderDetails(); document.querySelector(`details.more:nth-child(${Object.keys(DETAIL_TYPES).indexOf(type)+1})`).open = true; scheduleSave(); }
+function delDetailRow(type, i){ doc.details[type].splice(i, 1); doc.src['details.' + type] = 'manual'; renderDetails(); scheduleSave(); }
+function onMemoInput(el){ doc.memo = el.value; document.getElementById('memoPrint').textContent = el.value; scheduleSave(); }
+function setEditRoot(r){ editRoot = r; renderAll(); }
+
+/* ===== 설정 변경 기록 (모든 리포트가 같이 쓰는 'changelog' 문서) ===== */
+function normalizeChangelog(v){ return {items: v && Array.isArray(v.items) ? v.items : []}; }
+async function saveChangelog(){ const ok = await storeSet('changelog', changelog); if(!ok) showToast('변경 기록 저장 실패', true); return ok; }
+function addChangeFromForm(){
+  const date = document.getElementById('chgDate').value, code = document.getElementById('chgCode').value, category = document.getElementById('chgCat').value, content = document.getElementById('chgText').value.trim();
+  if(!date || !content){ showToast('날짜와 변경 내용을 입력해 주세요', true); return; }
+  const r = addChange({date, code, category, content}, 'manual'); document.getElementById('chgText').value = '';
+  showToast(r.written ? '변경 기록을 추가했습니다' : '같은 기록이 이미 있습니다');
+}
+function addChange(it, by){
+  const same = changelog.items.find(x => x.date === it.date && x.code === it.code && x.category === it.category && x.content === it.content);
+  if(same) return {ok:true, written:false, reason:'같은 기록이 이미 있음', id:same.id};
+  const item = {id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,6), date:it.date, code:it.code || '전체', category:it.category || '기타', content:it.content, by: by || 'manual', createdAt:new Date().toISOString()};
+  changelog.items.push(item); saveChangelog(); renderChanges(); refreshComputed();
+  return {ok:true, written:true, id:item.id};
+}
+function delChange(id){ const it = changelog.items.find(x => x.id === id); if(!it || !confirm(`${it.date} ${it.content} 기록을 삭제할까요?`)) return; changelog.items = changelog.items.filter(x => x.id !== id); saveChangelog(); renderChanges(); }
+
+/* ===================================================================
+   저장 — 내용이 있는 기간만 이력으로 남김 (같은 기간은 같은 문서 → 중복 생성 없음)
+=================================================================== */
+function scheduleSave(){
+  if(!_ready) return;
+  setCloudStatus('☁ 저장 중...');
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(() => saveNow(false), 800);
+}
+async function saveNow(manualClick){
+  clearTimeout(_saveTimer);
+  if(!reportHasContent(doc) && !docs[doc.key]){ setCloudStatus('☁ 저장할 내용 없음'); if(manualClick) showToast('입력된 내용이 없어 저장하지 않았습니다'); return true; }
+  docs[doc.key] = doc;
+  const jobs = [storeSet(doc.key, doc)]; if(IS_WEEKLY) jobs.push(storeSet('current', {key: doc.key}));
+  const ok = (await Promise.all(jobs)).every(Boolean);
+  setCloudStatus(ok ? `☁ ${LOCAL_MODE ? '이 브라우저에 ' : ''}자동 저장됨 · ${new Date().toLocaleTimeString('ko-KR')}` : '☁ 저장 실패', !ok);
+  if(manualClick) showToast(ok ? '저장했습니다 ✓' : '저장에 실패했습니다', !ok);
+  updateDocNumber();
+  return ok;
+}
+
+/* ===================================================================
+   기간 이동
+=================================================================== */
+async function openPeriod(p){
+  if(doc && _ready) await saveNow(false);
+  loadPeriod(p); renderAll();
+}
+function go(dir){ openPeriod(shiftPeriod(period, dir)); }
+function goToday(){ openPeriod(defaultPeriod()); }
+function onPickDate(v){ if(v) openPeriod(periodContaining(v)); }
+
+/* ===================================================================
+   이력 관리
+=================================================================== */
+function openHistoryManager(){
+  const list = Object.values(docs).filter(Boolean).sort((a,b) => a.period.start < b.period.start ? -1 : 1);
+  document.getElementById('hmList').innerHTML = list.length ? list.map(d => { const p = periodFromKey(d.key); return `<div class="hm-row"><div><b>${p.label}</b><div style="font-size:12px;color:var(--text-muted)">${reportHasContent(d) ? '내용 있음' : '비어있음'} · 마지막 조회 ${fmtTime(d.meta.lastFetchedAt)}</div></div><div><button class="btn btn-small" onclick="closeHistoryManager();openPeriod(periodFromKey('${d.key}'))">열기</button> <button class="btn btn-small" style="color:var(--danger)" onclick="deleteDoc('${d.key}')">삭제</button></div></div>`; }).join('') : '<div class="empty-note">저장된 이력이 없습니다.</div>';
+  document.getElementById('hmOverlay').style.display = 'flex';
+}
+function closeHistoryManager(){ document.getElementById('hmOverlay').style.display = 'none'; }
+async function deleteDoc(key){
+  if(!confirm(`${periodFromKey(key).label} 이력을 삭제할까요? 되돌릴 수 없습니다.`)) return;
+  await storeDelete(key); delete docs[key];
+  if(doc.key === key) loadPeriod(period);
+  renderAll(); openHistoryManager(); showToast('이력을 삭제했습니다');
+}
+
+/* ===================================================================
+   자동 조회용 전역 함수 (예약 작업이 javascript로 호출)
+   1) await adReportReady
+   2) setReportPeriod('2026-11-24')          — 그 날짜가 속한 기간을 엶
+   3) applyAutoData(payload, meta)            — 자동 조회값 반영
+      · 수동 입력값(src=manual)은 바꾸지 않음(자동값은 수정 이력에 '수동값 유지'로 남김)
+      · 메모는 절대 건드리지 않음 · 바뀐 값만 수정 이력에 기록 · 같은 기간 = 같은 문서(중복 생성 없음)
+   4) 실패 시 reportFetchError('사유')        — 기존 값은 그대로 두고 오류 표시
+   payload 예: {data:{campaigns:[{code:'yt01', name:'인스트림1', goal:'상담', cost:70384, impressions:7348, clicks:421, views:1840, conversions:0}],
+               ga:{all:{users, visitors, starters, submits, tests}, yt01:{...}, nonYt01:{...}}, outcomes:{imwebInquiries}, youtube:{netSubs}, imweb:{visits, visitsYoutube}},
+               compare:{...같은 구조, 기간 리포트만}, campaignStatus:{yt01:{budget, spent, remaining, startDate, endDate, asOf}}, details:{age:[{code,label,impressions,...}]}}
+   meta 예: {source:'Google Ads·GA4·아임웹 (Chrome 자동 조회)', queryStart, queryEnd, compareStart, compareEnd}
+=================================================================== */
+function flattenAuto(payload){
+  const out = [];
+  const walkDs = (root, ds) => {
+    if(!ds) return;
+    (ds.campaigns || []).forEach(c => { const code = String(c.code || '').trim().toLowerCase(); if(!code) return;
+      Object.keys(c).forEach(k => { if(k !== 'code' && (CAMP_NUM.includes(k) || ['name','goal'].includes(k))) out.push([`${root}.campaigns.${code}.${k}`, c[k]]); }); });
+    ['ga'].forEach(g => ds.ga && SEGS.forEach(s => ds.ga[s.k] && Object.keys(ds.ga[s.k]).forEach(k => { if([...SEG_NUM,'tests'].includes(k)) out.push([`${root}.ga.${s.k}.${k}`, ds.ga[s.k][k]]); })));
+    [['outcomes',['imwebInquiries','imwebTests','validInquiries','contracts']],['youtube',['netSubs']],['imweb',['visits','visitsYoutube']]].forEach(([g, ks]) => ds[g] && ks.forEach(k => { if(ds[g][k] !== undefined) out.push([`${root}.${g}.${k}`, ds[g][k]]); }));
+  };
+  walkDs('data', payload.data); if(!IS_WEEKLY) walkDs('compare', payload.compare);
+  Object.entries(payload.campaignStatus || {}).forEach(([code, s]) => Object.entries(s).forEach(([k, v]) => { if(['budget','spent','remaining','startDate','endDate','asOf'].includes(k)) out.push([`campaignStatus.${code.toLowerCase()}.${k}`, v]); }));
+  return out;
+}
+window.applyAutoData = async function(payload, meta){
+  await window.adReportReady;
+  payload = payload || {}; meta = meta || {};
+  const res = {period: period.label, key: doc.key, written: [], unchanged: 0, keptManual: [], detailsReplaced: [], detailsKeptManual: []};
+  for(const [path, raw] of flattenAuto(payload)){
+    if(raw === undefined || raw === null || String(raw).trim() === '') continue; // 자동 조회에서 못 얻은 값은 기존 값을 지우지 않음
+    const nv = /\.(asOf)$/.test(path) ? String(raw).trim() : normVal(path, raw);
+    const cur = getPath(doc, path); const curS = cur === undefined || cur === null ? '' : String(cur);
+    if(doc.src[path] === 'manual' && !isBlank(cur)){
+      if(curS !== nv){ res.keptManual.push({path, manual: curS, auto: nv}); logRev(path, curS, nv, 'auto', '수동값 유지(자동값 미반영)'); }
+      continue;
+    }
+    if(curS === nv){ res.unchanged++; doc.src[path] = 'auto'; continue; }
+    setPath(doc, path, nv); doc.src[path] = 'auto';
+    if(curS !== '') logRev(path, curS, nv, 'auto', '재조회');  // 처음 채우는 값은 이력에 남기지 않음
+    res.written.push(path);
+  }
+  // 새로 생긴 캠페인의 이름·목표를 비교 데이터에도 맞춤
+  if(doc.compare) doc.data.campaigns.forEach(c => { if(!doc.compare.campaigns.find(x => x.code === c.code)) doc.compare.campaigns.push(emptyCampaign(c)); });
+  Object.entries(payload.details || {}).forEach(([k, rows]) => { if(!DETAIL_TYPES[k] || !Array.isArray(rows)) return;
+    if(doc.src['details.' + k] === 'manual' && doc.details[k].length){ res.detailsKeptManual.push(k); return; }
+    const clean = rows.map(r => { const o = {code: String(r.code || '').toLowerCase(), label: r.label || ''}; DETAIL_TYPES[k].cols.forEach(([c]) => o[c] = cleanNum(r[c])); return o; });
+    if(JSON.stringify(clean) !== JSON.stringify(doc.details[k])){ doc.details[k] = clean; doc.src['details.' + k] = 'auto'; logRev('details.' + k, '', `${clean.length}행`, 'auto', '세부 분석 갱신'); res.detailsReplaced.push(k); } });
+  const m = doc.meta;
+  m.source = meta.source || m.source || 'Chrome 자동 조회';
+  m.queryStart = meta.queryStart || period.start; m.queryEnd = meta.queryEnd || expectedAsOf(period);
+  if(!IS_WEEKLY){ const r = compareRange(period, m.queryEnd); m.compareStart = meta.compareStart || r.start; m.compareEnd = meta.compareEnd || r.end; }
+  m.lastFetchedAt = new Date().toISOString(); m.lastFetchOk = true; m.lastError = ''; m.fetchCount = (m.fetchCount || 0) + 1;
+  docs[doc.key] = doc;
+  const ok = await saveNow(false);
+  renderAll();
+  res.saved = ok; res.status = statusInfo().txt;
+  return res;
+};
+window.reportFetchError = async function(message, meta){
+  await window.adReportReady;
+  const m = doc.meta; m.lastFetchOk = false; m.lastError = String(message || '알 수 없는 오류'); m.lastErrorAt = new Date().toISOString();
+  if(meta && meta.source) m.source = meta.source;
+  docs[doc.key] = doc; const ok = await storeSet(doc.key, doc);
+  renderAll();
+  return {ok, status: statusInfo().txt};
+};
+window.setReportPeriod = async function(dateOrKey){
+  await window.adReportReady;
+  const p = /^(hist_|m_|q_|y_)/.test(dateOrKey) ? periodFromKey(dateOrKey) : periodContaining(dateOrKey);
+  await openPeriod(p);
+  return {key: doc.key, start: period.start, end: period.end, label: period.label, expectedAsOf: expectedAsOf(period), compareRange: IS_WEEKLY ? null : compareRange(period, expectedAsOf(period)), exists: !!docs[doc.key]};
+};
+window.addChangeRecord = async function(it){ await window.adReportReady; return addChange(it, 'auto'); };
+window.listReports = async function(){ await window.adReportReady; return Object.values(docs).map(d => ({key:d.key, start:d.period.start, end:d.period.end, status:(() => { const keep = doc; doc = d; const p0 = period; period = periodFromKey(d.key); const s = statusInfo().txt; doc = keep; period = p0; return s; })(), lastFetchedAt:d.meta.lastFetchedAt})); };
+window.getAdReport = function(){ return {kind:KIND, collection: LOCAL_MODE ? 'localStorage:' + FS_COL : FS_COL, docNumber: computeDocNumber(), period, status: statusInfo().txt, doc: JSON.parse(JSON.stringify(doc)), computed: aggregate(doc.data), analysis: window.__lastAnalysis}; };
+window.getMeetingText = async function(){ return copyMeeting(); };
+
+/* ===================================================================
+   인쇄 / PDF
+=================================================================== */
+function savePDF(){
+  const t = document.title;
+  document.title = IS_WEEKLY ? `유튜브 광고 주간리포트 ${computeDocNumber()}` : `유튜브광고_${KI.name}리포트_${period.short.replace(/\s/g,'')}`;
+  const restore = () => { document.title = t; window.removeEventListener('afterprint', restore); };
+  window.addEventListener('afterprint', restore);
+  showToast('인쇄 대화상자에서 "PDF로 저장"을 선택해주세요');
+  window.print();
+}
+window.addEventListener('beforeprint', () => { if(editRoot !== 'data'){ editRoot = 'data'; renderAll(); } });
+let _toastT = null;
+function showToast(msg, isErr){ const t = document.getElementById('toast'); t.textContent = msg; t.style.background = isErr ? '#c0392b' : '#1c1c22'; t.classList.add('show'); clearTimeout(_toastT); _toastT = setTimeout(() => t.classList.remove('show'), 2800); }
+
+/* ===================================================================
+   시작
+=================================================================== */
+(function showMode(){ const b = document.getElementById('modeBadge'); if(LOCAL_MODE){ b.textContent = '이 브라우저에만 저장(시험)'; b.style.display = ''; } else if(FS_COL !== 'ad_report_store'){ b.textContent = '테스트 저장소'; b.style.display = ''; } })();
+loadPeriod(defaultPeriod()); renderAll();
+(async function init(){
+  if(!LOCAL_MODE) await authGate();
+  try{
+    const list = await storeList(KI.prefix);
+    list.forEach(x => { const d = normalizeDoc(x.v, x.id); if(d) docs[x.id] = d; });
+    changelog = normalizeChangelog(await storeGet('changelog'));
+    let p = defaultPeriod();
+    if(IS_WEEKLY){ const c = await storeGet('current'); if(c && c.key && docs[c.key]) p = periodFromKey(c.key); }
+    loadPeriod(p); renderAll();
+    setCloudStatus(LOCAL_MODE ? '☁ 이 브라우저 저장소 사용 중' : '☁ 연결됨');
+  }catch(e){
+    console.error(e); setCloudStatus('☁ 연결 실패 (저장되지 않음)', true);
+  }
+  _ready = true; _resolveReady(true);
+})();
+</script>
+</body>
+</html>

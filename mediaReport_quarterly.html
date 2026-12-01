@@ -170,17 +170,80 @@ button{cursor:pointer;}
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script>
+/* ===================================================================
+   로그인 (2026-12-01 추가)
+   · 저장소: 회사 계정(arahant101)의 Firebase 프로젝트 inho-work-planner
+   · 승인된 Google 계정만 읽고 쓸 수 있습니다(Firestore 보안 규칙에서 관리).
+   · 처음 한 번 로그인하면 이 브라우저에서는 로그인이 유지됩니다.
+=================================================================== */
+window.authGate = (function(){
+  let promise = null;
+  const css = '#authOverlay{position:fixed;inset:0;z-index:99990;background:rgba(245,245,248,.96);display:flex;align-items:center;justify-content:center;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}'
+    + '#authOverlay .ab{background:#fff;border:1px solid #e6e6ec;border-radius:14px;padding:26px 28px;width:min(420px,90vw);box-shadow:0 8px 30px rgba(20,20,30,.08);text-align:center}'
+    + '#authOverlay h3{font-size:17px;margin:0 0 6px}#authOverlay p{font-size:13px;color:#6b6b75;margin:0 0 16px;line-height:1.6}'
+    + '#authOverlay button{border:1px solid #1c1c22;background:#1c1c22;color:#fff;border-radius:8px;padding:10px 18px;font-size:14px;cursor:pointer}'
+    + '#authOverlay .ae{color:#c0392b;font-size:12.4px;margin-top:10px;min-height:16px}'
+    + '#authBadge{position:fixed;left:10px;bottom:10px;z-index:9990;font-size:11px;color:#7a7a86;background:rgba(255,255,255,.9);border:1px solid #e6e6ec;border-radius:20px;padding:3px 10px;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}'
+    + '#authBadge a{color:#7a7a86;cursor:pointer;text-decoration:underline;margin-left:6px}'
+    + '@media print{#authBadge,#authOverlay{display:none !important}}';
+  function addStyle(){ if(document.getElementById('authStyle')) return; const s = document.createElement('style'); s.id = 'authStyle'; s.textContent = css; document.head.appendChild(s); }
+  function overlay(msg, err){
+    addStyle(); let o = document.getElementById('authOverlay');
+    if(!o){ o = document.createElement('div'); o.id = 'authOverlay'; document.body.appendChild(o); }
+    o.innerHTML = '<div class="ab"><h3>로그인이 필요합니다</h3><p>' + msg + '</p><button type="button" id="authBtn">Google 계정으로 로그인</button><div class="ae">' + (err || '') + '</div></div>';
+    document.getElementById('authBtn').onclick = login;
+  }
+  function hideOverlay(){ const o = document.getElementById('authOverlay'); if(o) o.remove(); }
+  function badge(user){
+    addStyle(); let b = document.getElementById('authBadge');
+    if(!b){ b = document.createElement('div'); b.id = 'authBadge'; document.body.appendChild(b); }
+    b.innerHTML = '👤 ' + user.email + '<a id="authOut">로그아웃</a>';
+    document.getElementById('authOut').onclick = () => firebase.auth().signOut().then(() => location.reload());
+  }
+  function login(){
+    const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
+    firebase.auth().signInWithPopup(p).catch(e => {
+      if(e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) return firebase.auth().signInWithRedirect(p);
+      overlay('회사에서 승인한 Google 계정으로 로그인하세요.', '로그인 실패: ' + (e && e.code ? e.code : e));
+    });
+  }
+  return function(){
+    if(promise) return promise;
+    promise = new Promise(resolve => {
+      if(!firebase.apps.length) firebase.initializeApp(_firebaseConfig);
+      firebase.auth().onAuthStateChanged(async user => {
+        if(!user){ overlay('회사에서 승인한 Google 계정으로 로그인하세요.<br>처음 한 번만 로그인하면 이 브라우저에서는 유지됩니다.'); return; }
+        try{
+          await firebase.firestore().collection('_access').doc('check').get(); // 권한 확인(문서가 없어도 읽기 권한만 확인)
+        }catch(e){
+          if(e && e.code === 'permission-denied'){
+            overlay(user.email + ' 계정은 접근 권한이 없습니다.<br>승인된 계정으로 다시 로그인하세요.');
+            const btn = document.getElementById('authBtn'); btn.textContent = '다른 계정으로 로그인';
+            btn.onclick = () => firebase.auth().signOut().then(login);
+            return;
+          }
+        }
+        hideOverlay(); badge(user); resolve(user);
+      });
+    });
+    return promise;
+  };
+})();
+</script>
+
 <script>
 /* ===================================================================
    Firebase (주간 리포트와 동일 프로젝트/컬렉션 → hist_* 문서를 읽기 전용으로 집계)
 =================================================================== */
 const _firebaseConfig = {
-  apiKey: "AIzaSyC4sYx0-60NVCK2MI9z8cKpKUry4R_bLgM",
-  authDomain: "work-planner-62897.firebaseapp.com",
-  projectId: "work-planner-62897",
-  storageBucket: "work-planner-62897.firebasestorage.app",
-  messagingSenderId: "199105250426",
-  appId: "1:199105250426:web:6cf9f54c659cf5950a67c3"
+  apiKey: "AIzaSyBplhhL7AsqF9AjRNEfqDJYGoVzEcIJCvk",
+  authDomain: "inho-work-planner.firebaseapp.com",
+  projectId: "inho-work-planner",
+  storageBucket: "inho-work-planner.firebasestorage.app",
+  messagingSenderId: "424108801875",
+  appId: "1:424108801875:web:6f4373f038a73d81d8aba6"
 };
 let _db = null;
 function getDb(){ if(_db) return _db; if(!firebase.apps.length) firebase.initializeApp(_firebaseConfig); _db = firebase.firestore(); return _db; }
@@ -463,6 +526,7 @@ function showToast(msg, isError){
 initPeriod();
 syncPeriodInputs();
 (async function init(){
+  await authGate();
   await loadData();
   renderAll();
 })();
