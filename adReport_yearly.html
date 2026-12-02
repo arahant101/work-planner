@@ -219,8 +219,22 @@ details.more[open] summary{margin-bottom:8px;}
   .memo-area{display:none !important;} .memo-print{display:block !important; font-size:10px;}
   .memo-print:empty::before{content:'—';}
   .chg-form{display:none !important;}
+  details.section-toggle:not(#detailsSection){display:block !important;}
+  #detailsSection.has-data{display:block !important;}
+  details.section-toggle > summary .toggle-hint{display:none !important;}
+  details.section-toggle > summary{cursor:default; margin-bottom:3px;}
 }
 @media (max-width:1100px){ .summary-grid{grid-template-columns:repeat(3,1fr);} .an-grid{grid-template-columns:1fr;} .funnel-row{grid-template-columns:1fr;} }
+/* ===== 섹션 접기/펼치기 ===== */
+details.section-toggle{margin-bottom:16px;}
+details.section-toggle > summary{list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px; padding:5px 4px; border-radius:8px; margin-bottom:0; -webkit-user-select:none; user-select:none;}
+details.section-toggle > summary::-webkit-details-marker{display:none;}
+details.section-toggle > summary:hover{background:rgba(0,0,0,.025);}
+details.section-toggle[open] > summary{margin-bottom:8px;}
+.toggle-hint{margin-left:auto; font-size:11.3px; color:var(--hp); white-space:nowrap; flex-shrink:0; font-weight:400;}
+details.section-toggle:not([open]) .toggle-hint::after{content:'펼쳐보기  ▾';}
+details.section-toggle[open] .toggle-hint::after{content:'접기  ▴';}
+
 </style>
 </head>
 <body>
@@ -253,8 +267,8 @@ details.more[open] summary{margin-bottom:8px;}
     <div class="summary-grid" id="summaryGrid"></div>
   </div>
 
-  <div class="section">
-    <div class="section-head"><span class="eyebrow">01</span><h2>캠페인별 성과 · 예산</h2></div>
+  <details class="section section-toggle">
+    <summary class="section-head"><span class="eyebrow">01</span><h2>캠페인별 성과 · 예산</h2><span class="toggle-hint no-print"></span></summary>
     <p class="section-desc">Google Ads 캠페인 기준. 목표가 다른 캠페인의 전환은 따로 계산합니다. <span class="legend-manual"></span>노란 칸은 수동 입력값(자동 갱신 시 유지)</p>
     <div class="card pad">
       <div class="table-wrap"><table class="dt" id="campTable"></table></div>
@@ -267,10 +281,10 @@ details.more[open] summary{margin-bottom:8px;}
         <p>※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.</p>
       </div>
     </div>
-  </div>
+  </details>
 
-  <div class="section">
-    <div class="section-head"><span class="eyebrow">02</span><h2>홈페이지 유입 · 상담 단계</h2></div>
+  <details class="section section-toggle">
+    <summary class="section-head"><span class="eyebrow">02</span><h2>홈페이지 유입 · 상담 단계</h2><span class="toggle-hint no-print"></span></summary>
     <p class="section-desc">구글 애널리틱스(GA4) 사용자 기준. 상담 단계는 같은 사용자가 방문 → 작성 시작 → 제출 순서로 진행한 인원(유입경로 탐색 기준)이며, 이벤트 발생 횟수가 아닙니다.</p>
     <div class="card pad">
       <div class="table-wrap"><table class="dt" id="gaTable"></table></div>
@@ -281,10 +295,10 @@ details.more[open] summary{margin-bottom:8px;}
         <p id="periodUserNote">※ 기간별 사용자 수와 상담 단계별 인원은 해당 기간 전체를 GA4에서 따로 조회한 값이며, 주간 값을 더하지 않음.</p>
       </div>
     </div>
-  </div>
+  </details>
 
-  <div class="section">
-    <div class="section-head"><span class="eyebrow">03</span><h2>성과 구분 · 참고 지표</h2></div>
+  <details class="section section-toggle">
+    <summary class="section-head"><span class="eyebrow">03</span><h2>성과 구분 · 참고 지표</h2><span class="toggle-hint no-print"></span></summary>
     <p class="section-desc">광고 전환, 사이트 제출 기록, 실제 고객 접수, 유효 문의, 계약을 서로 다른 지표로 나눠 봅니다. 테스트는 실제 성과에서 제외합니다.</p>
     <div class="card pad">
       <div class="table-wrap"><table class="dt" id="outTable"></table></div>
@@ -294,10 +308,10 @@ details.more[open] summary{margin-bottom:8px;}
         <p>※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.</p>
       </div>
     </div>
-  </div>
+  </details>
 
-  <div class="section">
-    <div class="section-head"><span class="eyebrow">04</span><h2 id="trendTitle">비용 · 전환 추이</h2></div>
+  <details class="section section-toggle">
+    <summary class="section-head"><span class="eyebrow">04</span><h2 id="trendTitle">비용 · 전환 추이</h2><span class="toggle-hint no-print"></span></summary>
     <div class="card pad">
       <div class="chart-title" id="trendDesc"></div>
       <div class="svg-wrap" id="trendChart"></div>
@@ -312,7 +326,7 @@ details.more[open] summary{margin-bottom:8px;}
         <p>※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.</p>
       </div>
     </div>
-  </div>
+  </details>
 
   <div class="section">
     <div class="section-head"><span class="eyebrow">05</span><h2>자동 점검 · 회의용 요약</h2></div>
@@ -324,8 +338,8 @@ details.more[open] summary{margin-bottom:8px;}
     </div>
   </div>
 
-  <div class="section">
-    <div class="section-head"><span class="eyebrow">06</span><h2>설정 변경 기록</h2></div>
+  <details class="section section-toggle">
+    <summary class="section-head"><span class="eyebrow">06</span><h2>설정 변경 기록</h2><span class="toggle-hint no-print"></span></summary>
     <p class="section-desc">예산·입찰 전략·타겟팅·소재·도착 페이지 등 변경 사항 (이 기간에 해당하는 기록만 표시)</p>
     <div class="card pad">
       <div class="table-wrap"><table class="dt" id="chgTable"></table></div>
@@ -337,13 +351,13 @@ details.more[open] summary{margin-bottom:8px;}
         <button class="btn btn-small" onclick="addChangeFromForm()">＋ 기록 추가</button>
       </div>
     </div>
-  </div>
+  </details>
 
-  <div class="section" id="detailsSection">
-    <div class="section-head"><span class="eyebrow">07</span><h2>세부 분석</h2></div>
+  <details class="section section-toggle" id="detailsSection">
+    <summary class="section-head"><span class="eyebrow">07</span><h2>세부 분석</h2><span class="toggle-hint no-print"></span></summary>
     <p class="section-desc">필요할 때 펼쳐서 확인합니다. 값이 있는 항목만 인쇄됩니다.</p>
     <div id="detailsBox"></div>
-  </div>
+  </details>
 
   <div class="section">
     <div class="section-head"><span class="eyebrow">08</span><h2>메모</h2></div>
