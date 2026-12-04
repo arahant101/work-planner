@@ -234,6 +234,12 @@ details.section-toggle[open] > summary{margin-bottom:8px;}
 .toggle-hint{margin-left:auto; font-size:11.3px; color:var(--hp); white-space:nowrap; flex-shrink:0; font-weight:400;}
 details.section-toggle:not([open]) .toggle-hint::after{content:'펼쳐보기  ▾';}
 details.section-toggle[open] .toggle-hint::after{content:'접기  ▴';}
+/* ===== 2026-12-04 상담 미완료자 행동 · 유입 품질 ===== */
+.ins-meta{font-size:12.4px;color:var(--text-muted);margin-bottom:10px;line-height:1.7;}
+.ins-desc{font-size:12.4px;color:var(--text-muted);margin:2px 0 6px;}
+.ins-chip{display:inline-block;font-size:10.8px;font-weight:700;border-radius:20px;padding:1px 8px;margin-left:6px;vertical-align:middle;}
+.ins-chip.ok{background:#e6f4f1;color:#0f7b6c;} .ins-chip.no{background:#f1f1f3;color:#6b6b75;}
+@media print{ #insSection:not(.has-data){display:none !important;} }
 
 </style>
 </head>
@@ -353,14 +359,20 @@ details.section-toggle[open] .toggle-hint::after{content:'접기  ▴';}
     </div>
   </details>
 
-  <details class="section section-toggle" id="detailsSection">
-    <summary class="section-head"><span class="eyebrow">07</span><h2>세부 분석</h2><span class="toggle-hint no-print"></span></summary>
+  <details class="section section-toggle" id="insSection">
+<summary class="section-head"><span class="eyebrow">07</span><h2>상담 미완료자 행동 · 유입 품질</h2><span class="toggle-hint no-print"></span></summary>
+<p class="section-desc">상담 신청을 시작했지만 완료하지 않은 사용자의 이후 행동, 유입 경로별 품질, 광고 링크별 성과, 광고 분류·내부 트래픽 확인 결과입니다. 필요할 때 펼쳐서 확인합니다.</p>
+<div class="card pad" id="insBox"></div>
+</details>
+
+<details class="section section-toggle" id="detailsSection">
+    <summary class="section-head"><span class="eyebrow">08</span><h2>세부 분석</h2><span class="toggle-hint no-print"></span></summary>
     <p class="section-desc">필요할 때 펼쳐서 확인합니다. 값이 있는 항목만 인쇄됩니다.</p>
     <div id="detailsBox"></div>
   </details>
 
   <div class="section">
-    <div class="section-head"><span class="eyebrow">08</span><h2>메모</h2></div>
+    <div class="section-head"><span class="eyebrow">09</span><h2>메모</h2></div>
     <p class="section-desc">수동 메모 — 자동 갱신 때 지워지거나 바뀌지 않습니다.</p>
     <div class="card pad">
       <textarea class="memo-area" id="memo" placeholder="특이사항, 회의 결정 사항 등" oninput="onMemoInput(this)"></textarea>
@@ -602,6 +614,202 @@ const DETAIL_TYPES = {
   placement: {label:'게재 위치별',          cols:[['impressions','노출'],['clicks','클릭'],['views','조회'],['cost','비용'],['conversions','전환']], t:'num', hasLabel:true},
   sitelink:  {label:'사이트링크별',         cols:[['impressions','노출'],['clicks','클릭']], t:'num', hasLabel:true},
 };
+/* ===================================================================
+2026-12-04 추가 — 상담 미완료자 행동 · 유입 품질 · 광고 링크별 · 분류 확인 · 내부 트래픽
+· 기간마다 GA4에서 따로 조회한 값(주간 값을 더하지 않음). 자동 조회를 검증하지 못한 항목은 '미수집'.
+· 사용자 수는 경로 탐색(경로가 여러 세션에 걸칠 수 있음)과 유입경로 탐색(A-B-C)의 집계 방식이 달라 서로 같다고 가정하지 않음.
+=================================================================== */
+const PAGE_NAMES = {'/contact':'상담 신청','/contact-complete':'상담 신청 완료','/home':'홈페이지 메인','/':'홈페이지 메인','/service':'서비스 안내','/about':'회사 소개','/news':'뉴스','/house':'주거 조명 사례','/commercial':'상업 공간 사례','/all':'전체 프로젝트','/exhibition':'경관조명 & 전시','/media':'미디어','/book':'Books','/research':'Research'};
+function pageName(p){
+const s = String(p || '').trim(); if(!s) return '';
+const k = s.toLowerCase().split('?')[0];
+if(PAGE_NAMES[k]) return PAGE_NAMES[k];
+if(/^\/p-/.test(k)) return '프로젝트 상세(' + s + ')';
+return s;
+}
+const INS_PATH_ROWS = [
+['targetUsers','상담 신청 미완료 분석 대상 사용자','form_start(상담 신청) 후 완료 기록이 없는 사용자'],
+['contactActions','작성 시작 후 상담 페이지에서 추가 행동','다음 단계가 상담 신청(/contact)'],
+['home','홈페이지 메인으로 이동','/HOME 또는 /'],
+['service','서비스 안내로 이동','/service'],
+['about','회사 소개로 이동','/about'],
+['project','프로젝트·설계 사례로 이동','/all · /house · /commercial · /p-…'],
+['noFollow','후속 경로가 확인되지 않음','작성 시작 이후 기록된 다음 단계 없음'],
+];
+const QUALITY_GROUPS = [
+['paid','Google 유료 광고','google / cpc · youtube / ad (yt01)'],
+['naver','네이버 검색·링크','naver.com · blog.naver.com'],
+['googleOrganic','구글 자연 검색','google / organic'],
+['youtube','유튜브 일반 링크','youtube.com / referral'],
+['instagram','인스타그램·인포크','instagram · inpock'],
+['ai','ChatGPT 등 AI 서비스','chatgpt.com 등'],
+['direct','직접 유입','(direct) / (none)'],
+['other','기타·출처 미확인','그 밖의 경로 · (not set)'],
+];
+const QUALITY_COLS = [['activeUsers','활성 사용자'],['sessions','세션'],['engagedSessions','참여 세션'],['engagementRate','참여율(%)'],['avgEngagementSec','세션당 평균 참여 시간(초)'],['eventsPerSession','세션당 이벤트'],['keyEvents','주요 이벤트'],['sessionKeyEventRate','세션 주요 이벤트 비율(%)']];
+const LINK_ROWS = [
+['instream1','광고 본체','instream1'],
+['sitelink_contact','사이트링크 — 상담 신청하기','sitelink_contact · 12/2부터'],
+['sitelink_project','사이트링크 — 주거 조명 사례','sitelink_project · /house로 먼저 도착'],
+['sitelink','사이트링크 — 변경 전 통합 기록','sitelink · 12/2 이전, 두 링크로 나누지 않음'],
+];
+const LINK_COLS = [['users','사용자'],['sessions','세션'],['engagementRate','참여율(%)'],['avgEngagementSec','평균 참여 시간(초)'],['contactVisitors','상담 페이지 방문자'],['starters','작성 시작자'],['submits','완료자']];
+const CLASSIFY_ROWS = [['sourceMedium','세션 소스/매체'],['channelGroup','기본 채널 그룹'],['campaignName','세션 수동 캠페인 이름'],['adContent','세션 수동 광고 콘텐츠'],['campaignId','세션 Google Ads 캠페인 ID'],['campaignType','Google Ads 캠페인 유형'],['yt01SegmentOk','yt01 세그먼트 정상 구분 여부'],['note','확인 내용']];
+const INTERNAL_ROWS = [['filterState','내부 트래픽 데이터 필터 상태'],['checkedAt','확인 일자'],['leadTestPossible','generate_lead 테스트 포함 가능성'],['note','확인 내용']];
+const INS_BLOCKS = {paths:'상담 미완료자 행동', quality:'유입 품질', links:'광고 링크별', classify:'광고 유입 분류', internal:'내부 트래픽·테스트'};
+function emptyInsights(){
+const q = {}; QUALITY_GROUPS.forEach(([k]) => { q[k] = {}; QUALITY_COLS.forEach(([c]) => q[k][c] = ''); });
+const l = {}; LINK_ROWS.forEach(([k]) => { l[k] = {}; LINK_COLS.forEach(([c]) => l[k][c] = ''); });
+const p = {}; INS_PATH_ROWS.forEach(([k]) => p[k] = ''); p.otherRows = []; p.sequences = []; p.note = '';
+const c = {}; CLASSIFY_ROWS.forEach(([k]) => c[k] = '');
+const i = {}; INTERNAL_ROWS.forEach(([k]) => i[k] = '');
+return {paths:p, quality:q, links:l, classify:c, internal:i, meta:{range:'', queriedAt:'', source:'', provisional:'', collected:{}}};
+}
+function normInsights(v){
+const o = emptyInsights(); if(!v || typeof v !== 'object') return o;
+['paths','classify','internal'].forEach(b => Object.keys(o[b]).forEach(k => { if(v[b] && v[b][k] !== undefined) o[b][k] = v[b][k]; }));
+o.paths.otherRows = Array.isArray(v.paths && v.paths.otherRows) ? v.paths.otherRows : [];
+o.paths.sequences = Array.isArray(v.paths && v.paths.sequences) ? v.paths.sequences : [];
+['quality','links'].forEach(b => Object.keys(o[b]).forEach(k => { if(v[b] && v[b][k]) Object.assign(o[b][k], v[b][k]); }));
+o.meta = Object.assign(o.meta, v.meta || {}); o.meta.collected = Object.assign({}, (v.meta && v.meta.collected) || {});
+return o;
+}
+function insightsHasContent(ins){
+if(!ins) return false;
+const any = o => Object.values(o).some(x => x && typeof x === 'object' ? any(x) : !isBlank(x));
+return any({p:ins.paths, q:ins.quality, l:ins.links, c:ins.classify, i:ins.internal});
+}
+function insTextPath(path){ return /^insights\.(classify|internal)\./.test(path) || /^insights\.paths\.(note|sequences\.\d+\.seq|otherRows\.\d+\.path)$/.test(path); }
+function insInp(path, wide){
+const v = getPath(doc, path); const s = v === undefined || v === null ? '' : String(v);
+const man = doc.src[path] === 'manual';
+if(insTextPath(path)) return `<input type="text" data-path="${path}" value="${escH(s)}" placeholder="미수집" class="${man?'src-manual':''}"${wide ? ' style="width:100%"' : ''}>`;
+return `<input type="text" class="num ${man?'src-manual':''}" inputmode="decimal" data-path="${path}" value="${escH(fmtVal(s))}" placeholder="미수집">`;
+}
+function insCollected(b){ const c = doc.insights.meta.collected || {}; return c[b] === true ? '<span class="ins-chip ok">자동 조회</span>' : c[b] === false ? '<span class="ins-chip no">미수집</span>' : ''; }
+function renderInsights(){
+const box = document.getElementById('insBox'); if(!box) return;
+const ins = doc.insights, m = ins.meta;
+const pct = (n, d) => (num(n) === null || num(d) === null || num(d) === 0) ? '' : `${(num(n)/num(d)*100).toFixed(0)}%`;
+const T = ins.paths.targetUsers;
+const meta = `<div class="ins-meta">조회 기간 <b>${escH(m.range || '—')}</b> · 조회 시각 <b>${m.queriedAt ? fmtTime(m.queriedAt) : '—'}</b> · 데이터 출처 <b>${escH(m.source || (insightsHasContent(ins) ? '수동 입력' : '—'))}</b> · <b>${m.provisional === false ? '확정' : m.provisional === true ? '잠정' : '잠정 여부 미표시'}</b>${IS_WEEKLY ? '' : ' · 이 기간을 GA4에서 따로 조회한 값(주간 합계 아님)'}</div>`;
+const paths = `<div class="sub-title">상담 신청 미완료자 행동 ${insCollected('paths')}</div>
+<p class="ins-desc">GA4 탐색 → 경로 탐색 분석 '상담 신청 미완료자 행동 분석' (시작점 form_start → 다음 단계 페이지 경로, 값: 총 사용자, 고유한 노드만 보기).</p>
+<div class="table-wrap"><table class="dt"><tr><th>항목</th><th class="num">사용자</th><th class="num">대상 대비</th><th>기준</th></tr>
+${INS_PATH_ROWS.map(([k, lb, note]) => `<tr><td class="lbl">${lb}</td><td>${insInp('insights.paths.' + k)}</td><td class="lbl num">${k === 'targetUsers' ? '' : pct(ins.paths[k], T)}</td><td class="lbl muted">${note}</td></tr>`).join('')}
+</table></div>
+<div class="sub-title" style="margin-top:10px">기타 페이지 이동 경로</div>
+<div class="table-wrap"><table class="dt"><tr><th>페이지 경로</th><th>페이지 이름</th><th class="num">사용자</th><th class="no-print"></th></tr>
+${ins.paths.otherRows.length ? ins.paths.otherRows.map((r, i) => `<tr><td>${insInp(`insights.paths.otherRows.${i}.path`)}</td><td class="lbl">${escH(pageName(r.path))}</td><td>${insInp(`insights.paths.otherRows.${i}.users`)}</td><td class="no-print"><button class="row-del" onclick="insDelRow('otherRows',${i})">✕</button></td></tr>`).join('') : '<tr><td colspan="4" class="lbl muted">미수집 또는 해당 없음</td></tr>'}
+</table></div><button class="btn btn-small add-row no-print" onclick="insAddRow('otherRows')">＋ 경로 추가</button>
+<div class="sub-title" style="margin-top:10px">주요 이동 순서</div>
+<div class="table-wrap"><table class="dt"><tr><th>이동 순서 (예: 상담 신청 → 홈페이지 메인 → 회사 소개)</th><th class="num">사용자</th><th class="no-print"></th></tr>
+${ins.paths.sequences.length ? ins.paths.sequences.map((r, i) => `<tr><td>${insInp(`insights.paths.sequences.${i}.seq`, true)}</td><td>${insInp(`insights.paths.sequences.${i}.users`)}</td><td class="no-print"><button class="row-del" onclick="insDelRow('sequences',${i})">✕</button></td></tr>`).join('') : '<tr><td colspan="3" class="lbl muted">미수집 또는 해당 없음</td></tr>'}
+</table></div><button class="btn btn-small add-row no-print" onclick="insAddRow('sequences')">＋ 순서 추가</button>
+<div class="sub-title" style="margin-top:10px">메모 · 개선 검토 사항</div>${insInp('insights.paths.note', true)}
+<div class="calc-note"><p>※ 경로 탐색(이후 행동)과 유입경로 탐색(A-B-C, 몇 명이 어느 단계까지 갔는지)은 집계 방식이 달라, 미완료자 수가 B−C와 같다고 가정하지 않음. 경로는 여러 세션에 걸쳐 이어질 수 있음.</p><p>※ 행동만으로 실제 심리나 이탈 원인을 확정하지 않음 — 반복되는 패턴만 개선 가설로 봄. 내부 직원·테스트 방문이 포함될 수 있음.</p></div>`;
+const qRows = QUALITY_GROUPS.map(([k, lb, note]) => { const s = num(ins.quality[k].sessions); const small = s !== null && s < INS_SMALL;
+return `<tr><td class="lbl">${lb}${small ? ' <span class="ins-chip no">표본 적음</span>' : ''}<div class="cmp" style="text-align:left">${note}</div></td>${QUALITY_COLS.map(([c]) => `<td>${insInp(`insights.quality.${k}.${c}`)}</td>`).join('')}</tr>`; }).join('');
+const quality = `<div class="sub-title" style="margin-top:16px">유입 품질 (세션 소스/매체 기준) ${insCollected('quality')}</div>
+<p class="ins-desc">GA4 보고서 → 트래픽 획득 → 세션 소스/매체. 경로별 세션 ${INS_SMALL}회 미만은 '표본 적음'으로 표시하며 좋은 유입으로 판단하지 않음.</p>
+<div class="table-wrap"><table class="dt"><tr><th>유입 경로</th>${QUALITY_COLS.map(c => `<th class="num">${c[1]}</th>`).join('')}</tr>${qRows}</table></div>
+<div class="calc-note"><p>※ 직접 유입·자사 도메인·기타에는 내부 직원 방문과 테스트가 포함될 수 있음(내부 트래픽 필터 상태는 아래 확인). 광고 유입의 평균 참여 시간이 낮으면 타겟 적합성·소재와 랜딩 페이지의 일치·페이지 로딩을 점검할 가설로 봄.</p></div>`;
+const links = `<div class="sub-title" style="margin-top:16px">광고 링크별 유입 · 상담 성과 (세션 수동 광고 콘텐츠) ${insCollected('links')}</div>
+<div class="table-wrap"><table class="dt"><tr><th>링크</th>${LINK_COLS.map(c => `<th class="num">${c[1]}</th>`).join('')}</tr>
+${LINK_ROWS.map(([k, lb, note]) => `<tr><td class="lbl">${lb}<div class="cmp" style="text-align:left">${note}</div></td>${LINK_COLS.map(([c]) => `<td>${insInp(`insights.links.${k}.${c}`)}</td>`).join('')}</tr>`).join('')}</table></div>
+<div class="calc-note"><p>※ 주거 조명 사례 링크로 들어온 사람은 /house를 먼저 방문하므로 상담 페이지에 바로 방문한 사람으로 세지 않음. 12/2 이전 'sitelink' 기록은 두 링크로 임의로 나누지 않음.</p></div>`;
+const kv = (rows, b) => rows.map(([k, lb]) => `<tr><td class="lbl" style="width:34%">${lb}</td><td>${insInp(`insights.${b}.${k}`, true)}</td></tr>`).join('');
+const classify = `<div class="sub-title" style="margin-top:16px">광고 유입 분류 확인 ${insCollected('classify')}</div>
+<div class="table-wrap"><table class="dt">${kv(CLASSIFY_ROWS, 'classify')}</table></div>
+<div class="calc-note"><p>※ 현재 광고는 유튜브 디맨드젠 캠페인임. 'Paid Search'·'Cross-network' 같은 채널 그룹 표시만 보고 광고 종류를 판단하지 않고, 캠페인 이름(yt01)·광고 콘텐츠·Google Ads 캠페인 ID·캠페인 유형을 함께 대조함. Google Ads 자동 태그 때문에 광고 유입의 소스/매체가 google / cpc로 표시될 수 있음.</p></div>`;
+const internal = `<div class="sub-title" style="margin-top:16px">내부 트래픽 · 테스트 기록 ${insCollected('internal')}</div>
+<div class="table-wrap"><table class="dt">${kv(INTERNAL_ROWS, 'internal')}</table></div>
+<div class="calc-note"><p>※ 데이터 필터가 '사용 중'으로 바뀌기 전에는 직원 방문이 모두 제외됐다고 보지 않음. generate_lead에는 과거 테스트 신청·완료 페이지 방문이 포함될 수 있어 실제 설계의뢰는 아임웹 접수 내역과 대조하며, 테스트를 정확히 구분할 수 없으면 숫자를 임의로 빼지 않고 '테스트 포함 가능'으로 표시함.</p></div>`;
+box.innerHTML = meta + paths + quality + links + classify + internal;
+document.getElementById('insSection').classList.toggle('has-data', insightsHasContent(ins));
+}
+const INS_SMALL = 30;
+function insAddRow(kind){ doc.insights.paths[kind].push(kind === 'sequences' ? {seq:'', users:''} : {path:'', users:''}); doc.src['insights.paths.' + kind] = 'manual'; renderInsights(); scheduleSave(); }
+function insDelRow(kind, i){ doc.insights.paths[kind].splice(i, 1); doc.src['insights.paths.' + kind] = 'manual'; renderInsights(); scheduleSave(); }
+function analyzeInsights(facts, checks, holds, todos){
+const ins = doc.insights; if(!ins) return;
+const P = ins.paths, T = num(P.targetUsers);
+if(T !== null){
+facts.push(`상담 신청 미완료자(작성 시작 후 완료 기록 없음) ${fmtN(T,0)}명 — 이후 이동: 상담 페이지 ${u(num(P.contactActions),'명')}, 서비스 안내 ${u(num(P.service),'명')}, 회사 소개 ${u(num(P.about),'명')}, 프로젝트·사례 ${u(num(P.project),'명')}, 후속 경로 없음 ${u(num(P.noFollow),'명')}.`);
+if(T < 10) holds.push(`상담 미완료자 ${fmtN(T,0)}명 — 10명 미만이라 이동 경로로 원인을 판단하기 어려움(내부·테스트 포함 가능).`);
+else {
+const sh = k => { const n = num(P[k]); return n === null ? null : n / T; };
+const rule = (k, min, msg, todo) => { const s = sh(k); if(s !== null && s >= min && num(P[k]) >= 3){ checks.push(`${msg} (미완료자의 ${(s*100).toFixed(0)}%) — 개선 가설, 행동만으로 원인 확정 불가.`); todos.push(todo); } };
+rule('service', .2, '미완료자가 서비스 안내 페이지를 자주 방문', '서비스 범위·설계비·진행 절차 안내가 상담 페이지에서 충분한지 점검한다.');
+const newsN = sumN(P.otherRows.filter(r => pageName(r.path) === '뉴스').map(r => num(r.users))); const tr = (num(P.about) || 0) + (newsN || 0); if(num(P.about) !== null && tr / T >= .2 && tr >= 3){ checks.push(`미완료자가 회사 소개·뉴스를 자주 방문 (${(tr/T*100).toFixed(0)}%) — 회사 전문성·신뢰 정보 점검 가설.`); todos.push('상담 페이지에 회사 전문성·신뢰 정보(실적·언론 등)가 보이는지 점검한다.'); }
+rule('project', .2, '미완료자가 프로젝트·설계 사례 페이지를 자주 방문', '상담 전에 설계 사례를 보여주는 방식(상담 페이지 안 사례 링크 등)을 점검한다.');
+rule('contactActions', .5, '미완료자가 상담 페이지에서 반복 행동', '신청서 입력 편의성(필수 칸·안내 문구·휴대폰 입력)을 점검한다.');
+rule('noFollow', .5, '미완료자의 후속 행동이 거의 기록되지 않음', '광고와 상담 페이지의 적합성, 페이지 로딩, 입력 부담을 점검한다.');
+}
+}
+const Q = ins.quality, paidSec = num(Q.paid.avgEngagementSec), paidS = num(Q.paid.sessions);
+if(paidS !== null){
+let w = 0, s = 0; QUALITY_GROUPS.forEach(([k]) => { if(k === 'paid') return; const ss = num(Q[k].sessions), sec = num(Q[k].avgEngagementSec); if(ss !== null && sec !== null){ w += ss; s += ss * sec; } });
+const other = w ? s / w : null;
+facts.push(`유입 품질: Google 유료 광고 세션 ${fmtN(paidS,0)}회, 참여율 ${u(num(Q.paid.engagementRate),'%')}, 세션당 평균 참여 시간 ${u(paidSec,'초')}${other !== null ? ` (광고 외 경로 가중 평균 ${other.toFixed(0)}초)` : ''}.`);
+if(paidSec !== null && other !== null && paidS >= INS_SMALL && paidSec < other * 0.5){ checks.push(`광고 유입 평균 참여 시간 ${paidSec}초로 광고 외 경로(${other.toFixed(0)}초)보다 낮음 — 광고 타겟 적합성, 소재와 랜딩 페이지의 일치, 페이지 로딩 상태 점검 가설.`); todos.push('광고 소재 문구와 상담 페이지 첫 화면이 맞는지, 휴대폰 로딩 속도를 점검한다.'); }
+const smalls = QUALITY_GROUPS.filter(([k]) => k !== 'paid' && num(Q[k].sessions) !== null && num(Q[k].sessions) < INS_SMALL).map(g => g[1]);
+if(smalls.length) holds.push(`세션 ${INS_SMALL}회 미만 경로(${smalls.join(', ')})는 표본이 적어 좋은 유입으로 판단하지 않음 — 내부 직원·테스트 포함 가능.`);
+}
+const I = ins.internal;
+if(!isBlank(I.filterState) && !/사용/.test(I.filterState)) holds.push(`내부 트래픽 필터가 '${I.filterState}' 상태 — 직원 방문이 모두 제외되지 않았을 수 있음.`);
+if(!isBlank(I.filterState) && !/사용/.test(I.filterState)) todos.push('직원 방문이 내부 트래픽으로 구분되는지 확인한 뒤 데이터 필터를 \'사용 중\'으로 바꾼다.');
+if(!isBlank(I.leadTestPossible) && /예|있|포함/.test(I.leadTestPossible)) holds.push('GA4 generate_lead에 테스트 신청이 포함됐을 수 있음 — 실제 설계의뢰는 아임웹 접수와 대조.');
+const C = ins.classify;
+if(!isBlank(C.yt01SegmentOk) && /아니|오류|불일치/.test(C.yt01SegmentOk)) { checks.push(`yt01 세그먼트가 광고 유입을 제대로 구분하지 못함 — ${C.note || '분류 기준 재확인 필요'}.`); todos.push('세션 수동 캠페인 이름·Google Ads 캠페인 ID 기준으로 yt01 세그먼트 조건을 다시 맞춘다.'); }
+const col = ins.meta.collected || {}; const miss = Object.keys(INS_BLOCKS).filter(b => col[b] === false).map(b => INS_BLOCKS[b]);
+if(miss.length) holds.push(`자동 조회 미검증·미수집: ${miss.join(', ')}.`);
+}
+function flattenIns(o, pre, out){
+Object.entries(o || {}).forEach(([k, v]) => { const p = pre + '.' + k;
+if(Array.isArray(v)) out.push([p, v]);
+else if(v && typeof v === 'object') flattenIns(v, p, out);
+else out.push([p, v]); });
+return out;
+}
+window.applyInsights = async function(payload, meta){
+await window.adReportReady;
+payload = payload || {}; meta = meta || {};
+const res = {period: period.label, key: doc.key, written: [], unchanged: 0, keptManual: [], replacedLists: [], keptManualLists: []};
+const blocks = {paths:payload.paths, quality:payload.quality, links:payload.links, classify:payload.classify, internal:payload.internal};
+for(const [b, obj] of Object.entries(blocks)){
+if(!obj) continue;
+for(const [path, raw] of flattenIns(obj, 'insights.' + b, [])){
+if(Array.isArray(raw)){
+const manualList = doc.src[path] === 'manual' || Object.keys(doc.src).some(k => k.startsWith(path + '.') && doc.src[k] === 'manual');
+if(manualList && (getPath(doc, path) || []).length){ res.keptManualLists.push(path); continue; }
+const clean = raw.map(r => path.endsWith('sequences') ? {seq:String(r.seq || '').trim(), users:cleanNum(r.users)} : {path:String(r.path || '').trim(), users:cleanNum(r.users)});
+if(JSON.stringify(clean) !== JSON.stringify(getPath(doc, path))){ setPath(doc, path, clean); doc.src[path] = 'auto'; logRev(path, '', `${clean.length}행`, 'auto', '자동 조회'); res.replacedLists.push(path); }
+continue;
+}
+if(raw === undefined || raw === null || String(raw).trim() === '') continue;
+if(getPath(doc, path) === undefined) continue; // 정의되지 않은 항목은 무시
+const nv = insTextPath(path) ? String(raw).trim() : cleanNum(raw);
+const cur = getPath(doc, path); const curS = cur === undefined || cur === null ? '' : String(cur);
+if(doc.src[path] === 'manual' && !isBlank(cur)){ if(curS !== nv){ res.keptManual.push({path, manual:curS, auto:nv}); logRev(path, curS, nv, 'auto', '수동값 유지(자동값 미반영)'); } continue; }
+if(curS === nv){ res.unchanged++; doc.src[path] = 'auto'; continue; }
+setPath(doc, path, nv); doc.src[path] = 'auto';
+if(curS !== '') logRev(path, curS, nv, 'auto', '재조회');
+res.written.push(path);
+}
+}
+const im = doc.insights.meta;
+im.range = meta.range || im.range || `${period.start}~${expectedAsOf(period)}`;
+im.queriedAt = new Date().toISOString();
+im.source = meta.source || im.source || 'GA4 — Chrome 자동 조회';
+im.provisional = meta.provisional === undefined ? true : !!meta.provisional;
+im.collected = Object.assign({}, im.collected, meta.collected || {});
+docs[doc.key] = doc;
+res.saved = await saveNow(false);
+renderAll();
+return res;
+};
+
 function emptySeg(){ return {users:'', visitors:'', starters:'', submits:'', tests:''}; }
 function emptyCampaign(b){ b = b || {}; return {name:b.name||'', code:b.code||'', goal:b.goal||'', cost:'', impressions:'', clicks:'', views:'', conversions:'', followViews:''}; }
 function emptyDataset(){
@@ -612,7 +820,7 @@ function emptyDataset(){
 function emptyDoc(p){
   return {schema:2, kind:KIND, key:p.key, period:{start:p.start, end:p.end},
     data:emptyDataset(), compare: IS_WEEKLY ? null : emptyDataset(),
-    campaignStatus:{}, details:{viewDrop:[], age:[], device:[], placement:[], sitelink:[]},
+    campaignStatus:{}, details:{viewDrop:[], age:[], device:[], placement:[], sitelink:[]}, insights:emptyInsights(),
     meta:{source:'', queryStart:'', queryEnd:'', compareStart:'', compareEnd:'', lastFetchedAt:'', lastFetchOk:null, lastError:'', lastErrorAt:'', fetchCount:0},
     src:{}, revisions:[], memo:''};
 }
@@ -631,7 +839,7 @@ function normalizeDoc(v, key){
   d.compare = IS_WEEKLY ? null : normDataset(v.compare);
   d.campaignStatus = v.campaignStatus || {};
   Object.keys(d.details).forEach(k => d.details[k] = Array.isArray(v.details && v.details[k]) ? v.details[k] : []);
-  d.meta = Object.assign(d.meta, v.meta); d.src = v.src || {}; d.revisions = Array.isArray(v.revisions) ? v.revisions : []; d.memo = v.memo || '';
+  d.insights = normInsights(v.insights); d.meta = Object.assign(d.meta, v.meta); d.src = v.src || {}; d.revisions = Array.isArray(v.revisions) ? v.revisions : []; d.memo = v.memo || '';
   return d;
 }
 
@@ -686,6 +894,7 @@ function setPath(obj, path, val){
   o[ks[ks.length - 1]] = val;
 }
 function pathType(path){
+if(/^insights\./.test(path)) return insTextPath(path) ? 'text' : 'num';
   if(/\.netSubs$/.test(path)) return 'signed';
   if(/\.(name|code|goal)$/.test(path) || /Date$/.test(path)) return 'text';
   return 'num';
@@ -711,7 +920,8 @@ function reportHasContent(d){
     if([x.outcomes, x.youtube, x.imweb].some(o => Object.values(o).some(v => !isBlank(v)))) return true;
   }
   if(Object.values(d.campaignStatus || {}).some(s => Object.values(s).some(v => !isBlank(v)))) return true;
-  if(d.memo && d.memo.trim()) return true;
+  if(insightsHasContent(d.insights)) return true;
+if(d.memo && d.memo.trim()) return true;
   if(Object.values(d.details || {}).some(a => a.length)) return true;
   return false;
 }
@@ -940,7 +1150,7 @@ function renderAll(){
   document.getElementById('summaryTitle').textContent = `${period.label} 요약`;
   document.getElementById('trendTitle').textContent = `${KI.unit}별 비용 · 전환 추이`;
   document.getElementById('trendDesc').textContent = `저장된 ${KI.name} 리포트 중 최근 ${KI.chartN}개 (이번 기간 포함)`;
-  renderPicker(); renderStatus(); renderCampaigns(); renderBudget(); renderGA(); renderOutcomes(); renderDetails(); renderChanges(); renderRevisions();
+  renderPicker(); renderStatus(); renderCampaigns(); renderBudget(); renderGA(); renderOutcomes(); renderDetails(); renderInsights(); renderChanges(); renderRevisions();
   const memo = document.getElementById('memo'); memo.value = doc.memo || ''; document.getElementById('memoPrint').textContent = doc.memo || '';
   refreshComputed();
 }
@@ -1102,7 +1312,8 @@ function analyze(A, O){
   if(chs.length) todos.push('설정 변경일 전후로 일별 클릭·작성 시작을 비교해 변경 효과를 확인한다.');
   if(doc.meta.lastFetchedAt) todos.push('자동 수집값을 Google Ads 캠페인 화면·GA4 유입경로 탐색과 대조한다.');
   const st = statusInfo(); if(st.cls === 'st-prov') holds.push(`이번 ${KI.unit} 실적은 ${st.txt.includes('진행 중') ? '진행 중 누적' : '잠정'}치 — 재조회 후 바뀔 수 있음.`);
-  return {facts, checks, holds, todos:[...new Set(todos)]};
+  analyzeInsights(facts, checks, holds, todos);
+return {facts, checks, holds, todos:[...new Set(todos)]};
 }
 function renderAnalysis(A, O){
   const r = analyze(A, O); window.__lastAnalysis = r;
