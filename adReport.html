@@ -629,12 +629,12 @@ return s;
 }
 const INS_PATH_ROWS = [
 ['targetUsers','상담 신청 미완료 분석 대상 사용자','form_start(상담 신청) 후 완료 기록이 없는 사용자'],
-['contactActions','작성 시작 후 상담 페이지에서 추가 행동','다음 단계가 상담 신청(/contact)'],
-['home','홈페이지 메인으로 이동','/HOME 또는 /'],
-['service','서비스 안내로 이동','/service'],
-['about','회사 소개로 이동','/about'],
-['project','프로젝트·설계 사례로 이동','/all · /house · /commercial · /p-…'],
-['noFollow','후속 경로가 확인되지 않음','작성 시작 이후 기록된 다음 단계 없음'],
+['contactActions','작성 시작 후 상담 페이지에서 추가 행동','+1단계가 상담 신청(/contact)'],
+['home','홈페이지 메인으로 이동','+1단계 /HOME 또는 /'],
+['service','서비스 안내로 이동','+1단계 /service'],
+['about','회사 소개로 이동','+1단계 /about'],
+['project','프로젝트·설계 사례로 이동','+1단계 /all · /house · /commercial · /p-…'],
+['noFollow','후속 경로가 확인되지 않음','작성 시작 이후 다음 페이지 기록 없음 — 홈페이지를 떠난 것과 같은 뜻 아님'],
 ];
 const QUALITY_GROUPS = [
 ['paid','Google 유료 광고','google / cpc · youtube / ad (yt01)'],
@@ -694,7 +694,7 @@ const pct = (n, d) => (num(n) === null || num(d) === null || num(d) === 0) ? '' 
 const T = ins.paths.targetUsers;
 const meta = `<div class="ins-meta">조회 기간 <b>${escH(m.range || '—')}</b> · 조회 시각 <b>${m.queriedAt ? fmtTime(m.queriedAt) : '—'}</b> · 데이터 출처 <b>${escH(m.source || (insightsHasContent(ins) ? '수동 입력' : '—'))}</b> · <b>${m.provisional === false ? '확정' : m.provisional === true ? '잠정' : '잠정 여부 미표시'}</b>${IS_WEEKLY ? '' : ' · 이 기간을 GA4에서 따로 조회한 값(주간 합계 아님)'}</div>`;
 const paths = `<div class="sub-title">상담 신청 미완료자 행동 ${insCollected('paths')}</div>
-<p class="ins-desc">GA4 탐색 → 경로 탐색 분석 '상담 신청 미완료자 행동 분석' (시작점 form_start → 다음 단계 페이지 경로, 값: 총 사용자, 고유한 노드만 보기).</p>
+<p class="ins-desc">GA4 탐색 → 경로 탐색 분석 '상담 신청 미완료자 행동 분석' (시작점 form_start → 다음 단계 페이지 경로, 값: 총 사용자, 고유한 노드만 보기). 유효 분석 기간은 완료 이벤트가 설정된 <b>2026-12-01 이후</b>.${insBeforeValid() ? ' <span class="ins-chip no">12/1 이전 날짜 포함 — 판단 보류</span>' : ''}</p>
 <div class="table-wrap"><table class="dt"><tr><th>항목</th><th class="num">사용자</th><th class="num">대상 대비</th><th>기준</th></tr>
 ${INS_PATH_ROWS.map(([k, lb, note]) => `<tr><td class="lbl">${lb}</td><td>${insInp('insights.paths.' + k)}</td><td class="lbl num">${k === 'targetUsers' ? '' : pct(ins.paths[k], T)}</td><td class="lbl muted">${note}</td></tr>`).join('')}
 </table></div>
@@ -707,44 +707,52 @@ ${ins.paths.otherRows.length ? ins.paths.otherRows.map((r, i) => `<tr><td>${insI
 ${ins.paths.sequences.length ? ins.paths.sequences.map((r, i) => `<tr><td>${insInp(`insights.paths.sequences.${i}.seq`, true)}</td><td>${insInp(`insights.paths.sequences.${i}.users`)}</td><td class="no-print"><button class="row-del" onclick="insDelRow('sequences',${i})">✕</button></td></tr>`).join('') : '<tr><td colspan="3" class="lbl muted">미수집 또는 해당 없음</td></tr>'}
 </table></div><button class="btn btn-small add-row no-print" onclick="insAddRow('sequences')">＋ 순서 추가</button>
 <div class="sub-title" style="margin-top:10px">메모 · 개선 검토 사항</div>${insInp('insights.paths.note', true)}
-<div class="calc-note"><p>※ 경로 탐색(이후 행동)과 유입경로 탐색(A-B-C, 몇 명이 어느 단계까지 갔는지)은 집계 방식이 달라, 미완료자 수가 B−C와 같다고 가정하지 않음. 경로는 여러 세션에 걸쳐 이어질 수 있음.</p><p>※ 행동만으로 실제 심리나 이탈 원인을 확정하지 않음 — 반복되는 패턴만 개선 가설로 봄. 내부 직원·테스트 방문이 포함될 수 있음.</p></div>`;
+<div class="calc-note"><p>※ 위 표의 이동 인원은 모두 +1단계(작성 시작 바로 다음 페이지) 값이라 서로 겹치지 않음. +2단계 이후 값과 '주요 이동 순서'의 인원은 같은 사람이 다시 세어지므로 위 값에 더하지 않음. '대상 대비'도 단계별 비율이며 다른 단계와 합산하지 않음.</p><p>※ '후속 경로가 확인되지 않음'은 작성 시작 이후 다음 페이지 조회가 기록되지 않은 사용자임. 홈페이지를 완전히 떠난 사용자와 같은 뜻이 아님(같은 페이지에서 머문 경우, 탭을 닫은 경우, 기록 지연·쿠키 동의 거부 등이 섞여 있음).</p><p>※ 경로 탐색(이후 행동)과 유입경로 탐색(A-B-C, 몇 명이 어느 단계까지 갔는지)은 집계 방식이 달라, 미완료자 수가 B−C와 같다고 가정하지 않음. 경로는 여러 세션에 걸쳐 이어질 수 있음.</p><p>※ 행동만으로 실제 심리나 이탈 원인을 확정하지 않음 — 반복되는 패턴만 개선 가설로 봄. 내부 직원·테스트 방문이 포함될 수 있음.</p></div>`;
 const qRows = QUALITY_GROUPS.map(([k, lb, note]) => { const s = num(ins.quality[k].sessions); const small = s !== null && s < INS_SMALL;
 return `<tr><td class="lbl">${lb}${small ? ' <span class="ins-chip no">표본 적음</span>' : ''}<div class="cmp" style="text-align:left">${note}</div></td>${QUALITY_COLS.map(([c]) => `<td>${insInp(`insights.quality.${k}.${c}`)}</td>`).join('')}</tr>`; }).join('');
 const quality = `<div class="sub-title" style="margin-top:16px">유입 품질 (세션 소스/매체 기준) ${insCollected('quality')}</div>
-<p class="ins-desc">GA4 보고서 → 트래픽 획득 → 세션 소스/매체. 경로별 세션 ${INS_SMALL}회 미만은 '표본 적음'으로 표시하며 좋은 유입으로 판단하지 않음.</p>
+<p class="ins-desc">GA4 탐색 '광고 링크별 홈페이지 성과 분석'의 유입 품질 표(세션 소스/매체별 활성 사용자 포함). 경로별 세션 ${INS_SMALL}회 미만은 '표본 적음'으로 표시하며 좋은 유입으로 판단하지 않음. 그룹으로 묶은 활성 사용자는 여러 경로로 들어온 같은 사람이 겹칠 수 있음.</p>
 <div class="table-wrap"><table class="dt"><tr><th>유입 경로</th>${QUALITY_COLS.map(c => `<th class="num">${c[1]}</th>`).join('')}</tr>${qRows}</table></div>
 <div class="calc-note"><p>※ 직접 유입·자사 도메인·기타에는 내부 직원 방문과 테스트가 포함될 수 있음(내부 트래픽 필터 상태는 아래 확인). 광고 유입의 평균 참여 시간이 낮으면 타겟 적합성·소재와 랜딩 페이지의 일치·페이지 로딩을 점검할 가설로 봄.</p></div>`;
+const lr = (a, b) => { const x = num(a), y = num(b); return x === null || y === null || y === 0 ? '—' : `${(x/y*100).toFixed(1)}%`; };
 const links = `<div class="sub-title" style="margin-top:16px">광고 링크별 유입 · 상담 성과 (세션 수동 광고 콘텐츠) ${insCollected('links')}</div>
-<div class="table-wrap"><table class="dt"><tr><th>링크</th>${LINK_COLS.map(c => `<th class="num">${c[1]}</th>`).join('')}</tr>
-${LINK_ROWS.map(([k, lb, note]) => `<tr><td class="lbl">${lb}<div class="cmp" style="text-align:left">${note}</div></td>${LINK_COLS.map(([c]) => `<td>${insInp(`insights.links.${k}.${c}`)}</td>`).join('')}</tr>`).join('')}</table></div>
-<div class="calc-note"><p>※ 주거 조명 사례 링크로 들어온 사람은 /house를 먼저 방문하므로 상담 페이지에 바로 방문한 사람으로 세지 않음. 12/2 이전 'sitelink' 기록은 두 링크로 임의로 나누지 않음.</p></div>`;
+<p class="ins-desc">GA4 탐색 '광고 링크별 홈페이지 성과 분석' — 필터: 세션 수동 캠페인 이름 = yt01. 사용자·세션·참여율·참여 시간은 자유 형식 표, 상담 페이지 방문자·작성 시작자·완료자는 유입경로 탐색(상담 페이지 방문 → form_start → generate_lead, 활성 사용자). 완료(generate_lead)는 2026-12-01 이후만 유효.</p>
+<div class="table-wrap"><table class="dt"><tr><th>링크</th>${LINK_COLS.map(c => `<th class="num">${c[1]}</th>`).join('')}<th class="num">상담 페이지 도달률</th><th class="num">작성 시작률</th><th class="num">완료율</th></tr>
+${LINK_ROWS.map(([k, lb, note]) => { const L = ins.links[k]; return `<tr><td class="lbl">${lb}<div class="cmp" style="text-align:left">${note}</div></td>${LINK_COLS.map(([c]) => `<td>${insInp(`insights.links.${k}.${c}`)}</td>`).join('')}<td class="lbl num">${lr(L.contactVisitors, L.users)}</td><td class="lbl num">${lr(L.starters, L.contactVisitors)}</td><td class="lbl num">${lr(L.submits, L.starters)}</td></tr>`; }).join('')}</table></div>
+<div class="calc-note"><p>※ 단계별 전환율: 상담 페이지 도달률 = 상담 페이지 방문자 ÷ 사용자, 작성 시작률 = 작성 시작자 ÷ 상담 페이지 방문자, 완료율 = 완료자 ÷ 작성 시작자. 사용자(총 사용자)와 유입경로의 활성 사용자는 집계 기준이 조금 달라 도달률은 참고값.</p><p>※ 주거 조명 사례 링크로 들어온 사람은 /house를 먼저 방문하므로 상담 페이지에 바로 방문한 사람으로 세지 않음(같은 세션에서 나중에 상담 페이지로 간 사람만 방문자에 포함). 12/2 이전 'sitelink' 기록은 두 링크로 임의로 나누지 않음.</p></div>`;
 const kv = (rows, b) => rows.map(([k, lb]) => `<tr><td class="lbl" style="width:34%">${lb}</td><td>${insInp(`insights.${b}.${k}`, true)}</td></tr>`).join('');
 const classify = `<div class="sub-title" style="margin-top:16px">광고 유입 분류 확인 ${insCollected('classify')}</div>
 <div class="table-wrap"><table class="dt">${kv(CLASSIFY_ROWS, 'classify')}</table></div>
 <div class="calc-note"><p>※ 현재 광고는 유튜브 디맨드젠 캠페인임. 'Paid Search'·'Cross-network' 같은 채널 그룹 표시만 보고 광고 종류를 판단하지 않고, 캠페인 이름(yt01)·광고 콘텐츠·Google Ads 캠페인 ID·캠페인 유형을 함께 대조함. Google Ads 자동 태그 때문에 광고 유입의 소스/매체가 google / cpc로 표시될 수 있음.</p></div>`;
 const internal = `<div class="sub-title" style="margin-top:16px">내부 트래픽 · 테스트 기록 ${insCollected('internal')}</div>
 <div class="table-wrap"><table class="dt">${kv(INTERNAL_ROWS, 'internal')}</table></div>
-<div class="calc-note"><p>※ 데이터 필터가 '사용 중'으로 바뀌기 전에는 직원 방문이 모두 제외됐다고 보지 않음. generate_lead에는 과거 테스트 신청·완료 페이지 방문이 포함될 수 있어 실제 설계의뢰는 아임웹 접수 내역과 대조하며, 테스트를 정확히 구분할 수 없으면 숫자를 임의로 빼지 않고 '테스트 포함 가능'으로 표시함.</p></div>`;
+<div class="calc-note"><p>※ 내부 트래픽 규칙(회사 IP)은 Google 태그 설정에서 '게시'돼야 방문에 내부 표시가 붙음. 탐색 '광고 링크별 홈페이지 성과 분석'의 내부 트래픽 확인 표에서 '테스트 데이터 필터 이름'이 Internal Traffic으로 나오는지 확인함.</p><p>※ 데이터 필터가 '사용 중'으로 바뀌기 전에는 직원 방문이 모두 제외됐다고 보지 않음. generate_lead에는 과거 테스트 신청·완료 페이지 방문이 포함될 수 있어 실제 설계의뢰는 아임웹 접수 내역과 대조하며, 테스트를 정확히 구분할 수 없으면 숫자를 임의로 빼지 않고 '테스트 포함 가능'으로 표시함.</p></div>`;
 box.innerHTML = meta + paths + quality + links + classify + internal;
 document.getElementById('insSection').classList.toggle('has-data', insightsHasContent(ins));
 }
 const INS_SMALL = 30;
+const INS_VALID_FROM = '2026-12-01'; // 완료 이벤트(generate_lead) 설정일 — 미완료자 분석은 이날 이후만 유효
+function insRangeStart(){ const r = String((doc.insights.meta || {}).range || ''); const mm = r.match(/\d{4}-\d{2}-\d{2}/); return mm ? mm[0] : ''; }
+function insBeforeValid(){ const st = insRangeStart() || (period && period.start) || ''; return !!st && st < INS_VALID_FROM; }
 function insAddRow(kind){ doc.insights.paths[kind].push(kind === 'sequences' ? {seq:'', users:''} : {path:'', users:''}); doc.src['insights.paths.' + kind] = 'manual'; renderInsights(); scheduleSave(); }
 function insDelRow(kind, i){ doc.insights.paths[kind].splice(i, 1); doc.src['insights.paths.' + kind] = 'manual'; renderInsights(); scheduleSave(); }
 function analyzeInsights(facts, checks, holds, todos){
 const ins = doc.insights; if(!ins) return;
 const P = ins.paths, T = num(P.targetUsers);
 if(T !== null){
-facts.push(`상담 신청 미완료자(작성 시작 후 완료 기록 없음) ${fmtN(T,0)}명 — 이후 이동: 상담 페이지 ${u(num(P.contactActions),'명')}, 서비스 안내 ${u(num(P.service),'명')}, 회사 소개 ${u(num(P.about),'명')}, 프로젝트·사례 ${u(num(P.project),'명')}, 후속 경로 없음 ${u(num(P.noFollow),'명')}.`);
-if(T < 10) holds.push(`상담 미완료자 ${fmtN(T,0)}명 — 10명 미만이라 이동 경로로 원인을 판단하기 어려움(내부·테스트 포함 가능).`);
+facts.push(`상담 신청 미완료자(작성 시작 후 완료 기록 없음) ${fmtN(T,0)}명 — 이후 이동: 상담 페이지 ${u(num(P.contactActions),'명')}, 서비스 안내 ${u(num(P.service),'명')}, 회사 소개 ${u(num(P.about),'명')}, 프로젝트·사례 ${u(num(P.project),'명')}, 다음 페이지 기록 없음 ${u(num(P.noFollow),'명')} (모두 +1단계 기준, 단계끼리 합산하지 않음).`);
+const plus1 = sumN(['contactActions','home','service','about','project','noFollow'].map(k => num(P[k])).concat(P.otherRows.map(r => num(r.users))));
+if(insBeforeValid()) holds.push(`미완료자 분석 기간에 ${INS_VALID_FROM} 이전 날짜가 포함됨 — 완료 이벤트 설정 전이라 미완료자 판단 보류.`);
+else if(plus1 !== null && plus1 > T) holds.push(`미완료자 경로의 +1단계 합계(${fmtN(plus1,0)}명)가 대상(${fmtN(T,0)}명)보다 큼 — 다른 단계 값이 섞였을 수 있어 비율 판단 보류.`);
+else if(T < 10) holds.push(`상담 미완료자 ${fmtN(T,0)}명 — 10명 미만이라 이동 경로로 원인을 판단하기 어려움(내부·테스트 포함 가능).`);
 else {
 const sh = k => { const n = num(P[k]); return n === null ? null : n / T; };
 const rule = (k, min, msg, todo) => { const s = sh(k); if(s !== null && s >= min && num(P[k]) >= 3){ checks.push(`${msg} (미완료자의 ${(s*100).toFixed(0)}%) — 개선 가설, 행동만으로 원인 확정 불가.`); todos.push(todo); } };
 rule('service', .2, '미완료자가 서비스 안내 페이지를 자주 방문', '서비스 범위·설계비·진행 절차 안내가 상담 페이지에서 충분한지 점검한다.');
-const newsN = sumN(P.otherRows.filter(r => pageName(r.path) === '뉴스').map(r => num(r.users))); const tr = (num(P.about) || 0) + (newsN || 0); if(num(P.about) !== null && tr / T >= .2 && tr >= 3){ checks.push(`미완료자가 회사 소개·뉴스를 자주 방문 (${(tr/T*100).toFixed(0)}%) — 회사 전문성·신뢰 정보 점검 가설.`); todos.push('상담 페이지에 회사 전문성·신뢰 정보(실적·언론 등)가 보이는지 점검한다.'); }
+rule('about', .2, '미완료자가 작성 시작 직후 회사 소개 페이지로 자주 이동', '상담 페이지에 회사 전문성·신뢰 정보(실적·언론 등)가 보이는지 점검한다.');
 rule('project', .2, '미완료자가 프로젝트·설계 사례 페이지를 자주 방문', '상담 전에 설계 사례를 보여주는 방식(상담 페이지 안 사례 링크 등)을 점검한다.');
 rule('contactActions', .5, '미완료자가 상담 페이지에서 반복 행동', '신청서 입력 편의성(필수 칸·안내 문구·휴대폰 입력)을 점검한다.');
-rule('noFollow', .5, '미완료자의 후속 행동이 거의 기록되지 않음', '광고와 상담 페이지의 적합성, 페이지 로딩, 입력 부담을 점검한다.');
+rule('noFollow', .5, '미완료자의 작성 시작 이후 다음 페이지 기록이 없는 비율이 높음(홈페이지를 떠났다고 단정하지 않음)', '광고와 상담 페이지의 적합성, 페이지 로딩, 입력 부담을 점검한다.');
 }
 }
 const Q = ins.quality, paidSec = num(Q.paid.avgEngagementSec), paidS = num(Q.paid.sessions);
@@ -756,6 +764,7 @@ if(paidSec !== null && other !== null && paidS >= INS_SMALL && paidSec < other *
 const smalls = QUALITY_GROUPS.filter(([k]) => k !== 'paid' && num(Q[k].sessions) !== null && num(Q[k].sessions) < INS_SMALL).map(g => g[1]);
 if(smalls.length) holds.push(`세션 ${INS_SMALL}회 미만 경로(${smalls.join(', ')})는 표본이 적어 좋은 유입으로 판단하지 않음 — 내부 직원·테스트 포함 가능.`);
 }
+const LK = ins.links; LINK_ROWS.forEach(([k, lb]) => { const L = LK[k]; if(num(L.users) === null) return; facts.push(`광고 링크 ${lb}: 사용자 ${fmtN(num(L.users),0)}명, 참여율 ${u(num(L.engagementRate),'%')}, 상담 페이지 방문 ${u(num(L.contactVisitors),'명')} → 작성 시작 ${u(num(L.starters),'명')} → 완료 ${u(num(L.submits),'명')}.`); });
 const I = ins.internal;
 if(!isBlank(I.filterState) && !/사용/.test(I.filterState)) holds.push(`내부 트래픽 필터가 '${I.filterState}' 상태 — 직원 방문이 모두 제외되지 않았을 수 있음.`);
 if(!isBlank(I.filterState) && !/사용/.test(I.filterState)) todos.push('직원 방문이 내부 트래픽으로 구분되는지 확인한 뒤 데이터 필터를 \'사용 중\'으로 바꾼다.');
