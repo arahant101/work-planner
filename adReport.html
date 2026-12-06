@@ -184,7 +184,6 @@ details.more[open] summary{margin-bottom:8px;}
   .calc-note, .summary-card, table.dt tr, .funnel-box, .an-col li, .meet-box, svg{break-inside:avoid; page-break-inside:avoid;}
   .funnel-row{grid-template-columns:repeat(3,1fr) !important;} .an-grid{grid-template-columns:repeat(3,1fr) !important;}
   .fn-row{grid-template-columns:70px 1fr;} .fn-step{padding-left:76px;}
-  #detailsSection:not(.has-data){display:none;}
   .section-head{margin-bottom:3px; break-after:avoid; page-break-after:avoid;}
   .section-head h2{font-size:13.5px;}
   .section-desc{display:none;}
@@ -219,8 +218,6 @@ details.more[open] summary{margin-bottom:8px;}
   .memo-area{display:none !important;} .memo-print{display:block !important; font-size:10px;}
   .memo-print:empty::before{content:'—';}
   .chg-form{display:none !important;}
-  details.section-toggle:not(#detailsSection){display:block !important;}
-  #detailsSection.has-data{display:block !important;}
   details.section-toggle > summary .toggle-hint{display:none !important;}
   details.section-toggle > summary{cursor:default; margin-bottom:3px;}
 }
@@ -239,8 +236,48 @@ details.section-toggle[open] .toggle-hint::after{content:'접기  ▴';}
 .ins-desc{font-size:12.4px;color:var(--text-muted);margin:2px 0 6px;}
 .ins-chip{display:inline-block;font-size:10.8px;font-weight:700;border-radius:20px;padding:1px 8px;margin-left:6px;vertical-align:middle;}
 .ins-chip.ok{background:#e6f4f1;color:#0f7b6c;} .ins-chip.no{background:#f1f1f3;color:#6b6b75;}
-@media print{ #insSection:not(.has-data){display:none !important;} }
 
+
+/* ===== 2026-12-07 화면 개편 — 첫 화면(핵심) / 상세(펼침) ===== */
+.summary-grid{grid-template-columns:repeat(4,1fr);}
+.summary-card{background:#f7f5f2; border:none; box-shadow:none;}
+.summary-card b{font-size:23px;}
+table.kt th{background:#f1f1f3;}
+table.kt td.v{font-family:var(--font-num); text-align:right; padding:7px 8px 3px; white-space:nowrap;}
+table.kt td.v .cmp{padding-right:0;}
+table.kt td.rl{padding:7px 6px 3px; white-space:nowrap;}
+table.kt input{text-align:right;}
+table.kt tr.ref td{color:var(--text-muted);}
+table.kt tr.sep td{border-top:1px solid #d9d9e0;}
+#inqTable td input, #inqTable td select{text-align:left;}
+#inqTable td{white-space:normal;}
+.insight-box{background:#f7f5f2; border-radius:10px; padding:10px 14px;}
+.insight-box h4{font-size:13px; margin:10px 0 4px;} .insight-box h4:first-child{margin-top:0;}
+.insight-box ul{padding-left:18px;} .insight-box li{font-size:12.6px; margin:2px 0; line-height:1.55;}
+.insight-box li.hold{color:#55555f;}
+.review-chip{font-size:11.3px; font-weight:700; border-radius:20px; padding:2px 10px; margin-left:4px;}
+.review-chip.draft{background:#fff3e0; color:#9a5b00;} .review-chip.final{background:#e7f5f2; color:var(--success);} .review-chip.none{background:#f0f0f3; color:#6b6b75;}
+.detail-title{font-size:15px; font-weight:800; margin:22px 0 8px; padding-top:14px; border-top:1px solid var(--border);}
+.detail-title small{font-size:11.9px; font-weight:400; color:var(--text-muted); margin-left:8px;}
+details.fold > summary{border-bottom:1px solid var(--border); border-radius:0; padding:10px 4px;}
+details.fold > summary h2{font-size:14.5px; font-weight:700;}
+.fold-badge{font-size:11.3px; color:var(--text-muted); font-weight:400;}
+.print-only{display:none;}
+.ver-ok{color:var(--success);} .ver-warn{color:#b45309;}
+@media print{
+  body:not(.print-detail) .detail-area{display:none !important;}
+  body.print-detail .summary-area{display:none !important;}
+  body.print-detail .print-only{display:block !important;}
+  .detail-print-title{font-size:13px; font-weight:800; margin:2px 0 4px;}
+  .summary-grid{grid-template-columns:repeat(4,1fr) !important;}
+  .summary-card b{font-size:15px;}
+  details.fold > summary{border-bottom:none; padding:2px 0;}
+  details.fold > summary h2{font-size:12.5px;}
+  .insight-box{padding:4px 8px;} .insight-box h4{font-size:10.5px; margin:4px 0 1px;} .insight-box li{font-size:9.6px; margin:0;}
+  .review-chip{font-size:8.5px; padding:0 6px;}
+  #inqTable td input, #inqTable td select{font-size:9.3px !important;}
+}
+@media (max-width:1100px){ .summary-grid{grid-template-columns:repeat(2,1fr);} }
 </style>
 </head>
 <body>
@@ -257,8 +294,8 @@ details.section-toggle[open] .toggle-hint::after{content:'접기  ▴';}
     <div class="period-picker" id="periodPicker"></div>
     <div class="toolbar-actions">
       <button class="btn" onclick="openHistoryManager()" title="저장된 이력을 확인합니다">🗂 이력 관리</button>
-      <button class="btn" onclick="window.print()">🖨 인쇄</button>
-      <button class="btn" onclick="savePDF()">📄 PDF로 저장</button>
+      <button class="btn" onclick="savePDF()" title="첫 화면 핵심 내용만 2쪽 요약으로 출력">📄 회의용 PDF</button>
+      <button class="btn" onclick="savePDF('detail')" title="펼침 영역(상세 자료)만 출력">📑 상세 자료 PDF</button>
       <button class="btn btn-primary" onclick="saveNow(true)">💾 저장</button>
       <span id="cloudStatus" style="font-size:11px;color:#9b9a97;margin-left:6px;white-space:nowrap;">☁ 연결 중...</span>
     </div>
@@ -268,121 +305,132 @@ details.section-toggle[open] .toggle-hint::after{content:'접기  ▴';}
 <div class="status-bar"><div class="status-inner" id="statusInner"></div><div id="errorBanner"></div><div id="editTarget" class="edit-target no-print"></div></div>
 
 <div class="wrap">
+ <div class="summary-area">
   <div class="section">
-    <div class="section-head"><span class="eyebrow">SUMMARY</span><h2 id="summaryTitle">요약</h2></div>
+    <div class="section-head"><span class="eyebrow">SUMMARY</span><h2 id="summaryTitle">핵심 성과</h2><span id="reviewChip"></span></div>
     <div class="summary-grid" id="summaryGrid"></div>
   </div>
 
-  <details class="section section-toggle">
-    <summary class="section-head"><span class="eyebrow">01</span><h2>캠페인별 성과 · 예산</h2><span class="toggle-hint no-print"></span></summary>
-    <p class="section-desc">Google Ads 캠페인 기준. 목표가 다른 캠페인의 전환은 따로 계산합니다. <span class="legend-manual"></span>노란 칸은 수동 입력값(자동 갱신 시 유지)</p>
+  <div class="section">
+    <div class="section-head"><span class="eyebrow">01</span><h2>광고별 핵심 성과</h2></div>
     <div class="card pad">
-      <div class="table-wrap"><table class="dt" id="campTable"></table></div>
-      <button class="btn btn-small add-row no-print" onclick="addCampaign()">＋ 캠페인 추가</button>
-      <div class="sub-title">예산 현황 <span class="cnt-badge" id="budgetAsOf"></span></div>
-      <div class="table-wrap"><table class="dt" id="budgetTable"></table></div>
+      <div class="table-wrap"><table class="dt kt" id="keyTable"></table></div>
       <div class="calc-note">
-        <p>※ 클릭률 = 클릭 ÷ 노출 × 100 / 클릭당 비용 = 비용 ÷ 클릭 / 조회당 비용 = 비용 ÷ 조회 / 전환당 비용 = 비용 ÷ 전환 — 목표(상담·구독)가 다른 캠페인의 전환과 전환당 비용은 합쳐 계산하지 않음.</p>
-        <p>※ 구독 목표 캠페인의 전환은 Google Ads가 광고 기여로 집계한 구독이며, 채널 전체 순증 구독자와 다른 지표임. 분모가 0이면 "산출 불가", 값이 없으면 "미수집"으로 표시.</p>
-        <p>※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.</p>
+        <p>※ 목표가 다른 광고(상담·구독)의 전환과 전환당 비용은 합치지 않음. 구독 전환은 Google Ads가 광고 기여로 집계한 구독이며 채널 전체 순증 구독자와 다른 지표. 값이 없으면 "미수집", 분모가 0이면 "산출 불가".</p>
+        <p id="convWindowNote">※ Google Ads 전환은 나중에 추가될 수 있음 — 상담(홈페이지 설계의뢰 폼 제출) 클릭 후 90일, 구독(YouTube 채널 구독) 30일 (2026-12-07 계정 설정 확인). 최근 기간 값은 재조회로 바뀔 수 있음.</p>
       </div>
     </div>
-  </details>
+  </div>
 
-  <details class="section section-toggle">
-    <summary class="section-head"><span class="eyebrow">02</span><h2>홈페이지 유입 · 상담 단계</h2><span class="toggle-hint no-print"></span></summary>
-    <p class="section-desc">구글 애널리틱스(GA4) 사용자 기준. 상담 단계는 같은 사용자가 방문 → 작성 시작 → 제출 순서로 진행한 인원(유입경로 탐색 기준)이며, 이벤트 발생 횟수가 아닙니다.</p>
+  <div class="section">
+    <div class="section-head"><span class="eyebrow">02</span><h2>홈페이지 상담 단계 분석</h2></div>
     <div class="card pad">
-      <div class="table-wrap"><table class="dt" id="gaTable"></table></div>
-      <div class="funnel-row" id="funnelRow"></div>
+      <div class="table-wrap"><table class="dt kt" id="gaTable"></table></div>
       <div class="calc-note">
         <p>※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.</p>
-        <p>※ 전체 유입 = 중복 제거 전체 사용자 / 광고 유입 = yt01로 식별된 인스트림 광고 유입 세션의 사용자 / 광고 외 유입 = yt01로 식별되지 않은 세션의 사용자(순수 자연 유입과 구분) / 작성 시작률 = 작성 시작자 ÷ 상담 페이지 방문자 × 100 / 작성 완료율 = 정상 제출자 ÷ 작성 시작자 × 100 / 최종 신청률 = 정상 제출자 ÷ 상담 페이지 방문자 × 100 / 테스트 신청 제외 / 방문 횟수와 방문자 수는 다른 지표</p>
+        <p>※ GA4 유입경로 탐색(같은 사용자가 상담 페이지 방문 → 작성 시작 → 완료 순서로 진행한 인원, 활성 사용자 기준). 광고 = yt01로 식별된 세션의 사용자 / 광고 외 = yt01로 식별되지 않은 세션의 사용자(순수 자연 유입과 다름). 작성 시작률 = 작성 시작 ÷ 상담 페이지 방문, 작성 완료율 = 완료 ÷ 작성 시작, 최종 신청률 = 완료 ÷ 상담 페이지 방문. 완료(generate_lead)는 2026-12-01 이후만 유효, 테스트 제외.</p>
         <p id="periodUserNote">※ 기간별 사용자 수와 상담 단계별 인원은 해당 기간 전체를 GA4에서 따로 조회한 값이며, 주간 값을 더하지 않음.</p>
       </div>
     </div>
-  </details>
-
-  <details class="section section-toggle">
-    <summary class="section-head"><span class="eyebrow">03</span><h2>성과 구분 · 참고 지표</h2><span class="toggle-hint no-print"></span></summary>
-    <p class="section-desc">광고 전환, 사이트 제출 기록, 실제 고객 접수, 유효 문의, 계약을 서로 다른 지표로 나눠 봅니다. 테스트는 실제 성과에서 제외합니다.</p>
-    <div class="card pad">
-      <div class="table-wrap"><table class="dt" id="outTable"></table></div>
-      <div class="calc-note">
-        <p>※ Google Ads 광고 전환은 광고 클릭 후 30일 안의 제출까지 나중에 추가될 수 있음(전환 인정 기간). GA4 제출 기록은 사이트에서 측정된 제출 완료이며, 아임웹 실제 고객 접수와 다를 수 있음 — 테스트·중복 여부를 대조해 확인.</p>
-        <p>※ 아임웹 방문 횟수는 방문 수(세션) 기준의 참고 지표이며, GA4 사용자 수와 섞어 비교하지 않음.</p>
-        <p>※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.</p>
-      </div>
-    </div>
-  </details>
-
-  <details class="section section-toggle">
-    <summary class="section-head"><span class="eyebrow">04</span><h2 id="trendTitle">비용 · 전환 추이</h2><span class="toggle-hint no-print"></span></summary>
-    <div class="card pad">
-      <div class="chart-title" id="trendDesc"></div>
-      <div class="svg-wrap" id="trendChart"></div>
-      <div class="legend-row">
-        <span><span class="lg-box" style="background:#c9d3e0"></span>총 광고비(원, 왼쪽 축)</span>
-        <span><span class="lg-line" style="border-color:#ff0000"></span>광고 기여 구독(오른쪽 축)</span>
-        <span><span class="lg-line" style="border-color:#2f80ed"></span>상담 광고 전환(오른쪽 축)</span>
-        <span><span class="lg-line" style="border-color:#1c1c22;border-top-style:dashed"></span>GA4 정상 제출자(오른쪽 축)</span>
-      </div>
-      <div class="calc-note">
-        <p>※ 진행 중인 기간(*)은 현재까지의 누적 실적임. 최근 기간은 잠정치이며 재조회로 바뀔 수 있음.</p>
-        <p>※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.</p>
-      </div>
-    </div>
-  </details>
+  </div>
 
   <div class="section">
-    <div class="section-head"><span class="eyebrow">05</span><h2>자동 점검 · 회의용 요약</h2></div>
-    <p class="section-desc">확인된 사실, 점검이 필요한 가설, 표본이 적어 판단을 보류한 항목을 나눠 보여줍니다. 판단 기준은 설계의뢰(실제 상담)입니다.</p>
+    <div class="section-head"><span class="eyebrow">03</span><h2>실제 고객 상담 및 유입 경로</h2></div>
     <div class="card pad">
-      <div class="an-grid" id="anGrid"></div>
-      <div class="meet-box" id="meetBox"></div>
+      <div class="table-wrap"><table class="dt kt" id="inqTable"></table></div>
+      <button class="btn btn-small add-row no-print" onclick="addInquiry()">＋ 접수 추가</button>
+      <div class="calc-note">
+        <p>※ 실제 고객 접수 = 아임웹 입력폼 접수(테스트 제외). 인지 경로는 고객이 직접 답변한 내용, GA4 유입 경로는 그날 측정된 상담 완료(generate_lead) 세션의 출처로, 서로 다른 기록임. 고객 개인정보(이름·연락처)는 적지 않음.</p>
+        <p>※ 개별 고객과 GA4 측정 기록의 일대일 대조가 끝나기 전에는 '유료 광고 기여'를 확정하지 않음. 고객이 유튜브로 알게 됐다고 답해도 광고 전환으로 확정하지 않음(일반 영상 시청과 광고 시청을 구분할 수 없음).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="eyebrow">04</span><h2>이번 주 핵심 인사이트</h2></div>
+    <div class="card pad">
+      <div class="insight-box" id="insightBox"></div>
       <div class="no-print" style="margin-top:8px"><button class="btn btn-small" onclick="copyMeeting()">📋 회의용 요약 복사</button></div>
     </div>
   </div>
 
-  <details class="section section-toggle">
-    <summary class="section-head"><span class="eyebrow">06</span><h2>설정 변경 기록</h2><span class="toggle-hint no-print"></span></summary>
-    <p class="section-desc">예산·입찰 전략·타겟팅·소재·도착 페이지 등 변경 사항 (이 기간에 해당하는 기록만 표시)</p>
+  <div class="section memo-section">
+    <div class="section-head"><span class="eyebrow">MEMO</span><h2>메모</h2></div>
     <div class="card pad">
+      <textarea class="memo-area" id="memo" placeholder="특이사항, 회의 결정 사항 등 — 자동 갱신 때 지워지거나 바뀌지 않습니다" oninput="onMemoInput(this)"></textarea>
+      <div class="memo-print" id="memoPrint"></div>
+    </div>
+  </div>
+ </div>
+
+ <div class="detail-area">
+  <div class="detail-title no-print">상세 자료 <small>필요할 때 펼쳐 보세요 · 값이 없는 영역은 접혀 있습니다</small></div>
+  <div class="print-only detail-print-title">상세 자료</div>
+
+  <details class="section section-toggle fold" id="trendSection">
+    <summary class="section-head"><h2 id="trendTitle">광고비 및 성과 추이</h2><small class="fold-badge" id="trendBadge"></small><span class="toggle-hint no-print"></span></summary>
+    <div class="card pad">
+      <div class="chart-title" id="trendDesc"></div>
+      <div class="svg-wrap" id="trendChart"></div>
+      <div class="legend-row" id="trendLegend">
+        <span><span class="lg-box" style="background:#c9d3e0"></span>총 광고비(원, 왼쪽 축)</span>
+        <span><span class="lg-line" style="border-color:#ff0000"></span>광고 기여 구독(오른쪽 축)</span>
+        <span><span class="lg-line" style="border-color:#2f80ed"></span>상담 광고 전환(오른쪽 축)</span>
+        <span><span class="lg-line" style="border-color:#1c1c22;border-top-style:dashed"></span>GA4 상담 완료(오른쪽 축)</span>
+      </div>
+      <div class="calc-note"><p>※ 2개 기간 이상 데이터가 쌓이면 표시. 진행 중인 기간(*)은 현재까지의 누적이며, 최근 기간은 잠정치라 재조회로 바뀔 수 있음.</p></div>
+    </div>
+  </details>
+
+  <details class="section section-toggle fold" id="insPathSection">
+    <summary class="section-head"><h2>상담 미완료자 행동 분석</h2><small class="fold-badge" id="insPathBadge"></small><span class="toggle-hint no-print"></span></summary>
+    <div class="card pad" id="insPathBox"></div>
+  </details>
+
+  <details class="section section-toggle fold" id="insSection">
+    <summary class="section-head"><h2>유입 품질 및 광고 링크별 분석</h2><small class="fold-badge" id="insBadge"></small><span class="toggle-hint no-print"></span></summary>
+    <div class="card pad" id="insBox"></div>
+  </details>
+
+  <details class="section section-toggle fold" id="adDetailSection">
+    <summary class="section-head"><h2>광고 상세 지표</h2><small class="fold-badge" id="adDetailBadge"></small><span class="toggle-hint no-print"></span></summary>
+    <div class="card pad">
+      <p class="section-desc">Google Ads 캠페인 기준 원자료 입력·확인. <span class="legend-manual"></span>노란 칸은 수동 입력값(자동 갱신 시 유지)</p>
+      <div class="sub-title">캠페인별 원자료</div>
+      <div class="table-wrap"><table class="dt" id="campTable"></table></div>
+      <button class="btn btn-small add-row no-print" onclick="addCampaign()">＋ 캠페인 추가</button>
+      <div class="sub-title">예산 현황 <span class="cnt-badge" id="budgetAsOf"></span></div>
+      <div class="table-wrap"><table class="dt" id="budgetTable"></table></div>
+      <div class="sub-title">성과 구분 · 참고 지표</div>
+      <div class="table-wrap"><table class="dt" id="outTable"></table></div>
+      <div class="calc-note">
+        <p>※ 클릭률 = 클릭 ÷ 노출 × 100 / 클릭당 비용 = 비용 ÷ 클릭 / 조회당 비용 = 비용 ÷ 조회 / 전환당 비용 = 비용 ÷ 전환. 같은 목표의 광고가 2개 이상일 때만 목표별 합계를 표시.</p>
+        <p>※ 광고 전환, GA4 상담 완료 기록, 실제 고객 접수, 유효 문의, 계약은 서로 다른 지표. 아임웹 방문 횟수는 방문 수 기준이라 GA4 사용자 수와 섞어 비교하지 않음.</p>
+      </div>
+      <div class="sub-title">세부 분석</div>
+      <div id="detailsBox"></div>
+    </div>
+  </details>
+
+  <details class="section section-toggle fold" id="logSection">
+    <summary class="section-head"><h2>설정 변경 및 데이터 검증 기록</h2><small class="fold-badge" id="logBadge"></small><span class="toggle-hint no-print"></span></summary>
+    <div class="card pad">
+      <div class="sub-title">설정 변경 기록 <span class="cnt-badge">이 기간에 해당하는 기록 · 같은 변경은 한 번만 기록</span></div>
       <div class="table-wrap"><table class="dt" id="chgTable"></table></div>
       <div class="chg-form no-print">
         <input type="date" id="chgDate">
         <select id="chgCode"></select>
-        <select id="chgCat"><option>예산</option><option>입찰 전략</option><option>타겟팅</option><option>소재</option><option>도착 페이지</option><option>기타</option></select>
+        <select id="chgCat"><option>예산</option><option>입찰 전략</option><option>타겟팅</option><option>소재</option><option>도착 페이지</option><option>전환 설정</option><option>기타</option></select>
         <input type="text" id="chgText" placeholder="변경 내용 (예: 총예산 300,000 → 350,000원)">
         <button class="btn btn-small" onclick="addChangeFromForm()">＋ 기록 추가</button>
       </div>
+      <div class="sub-title" style="margin-top:14px">데이터 검증 · 재조회 기록</div>
+      <div class="table-wrap"><table class="dt" id="verTable"></table></div>
+      <div class="sub-title" style="margin-top:14px">수정 이력 <small id="revCount"></small></div>
+      <div class="rev-list" id="revList"></div>
     </div>
   </details>
-
-  <details class="section section-toggle" id="insSection">
-<summary class="section-head"><span class="eyebrow">07</span><h2>상담 미완료자 행동 · 유입 품질</h2><span class="toggle-hint no-print"></span></summary>
-<p class="section-desc">상담 신청을 시작했지만 완료하지 않은 사용자의 이후 행동, 유입 경로별 품질, 광고 링크별 성과, 광고 분류·내부 트래픽 확인 결과입니다. 필요할 때 펼쳐서 확인합니다.</p>
-<div class="card pad" id="insBox"></div>
-</details>
-
-<details class="section section-toggle" id="detailsSection">
-    <summary class="section-head"><span class="eyebrow">08</span><h2>세부 분석</h2><span class="toggle-hint no-print"></span></summary>
-    <p class="section-desc">필요할 때 펼쳐서 확인합니다. 값이 있는 항목만 인쇄됩니다.</p>
-    <div id="detailsBox"></div>
-  </details>
-
-  <div class="section">
-    <div class="section-head"><span class="eyebrow">09</span><h2>메모</h2></div>
-    <p class="section-desc">수동 메모 — 자동 갱신 때 지워지거나 바뀌지 않습니다.</p>
-    <div class="card pad">
-      <textarea class="memo-area" id="memo" placeholder="특이사항, 회의 결정 사항 등" oninput="onMemoInput(this)"></textarea>
-      <div class="memo-print" id="memoPrint"></div>
-    </div>
-  </div>
-
-  <div class="section no-print">
-    <details class="more"><summary>수정 이력 <small id="revCount"></small></summary><div class="rev-list" id="revList"></div></details>
-  </div>
+ </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -479,7 +527,8 @@ const PARAMS = new URLSearchParams(window.__AD_PARAMS__ || location.search);
 const LOCAL_MODE = PARAMS.get('local') === '1';
 const FS_COL = PARAMS.get('col') === 'test' ? 'ad_report_store_test' : 'ad_report_store';
 const LS_PREFIX = 'adrep_local::' + FS_COL + '::';
-const CONVERSION_WINDOW_DAYS = 30;   // Google Ads 전환 인정 기간(전환 액션 설정값으로 확인 필요)
+const CONVERSION_WINDOWS = {'상담':90, '구독':30};  // Google Ads 클릭연결 전환 추적 기간 — 2026-12-07 계정 설정 확인(홈페이지 설계의뢰 폼 제출 90일, YouTube 채널 구독 30일)
+const CONVERSION_WINDOW_DAYS = 90;   // 가장 긴 전환 추적 기간(상담) — 이 기간이 지나야 '확정'
 const PROVISIONAL_DAYS = 3;          // 기간 종료 후 이 일수 안에 조회한 값은 잠정
 const SAMPLE = {visitors:30, starters:10, conv:10, clicks:100, users:30, impressions:1000};
 
@@ -634,7 +683,7 @@ const INS_PATH_ROWS = [
 ['service','서비스 안내로 이동','+1단계 /service'],
 ['about','회사 소개로 이동','+1단계 /about'],
 ['project','프로젝트·설계 사례로 이동','+1단계 /all · /house · /commercial · /p-…'],
-['noFollow','후속 경로가 확인되지 않음','작성 시작 이후 다음 페이지 기록 없음 — 홈페이지를 떠난 것과 같은 뜻 아님'],
+['noFollow','후속 경로가 확인되지 않음','화면에 표시된 값만 입력(대상에서 다른 값을 빼서 계산하지 않음) · 홈페이지를 떠난 것과 같은 뜻 아님'],
 ];
 const QUALITY_GROUPS = [
 ['paid','Google 유료 광고','google / cpc · youtube / ad (yt01)'],
@@ -653,7 +702,7 @@ const LINK_ROWS = [
 ['sitelink_project','사이트링크 — 주거 조명 사례','sitelink_project · /house로 먼저 도착'],
 ['sitelink','사이트링크 — 변경 전 통합 기록','sitelink · 12/2 이전, 두 링크로 나누지 않음'],
 ];
-const LINK_COLS = [['users','사용자'],['sessions','세션'],['engagementRate','참여율(%)'],['avgEngagementSec','평균 참여 시간(초)'],['contactVisitors','상담 페이지 방문자'],['starters','작성 시작자'],['submits','완료자']];
+const LINK_COLS = [['users','총 사용자(참고)'],['activeUsers','활성 사용자'],['sessions','세션'],['engagementRate','참여율(%)'],['avgEngagementSec','평균 참여 시간(초)'],['contactVisitors','상담 페이지 방문자'],['starters','작성 시작자'],['submits','완료자']];
 const CLASSIFY_ROWS = [['sourceMedium','세션 소스/매체'],['channelGroup','기본 채널 그룹'],['campaignName','세션 수동 캠페인 이름'],['adContent','세션 수동 광고 콘텐츠'],['campaignId','세션 Google Ads 캠페인 ID'],['campaignType','Google Ads 캠페인 유형'],['yt01SegmentOk','yt01 세그먼트 정상 구분 여부'],['note','확인 내용']];
 const INTERNAL_ROWS = [['filterState','내부 트래픽 데이터 필터 상태'],['checkedAt','확인 일자'],['leadTestPossible','generate_lead 테스트 포함 가능성'],['note','확인 내용']];
 const INS_BLOCKS = {paths:'상담 미완료자 행동', quality:'유입 품질', links:'광고 링크별', classify:'광고 유입 분류', internal:'내부 트래픽·테스트'};
@@ -697,7 +746,7 @@ const paths = `<div class="sub-title">상담 신청 미완료자 행동 ${insCol
 <p class="ins-desc">GA4 탐색 → 경로 탐색 분석 '상담 신청 미완료자 행동 분석' (시작점 form_start → 다음 단계 페이지 경로, 값: 총 사용자, 고유한 노드만 보기). 유효 분석 기간은 완료 이벤트가 설정된 <b>2026-12-01 이후</b>.${insBeforeValid() ? ' <span class="ins-chip no">12/1 이전 날짜 포함 — 판단 보류</span>' : ''}</p>
 <div class="table-wrap"><table class="dt"><tr><th>항목</th><th class="num">사용자</th><th class="num">대상 대비</th><th>기준</th></tr>
 ${INS_PATH_ROWS.map(([k, lb, note]) => `<tr><td class="lbl">${lb}</td><td>${insInp('insights.paths.' + k)}</td><td class="lbl num">${k === 'targetUsers' ? '' : pct(ins.paths[k], T)}</td><td class="lbl muted">${note}</td></tr>`).join('')}
-</table></div>
+</table></div>${(() => { const P = ins.paths, Tn = num(P.targetUsers); const plus1 = sumN(['contactActions','home','service','about','project','noFollow'].map(k => num(P[k])).concat(P.otherRows.map(r => num(r.users)))); if(Tn === null || plus1 === null) return ''; return `<div class="ins-desc" style="margin-top:6px">중복 검증: +1단계 합계 <b>${fmtN(plus1,0)}명</b> / 분석 대상 <b>${fmtN(Tn,0)}명</b> — ${plus1 <= Tn ? '<span class="ver-ok">합계가 대상 이하(같은 단계 안에서 중복 없음)</span>' : '<span class="ver-warn">합계가 대상보다 큼 — 다른 단계 값이 섞였을 수 있어 다시 확인 필요</span>'}${plus1 < Tn ? ` · 차이 ${fmtN(Tn - plus1,0)}명은 화면에 표시되지 않은 인원으로 남겨 두며 '후속 경로 없음'에 더하지 않음` : ''}</div>`; })()}
 <div class="sub-title" style="margin-top:10px">기타 페이지 이동 경로</div>
 <div class="table-wrap"><table class="dt"><tr><th>페이지 경로</th><th>페이지 이름</th><th class="num">사용자</th><th class="no-print"></th></tr>
 ${ins.paths.otherRows.length ? ins.paths.otherRows.map((r, i) => `<tr><td>${insInp(`insights.paths.otherRows.${i}.path`)}</td><td class="lbl">${escH(pageName(r.path))}</td><td>${insInp(`insights.paths.otherRows.${i}.users`)}</td><td class="no-print"><button class="row-del" onclick="insDelRow('otherRows',${i})">✕</button></td></tr>`).join('') : '<tr><td colspan="4" class="lbl muted">미수집 또는 해당 없음</td></tr>'}
@@ -718,8 +767,8 @@ const lr = (a, b) => { const x = num(a), y = num(b); return x === null || y === 
 const links = `<div class="sub-title" style="margin-top:16px">광고 링크별 유입 · 상담 성과 (세션 수동 광고 콘텐츠) ${insCollected('links')}</div>
 <p class="ins-desc">GA4 탐색 '광고 링크별 홈페이지 성과 분석' — 필터: 세션 수동 캠페인 이름 = yt01. 사용자·세션·참여율·참여 시간은 자유 형식 표, 상담 페이지 방문자·작성 시작자·완료자는 유입경로 탐색(상담 페이지 방문 → form_start → generate_lead, 활성 사용자). 완료(generate_lead)는 2026-12-01 이후만 유효.</p>
 <div class="table-wrap"><table class="dt"><tr><th>링크</th>${LINK_COLS.map(c => `<th class="num">${c[1]}</th>`).join('')}<th class="num">상담 페이지 도달률</th><th class="num">작성 시작률</th><th class="num">완료율</th></tr>
-${LINK_ROWS.map(([k, lb, note]) => { const L = ins.links[k]; return `<tr><td class="lbl">${lb}<div class="cmp" style="text-align:left">${note}</div></td>${LINK_COLS.map(([c]) => `<td>${insInp(`insights.links.${k}.${c}`)}</td>`).join('')}<td class="lbl num">${lr(L.contactVisitors, L.users)}</td><td class="lbl num">${lr(L.starters, L.contactVisitors)}</td><td class="lbl num">${lr(L.submits, L.starters)}</td></tr>`; }).join('')}</table></div>
-<div class="calc-note"><p>※ 단계별 전환율: 상담 페이지 도달률 = 상담 페이지 방문자 ÷ 사용자, 작성 시작률 = 작성 시작자 ÷ 상담 페이지 방문자, 완료율 = 완료자 ÷ 작성 시작자. 사용자(총 사용자)와 유입경로의 활성 사용자는 집계 기준이 조금 달라 도달률은 참고값.</p><p>※ 주거 조명 사례 링크로 들어온 사람은 /house를 먼저 방문하므로 상담 페이지에 바로 방문한 사람으로 세지 않음(같은 세션에서 나중에 상담 페이지로 간 사람만 방문자에 포함). 12/2 이전 'sitelink' 기록은 두 링크로 임의로 나누지 않음.</p></div>`;
+${LINK_ROWS.map(([k, lb, note]) => { const L = ins.links[k]; return `<tr><td class="lbl">${lb}<div class="cmp" style="text-align:left">${note}</div></td>${LINK_COLS.map(([c]) => `<td>${insInp(`insights.links.${k}.${c}`)}</td>`).join('')}<td class="lbl num">${num(L.activeUsers) === null ? (num(L.contactVisitors) === null ? '—' : '산출 불가<div class="cmp">활성 사용자 미수집</div>') : lr(L.contactVisitors, L.activeUsers)}</td><td class="lbl num">${lr(L.starters, L.contactVisitors)}</td><td class="lbl num">${lr(L.submits, L.starters)}</td></tr>`; }).join('')}</table></div>
+<div class="calc-note"><p>※ 단계별 전환율은 모두 활성 사용자 기준으로 계산: 상담 페이지 도달률 = 상담 페이지 방문자(활성) ÷ 활성 사용자, 작성 시작률 = 작성 시작자 ÷ 상담 페이지 방문자, 완료율 = 완료자 ÷ 작성 시작자. 총 사용자는 참고로만 표시하며 비율 계산에 섞지 않음.</p><p>※ 주거 조명 사례 링크로 들어온 사람은 /house를 먼저 방문하므로 상담 페이지에 바로 방문한 사람으로 세지 않음(같은 세션에서 나중에 상담 페이지로 간 사람만 방문자에 포함). 12/2 이전 'sitelink' 기록은 두 링크로 임의로 나누지 않음.</p></div>`;
 const kv = (rows, b) => rows.map(([k, lb]) => `<tr><td class="lbl" style="width:34%">${lb}</td><td>${insInp(`insights.${b}.${k}`, true)}</td></tr>`).join('');
 const classify = `<div class="sub-title" style="margin-top:16px">광고 유입 분류 확인 ${insCollected('classify')}</div>
 <div class="table-wrap"><table class="dt">${kv(CLASSIFY_ROWS, 'classify')}</table></div>
@@ -727,8 +776,12 @@ const classify = `<div class="sub-title" style="margin-top:16px">광고 유입 �
 const internal = `<div class="sub-title" style="margin-top:16px">내부 트래픽 · 테스트 기록 ${insCollected('internal')}</div>
 <div class="table-wrap"><table class="dt">${kv(INTERNAL_ROWS, 'internal')}</table></div>
 <div class="calc-note"><p>※ 내부 트래픽 규칙(회사 IP)은 Google 태그 설정에서 '게시'돼야 방문에 내부 표시가 붙음. 탐색 '광고 링크별 홈페이지 성과 분석'의 내부 트래픽 확인 표에서 '테스트 데이터 필터 이름'이 Internal Traffic으로 나오는지 확인함.</p><p>※ 데이터 필터가 '사용 중'으로 바뀌기 전에는 직원 방문이 모두 제외됐다고 보지 않음. generate_lead에는 과거 테스트 신청·완료 페이지 방문이 포함될 수 있어 실제 설계의뢰는 아임웹 접수 내역과 대조하며, 테스트를 정확히 구분할 수 없으면 숫자를 임의로 빼지 않고 '테스트 포함 가능'으로 표시함.</p></div>`;
-box.innerHTML = meta + paths + quality + links + classify + internal;
-document.getElementById('insSection').classList.toggle('has-data', insightsHasContent(ins));
+const pb = document.getElementById('insPathBox'); if(pb) pb.innerHTML = meta + paths;
+box.innerHTML = meta + quality.replace('margin-top:16px', 'margin-top:0') + links + classify + internal;
+const anyIn = o => Object.values(o || {}).some(x => x && typeof x === 'object' ? anyIn(x) : !isBlank(x));
+const hasP = anyIn(ins.paths), hasQ = anyIn({q:ins.quality, l:ins.links, c:ins.classify, i:ins.internal});
+document.getElementById('insPathSection').classList.toggle('has-data', hasP); document.getElementById('insSection').classList.toggle('has-data', hasQ);
+setBadge('insPathBadge', hasP ? `조회 기간 ${m.range || '—'}` : '데이터 없음'); setBadge('insBadge', hasQ ? `조회 기간 ${m.range || '—'}` : '데이터 없음');
 }
 const INS_SMALL = 30;
 const INS_VALID_FROM = '2026-12-01'; // 완료 이벤트(generate_lead) 설정일 — 미완료자 분석은 이날 이후만 유효
@@ -809,7 +862,7 @@ res.written.push(path);
 }
 const im = doc.insights.meta;
 im.range = meta.range || im.range || `${period.start}~${expectedAsOf(period)}`;
-im.queriedAt = new Date().toISOString();
+im.queriedAt = meta.queriedAt || new Date().toISOString();
 im.source = meta.source || im.source || 'GA4 — Chrome 자동 조회';
 im.provisional = meta.provisional === undefined ? true : !!meta.provisional;
 im.collected = Object.assign({}, im.collected, meta.collected || {});
@@ -817,6 +870,109 @@ docs[doc.key] = doc;
 res.saved = await saveNow(false);
 renderAll();
 return res;
+};
+
+/* ===================================================================
+   2026-12-07 추가 — 실제 고객 상담 접수 · 데이터 검증 기록 · 검토 상태
+   · 접수 = 아임웹 입력폼 접수(테스트 제외). 고객 개인정보는 적지 않음.
+   · 고객 답변(인지 경로)과 GA4 측정 유입 경로는 다른 기록 — 일대일 대조 전에는 광고 기여를 확정하지 않음.
+=================================================================== */
+const INQ_FIELDS = [
+  ['at','접수 일시','text','YYYY-MM-DD HH:MM'],
+  ['said','고객 답변 인지 경로','text','예: 인스타그램 · 유튜브'],
+  ['ga','GA4 측정 완료 유입 경로','text','예: (direct) / (none)'],
+  ['paid','유료 광고 기여','sel',['미확인','광고 기여 확인','광고 아님']],
+  ['match','고객·측정 일대일 대조','sel',['미완료','완료']],
+  ['valid','유효 문의','sel',['확인 전','유효','무효']],
+  ['contract','계약 진행','sel',['확인 전','상담 진행','설계·견적 협의','계약','미계약']],
+  ['note','메모','text',''],
+];
+function emptyInq(){ return {at:'', said:'', ga:'', paid:'미확인', match:'미완료', valid:'확인 전', contract:'확인 전', note:''}; }
+function normInq(r){ return Object.assign(emptyInq(), r || {}); }
+function inqStats(d){
+  const list = (d && d.inquiries) || [];
+  if(!list.length){ const o = (d && d.data && d.data.outcomes) || {}; return {fromList:false, n:num(o.imwebInquiries), valid:num(o.validInquiries), contracts:num(o.contracts), paid:null, unmatched:null, list}; }
+  return {fromList:true, n:list.length,
+    valid: list.some(r => r.valid !== '확인 전') ? list.filter(r => r.valid === '유효').length : null,
+    validPending: list.filter(r => r.valid === '확인 전').length,
+    contracts: list.some(r => r.contract !== '확인 전') ? list.filter(r => r.contract === '계약').length : null,
+    paid: list.filter(r => r.paid === '광고 기여 확인').length, paidNo: list.filter(r => r.paid === '광고 아님').length,
+    unmatched: list.filter(r => r.match !== '완료').length, list};
+}
+function renderInquiries(){
+  const el = document.getElementById('inqTable'); if(!el) return;
+  const list = doc.inquiries;
+  const cell = (r, i, [f, , t, opt]) => {
+    const man = doc.src[`inquiries.${i}.${f}`] === 'manual';
+    if(t === 'sel') return `<td><select data-inq="${i}" data-f="${f}" class="${man ? 'src-manual' : ''}">${opt.map(o => `<option ${r[f] === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td>`;
+    return `<td><input type="text" data-inq="${i}" data-f="${f}" value="${escH(r[f])}" placeholder="${escH(opt || '')}" class="${man ? 'src-manual' : ''}"></td>`;
+  };
+  const st = inqStats(doc);
+  el.innerHTML = `<colgroup><col style="width:12%"><col style="width:13%"><col style="width:16%"><col style="width:11%"><col style="width:11%"><col style="width:9%"><col style="width:11%"><col style="width:15%"><col class="no-print" style="width:2%"></colgroup>
+    <tr>${INQ_FIELDS.map(([, lb]) => `<th>${lb}</th>`).join('')}<th class="no-print"></th></tr>`
+    + (list.length ? list.map((r, i) => `<tr>${INQ_FIELDS.map(fd => cell(r, i, fd)).join('')}<td class="no-print"><button class="row-del" title="삭제" onclick="delInquiry(${i})">✕</button></td></tr>`).join('')
+      : `<tr><td colspan="9" class="lbl muted">${st.n !== null ? `실제 고객 접수 ${fmtN(st.n,0)}건 (건별 기록 없음 — 아래 '접수 추가'로 입력)` : '이 기간의 접수 기록이 없습니다(미수집이면 아임웹에서 확인 후 추가).'}</td></tr>`)
+    + (list.length ? `<tr class="total"><td class="lbl" colspan="9">실제 고객 접수 <b>${st.n}건</b> · 유료 광고 기여 확인 ${st.paid}건 · 광고 아님 ${st.paidNo}건 · 미확인 ${st.n - st.paid - st.paidNo}건 · 일대일 대조 미완료 ${st.unmatched}건 · 유효 문의 ${st.valid === null ? '확인 전' : st.valid + '건'} · 계약 ${st.contracts === null ? '확인 전' : st.contracts + '건'}</td></tr>` : '');
+}
+function addInquiry(){ doc.inquiries.push(emptyInq()); doc.src['inquiries'] = 'manual'; logRev('inquiries', '', `${doc.inquiries.length}행`, 'manual', '접수 행 추가'); renderInquiries(); refreshComputed(); scheduleSave(); }
+function delInquiry(i){
+  const r = doc.inquiries[i]; if(!r) return;
+  if((r.at || r.said || r.ga) && !confirm(`${r.at || '이'} 접수 행을 삭제할까요?`)) return;
+  doc.inquiries.splice(i, 1); logRev('inquiries.' + i, r.at || '(행)', '(삭제)', 'manual');
+  renderInquiries(); refreshComputed(); scheduleSave();
+}
+function setInq(i, f, v, logNow){
+  const r = doc.inquiries[i]; if(!r) return;
+  const old = r[f] === undefined ? '' : String(r[f]); const nv = String(v === undefined || v === null ? '' : v).trim();
+  r[f] = nv; doc.src[`inquiries.${i}.${f}`] = 'manual';
+  if(logNow && old !== nv) logRev(`inquiries.${i}.${f}`, old, nv, 'manual');
+  refreshComputed(); scheduleSave();
+}
+/* 자동 조회용: 접수 일시(at)로 같은 접수를 찾아 빈 칸·자동값만 채움(수동 입력값은 유지) */
+window.upsertInquiry = async function(it){
+  await window.adReportReady; it = it || {};
+  const at = String(it.at || '').trim(); if(!at) return {ok:false, reason:'접수 일시(at) 필요'};
+  let i = doc.inquiries.findIndex(r => r.at === at); const created = i < 0;
+  if(created){ doc.inquiries.push(normInq({at})); i = doc.inquiries.length - 1; }
+  const r = doc.inquiries[i], def = emptyInq(), res = {ok:true, created, index:i, written:[], keptManual:[]};
+  INQ_FIELDS.forEach(([f]) => { if(f === 'at' || it[f] === undefined || it[f] === null || String(it[f]).trim() === '') return;
+    const nv = String(it[f]).trim(), cur = r[f], p = `inquiries.${i}.${f}`;
+    if(doc.src[p] === 'manual' && !isBlank(cur) && cur !== def[f]){ if(cur !== nv){ res.keptManual.push({f, manual:cur, auto:nv}); logRev(p, cur, nv, 'auto', '수동값 유지(자동값 미반영)'); } return; }
+    if(cur === nv) return; if(!isBlank(cur) && cur !== def[f]) logRev(p, cur, nv, 'auto', '갱신');
+    r[f] = nv; doc.src[p] = 'auto'; res.written.push(f); });
+  if(created) logRev('inquiries.' + i, '', at, 'auto', '접수 추가');
+  docs[doc.key] = doc; res.saved = await saveNow(false); renderAll(); return res;
+};
+
+/* ===== 데이터 검증 · 재조회 기록 (기간별) ===== */
+function addVerificationItem(it, by){
+  it = it || {}; const item = String(it.item || '').trim(), content = String(it.content || '').trim(); if(!content) return {written:false, reason:'내용 필요'};
+  const same = doc.verifications.find(x => x.item === item && x.content === content); if(same) return {written:false, reason:'같은 기록이 이미 있음', id:same.id};
+  const v = {id:'v' + Date.now().toString(36) + Math.random().toString(36).slice(2,5), date:it.date || todayStr(), item, content, result:String(it.result || '').trim(), by:by || 'manual', at:new Date().toISOString()};
+  doc.verifications.push(v); return {written:true, id:v.id};
+}
+window.addVerification = async function(it){ await window.adReportReady; const r = addVerificationItem(it, 'auto'); if(r.written){ docs[doc.key] = doc; r.saved = await saveNow(false); renderAll(); } return r; };
+function delVerification(id){ const v = doc.verifications.find(x => x.id === id); if(!v || !confirm(`${v.date} ${v.item} 검증 기록을 삭제할까요?`)) return; doc.verifications = doc.verifications.filter(x => x.id !== id); renderVerifications(); scheduleSave(); }
+function renderVerifications(){
+  const el = document.getElementById('verTable'); if(!el) return;
+  const list = [...doc.verifications].sort((a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  el.innerHTML = `<tr><th>확인일</th><th>항목</th><th>확인 내용 · 결과</th><th>기록</th><th class="no-print"></th></tr>`
+    + (list.length ? list.map(v => `<tr><td class="lbl">${escH(v.date)}</td><td class="lbl">${escH(v.item)}</td><td class="lbl" style="white-space:normal">${escH(v.content)}${v.result ? ` <b class="${/불일치|차이|확인 필요/.test(v.result) ? 'ver-warn' : 'ver-ok'}">${escH(v.result)}</b>` : ''}</td><td class="lbl"><small>${v.by === 'auto' ? '자동' : '수동'}</small></td><td class="no-print"><button class="row-del" onclick="delVerification('${v.id}')">✕</button></td></tr>`).join('')
+      : `<tr><td colspan="5" class="lbl muted">이 기간의 검증 기록이 없습니다.</td></tr>`);
+}
+
+/* ===== 검토 상태 — ChatGPT 검토 전에는 '검토 전 초안' ===== */
+const REVIEW_TXT = {draft:'검토 전 초안', final:'ChatGPT 검토 반영 · 최종', '':'검토 상태 미표시'};
+function reviewChipHtml(){ const s = (doc.review && doc.review.state) || ''; return `<span class="review-chip ${s || 'none'}" title="${escH((doc.review && doc.review.note) || '')}">${REVIEW_TXT[s] || s}</span>`; }
+window.setReviewState = async function(state, note){
+  await window.adReportReady;
+  if(!['draft','final',''].includes(state)) return {ok:false, reason:"state는 'draft' 또는 'final'"};
+  const old = doc.review.state || '';
+  doc.review = {state, note:String(note || ''), updatedAt:new Date().toISOString()};
+  doc.meta.writtenAt = doc.review.updatedAt;
+  logRev('review.state', REVIEW_TXT[old] || old, REVIEW_TXT[state], 'auto', note || '');
+  docs[doc.key] = doc; const ok = await saveNow(false); renderAll();
+  return {ok, state, label:REVIEW_TXT[state]};
 };
 
 function emptySeg(){ return {users:'', visitors:'', starters:'', submits:'', tests:''}; }
@@ -830,7 +986,8 @@ function emptyDoc(p){
   return {schema:2, kind:KIND, key:p.key, period:{start:p.start, end:p.end},
     data:emptyDataset(), compare: IS_WEEKLY ? null : emptyDataset(),
     campaignStatus:{}, details:{viewDrop:[], age:[], device:[], placement:[], sitelink:[]}, insights:emptyInsights(),
-    meta:{source:'', queryStart:'', queryEnd:'', compareStart:'', compareEnd:'', lastFetchedAt:'', lastFetchOk:null, lastError:'', lastErrorAt:'', fetchCount:0},
+    inquiries:[], verifications:[], review:{state:'', note:'', updatedAt:''},
+    meta:{source:'', queryStart:'', queryEnd:'', compareStart:'', compareEnd:'', lastFetchedAt:'', dataQueriedAt:'', writtenAt:'', lastFetchOk:null, lastError:'', lastErrorAt:'', fetchCount:0},
     src:{}, revisions:[], memo:''};
 }
 function normDataset(d){
@@ -848,6 +1005,7 @@ function normalizeDoc(v, key){
   d.compare = IS_WEEKLY ? null : normDataset(v.compare);
   d.campaignStatus = v.campaignStatus || {};
   Object.keys(d.details).forEach(k => d.details[k] = Array.isArray(v.details && v.details[k]) ? v.details[k] : []);
+  d.inquiries = Array.isArray(v.inquiries) ? v.inquiries.map(normInq) : []; d.verifications = Array.isArray(v.verifications) ? v.verifications : []; d.review = Object.assign(d.review, v.review || {});
   d.insights = normInsights(v.insights); d.meta = Object.assign(d.meta, v.meta); d.src = v.src || {}; d.revisions = Array.isArray(v.revisions) ? v.revisions : []; d.memo = v.memo || '';
   return d;
 }
@@ -930,6 +1088,7 @@ function reportHasContent(d){
   }
   if(Object.values(d.campaignStatus || {}).some(s => Object.values(s).some(v => !isBlank(v)))) return true;
   if(insightsHasContent(d.insights)) return true;
+  if((d.inquiries || []).length) return true;
 if(d.memo && d.memo.trim()) return true;
   if(Object.values(d.details || {}).some(a => a.length)) return true;
   return false;
@@ -1019,7 +1178,7 @@ function statusInfo(){
   if(asOf < period.end) return {cls:'st-prov', txt:`진행 중 · ${md(asOf)}까지 누적 (잠정)`};
   const d = diffDays(period.end, fetchedDay);
   if(d < PROVISIONAL_DAYS) return {cls:'st-prov', txt:'잠정 (마지막 날 데이터 처리 지연 — 재조회 예정)'};
-  if(d < CONVERSION_WINDOW_DAYS) return {cls:'st-rech', txt:`재조회 완료 · 광고 전환은 종료 후 ${CONVERSION_WINDOW_DAYS}일까지 바뀔 수 있음`};
+  if(d < CONVERSION_WINDOW_DAYS) return {cls:'st-rech', txt:`재조회 완료 · 광고 전환은 종료 후 상담 ${CONVERSION_WINDOWS['상담']}일·구독 ${CONVERSION_WINDOWS['구독']}일까지 바뀔 수 있음`};
   return {cls:'st-final', txt:'확정'};
 }
 function fmtTime(iso){ if(!iso) return '없음'; const d = new Date(iso); return `${fmtD(d)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
@@ -1036,7 +1195,7 @@ function renderPicker(){
   el.innerHTML = `<span class="period-label">리포트 ${KI.name === '연간' ? '연도' : KI.name}</span>
     <button class="btn week-nav-btn" onclick="go(-1)">◀ 이전</button>${mid}<button class="btn week-nav-btn" onclick="go(1)">다음 ▶</button>
     <button class="btn week-nav-btn" onclick="goToday()" title="${IS_WEEKLY ? '전주 화요일 ~ 이번주 월요일' : '어제가 속한 기간'}">${KI.todayBtn}</button>
-    <div class="period-print-block"><span class="period-print-label">${period.label}${isInProgress(period, doc.meta.queryEnd) ? ` · ${md(doc.meta.queryEnd || expectedAsOf(period))}까지 누적` : ''}</span><span class="print-date-label">작성일자 : ${dot(todayStr())}</span></div>`;
+    <div class="period-print-block"><span class="period-print-label">${period.label}${isInProgress(period, doc.meta.queryEnd) ? ` · ${md(doc.meta.queryEnd || expectedAsOf(period))}까지 누적` : ''}</span><span class="print-date-label">문서 작성 ${doc.meta.writtenAt ? dot(fmtD(new Date(doc.meta.writtenAt))) : dot(todayStr())} · 데이터 조회 ${fmtTime(doc.meta.dataQueriedAt || doc.meta.lastFetchedAt)} · ${REVIEW_TXT[doc.review.state || '']}</span></div>`;
 }
 function renderStatus(){
   const m = doc.meta, st = statusInfo();
@@ -1048,7 +1207,9 @@ function renderStatus(){
      <span>데이터 출처 <b>${escH(m.source || (reportHasContent(doc) ? '수동 입력' : '—'))}</b></span>
      <span>조회 기간 <b>${q}</b></span>
      <span>비교 기간 <b>${cmp}</b></span>
-     <span>마지막 조회 <b>${fmtTime(m.lastFetchedAt)}</b>${m.fetchCount ? ` (${m.fetchCount}회)` : ''}</span>`;
+     <span>데이터 조회 시각 <b>${fmtTime(m.dataQueriedAt || m.lastFetchedAt)}</b>${m.fetchCount ? ` (${m.fetchCount}회)` : ''}</span>
+     <span>문서 작성일 <b>${m.writtenAt ? fmtTime(m.writtenAt) : '—'}</b></span>
+     <span>검토 ${reviewChipHtml()}</span>`;
   document.getElementById('errorBanner').innerHTML = m.lastFetchOk === false
     ? `<div class="error-banner">⚠ 자동 조회 실패 (${fmtTime(m.lastErrorAt)}): ${escH(m.lastError)} — 아래 값은 ${m.lastFetchedAt ? fmtTime(m.lastFetchedAt) + ' 조회분' : '이전 조회분이 없는 상태'}이며 최신 실적이 아닙니다.</div>` : '';
   document.getElementById('editTarget').innerHTML = IS_WEEKLY ? '' :
@@ -1079,7 +1240,7 @@ function renderCampaigns(){
       <td class="drv" id="dv-${code}-ctr"></td><td class="drv" id="dv-${code}-cpc"></td><td class="drv" id="dv-${code}-cpv"></td><td class="drv" id="dv-${code}-cpa"></td>
       <td class="no-print"><button class="row-del" title="삭제" onclick="deleteCampaign(${i})">✕</button></td></tr>`;
   }).join('');
-  const tot = ['상담','구독'].map(g => `<tr class="total"><td class="lbl">${g} 목표 합계</td><td class="lbl"><small>${GOAL_CONV[g]}</small></td>
+  const tot = ['상담','구독'].filter(g => cs.filter(c => c.goal === g).length >= 2).map(g => `<tr class="total"><td class="lbl">${g} 목표 합계</td><td class="lbl"><small>${GOAL_CONV[g]}</small></td>
       <td class="drv" id="dt-${g}-cost"></td><td class="drv" id="dt-${g}-impressions"></td><td class="drv" id="dt-${g}-clicks"></td><td class="drv" id="dt-${g}-views"></td><td class="drv" id="dt-${g}-conversions"></td><td class="drv" id="dt-${g}-followViews"></td>
       <td class="drv" id="dt-${g}-ctr"></td><td class="drv" id="dt-${g}-cpc"></td><td class="drv" id="dt-${g}-cpv"></td><td class="drv" id="dt-${g}-cpa"></td><td class="no-print"></td></tr>`).join('')
     + `<tr class="total"><td class="lbl">전체 합계</td><td class="lbl"><small>전환은 목표별 별도</small></td><td class="drv" id="dt-all-cost"></td><td class="drv" id="dt-all-impressions"></td><td class="drv" id="dt-all-clicks"></td><td class="drv" id="dt-all-views"></td>
@@ -1099,12 +1260,42 @@ function renderBudget(){
         <td class="drv" id="bd-${code}-left"></td><td class="drv" id="bd-${code}-need"></td><td class="drv" id="bd-${code}-pace"></td></tr>`; }).join('');
 }
 function renderGA(){
-  const r = editRoot;
-  document.getElementById('gaTable').innerHTML = `<tr><th>구분</th><th class="num">홈페이지 사용자</th><th class="num">상담 페이지 방문자 (A)</th><th class="num">작성 시작자 (B)</th><th class="num">정상 제출자 (C)<br><small>테스트 제외</small></th><th class="num">작성 시작률</th><th class="num">작성 완료율</th><th class="num">최종 신청률</th></tr>`
-    + SEGS.map(s => `<tr><td class="lbl">${s.label} <span class="tag">${s.note}</span></td><td>${inp(`ga.${s.k}.users`)}</td><td>${inp(`ga.${s.k}.visitors`)}</td><td>${inp(`ga.${s.k}.starters`)}</td><td>${inp(`ga.${s.k}.submits`)}</td>
-      <td class="drv" id="gr-${s.k}-start"></td><td class="drv" id="gr-${s.k}-complete"></td><td class="drv" id="gr-${s.k}-final"></td></tr>`).join('')
-    + `<tr><td class="lbl">테스트 제출 <span class="tag">제외용</span><small>GA4 제출 중 테스트로 확인된 인원</small></td><td></td><td></td><td></td><td>${inp('ga.all.tests', {mode:'neutral'})}</td><td colspan="3" class="lbl"><small>실제 고객 성과(C)에 넣지 않음</small></td></tr>`;
+  const cols = SEGS.map(sg => `<th class="num">${sg.k === 'all' ? '전체' : sg.k === 'yt01' ? '광고' : '광고 외'}<br><small style="color:var(--text-light)">${sg.note}</small></th>`).join('');
+  const inRow = (lb, k, cls) => `<tr class="${cls || ''}"><td class="rl">${lb}</td>${SEGS.map(sg => `<td>${inp(`ga.${sg.k}.${k}`)}</td>`).join('')}</tr>`;
+  const rRow = (lb, k, cls) => `<tr class="${cls || ''}"><td class="rl">${lb}</td>${SEGS.map(sg => `<td class="v" id="gr-${sg.k}-${k}"></td>`).join('')}</tr>`;
+  document.getElementById('gaTable').innerHTML = `<colgroup><col style="width:28%"><col style="width:24%"><col style="width:24%"><col style="width:24%"></colgroup><tr><th>항목</th>${cols}</tr>`
+    + inRow('상담 페이지 방문', 'visitors') + inRow('작성 시작', 'starters') + inRow('완료 <small style="color:var(--text-muted)">(테스트 제외)</small>', 'submits')
+    + rRow('작성 시작률', 'start', 'sep') + rRow('작성 완료율', 'complete') + rRow('최종 신청률', 'final')
+    + `<tr class="ref sep"><td class="rl">참고 · 홈페이지 사용자</td>${SEGS.map(sg => `<td>${inp(`ga.${sg.k}.users`)}</td>`).join('')}</tr>`
+    + `<tr class="ref"><td class="rl">참고 · 테스트 제출(제외)</td><td>${inp('ga.all.tests', {mode:'neutral'})}</td><td class="v muted">—</td><td class="v muted">—</td></tr>`;
   document.getElementById('periodUserNote').style.display = IS_WEEKLY ? 'none' : '';
+}
+/* 01 광고별 핵심 성과 — 읽기 전용 요약(원자료 입력은 '광고 상세 지표') */
+function renderKeyTable(){
+  const el = document.getElementById('keyTable'); if(!el) return;
+  const cs = doc.data.campaigns.filter(c => c.goal || CAMP_NUM.some(k => !isBlank(c[k])));
+  if(!cs.length){ el.innerHTML = '<tr><td class="lbl muted">캠페인 데이터가 없습니다.</td></tr>'; return; }
+  const other = compareDataset(), oLab = compareLabel();
+  const oc = c => other ? other.campaigns.find(x => x.code === c.code) : null;
+  const cell = (c, fn, fmt, mode) => { const v = fn(c, doc.data, false), o = oc(c) ? fn(oc(c), other, true) : undefined;
+    let cmp = ''; if(o !== undefined && other){ const d = (typeof v === 'number' && typeof o === 'number') ? deltaShort(v, o, mode || 'up') : null; cmp = `<div class="cmp">${oLab} ${typeof o === 'number' ? fmt(o) : (o || '미수집')}${d ? ` <span class="d-${d.cls}">${d.txt}</span>` : ''}</div>`; }
+    return `<td class="v">${typeof v === 'number' ? fmt(v) : (v || '미수집')}${cmp}</td>`; };
+  const n = (c, k) => num(c[k]);
+  const remain = (c, ds, isCmp) => { if(isCmp) return undefined; const s = doc.campaignStatus[c.code] || {}; let r = num(s.remaining); if(r === null && num(s.budget) !== null && num(s.spent) !== null) r = num(s.budget) - num(s.spent); return r === null ? '미수집' : r; };
+  const ctr = c => { const r = ratio(n(c,'clicks'), n(c,'impressions')); return r.v === null ? r.why : r.v * 100; };
+  const cpa = c => { const r = ratio(n(c,'cost'), n(c,'conversions')); return r.v === null ? r.why : r.v; };
+  const conv = c => n(c,'conversions') === null ? '미수집' : n(c,'conversions');
+  const rows = [
+    ['광고비', c => n(c,'cost') === null ? '미수집' : n(c,'cost'), won, 'neutral'],
+    ['남은 예산', remain, won, 'neutral'],
+    ['클릭률', ctr, v => v.toFixed(2) + '%', 'up'],
+    ['목표 전환수', conv, v => fmtN(v) + '건', 'up'],
+    ['전환당 비용', cpa, won, 'down'],
+  ];
+  const asOf = Object.values(doc.campaignStatus).map(s => s.asOf).filter(Boolean).sort().pop();
+  el.innerHTML = `<colgroup><col style="width:28%">${cs.map(() => `<col style="width:${(72/cs.length).toFixed(1)}%">`).join('')}</colgroup>
+    <tr><th>항목</th>${cs.map(c => `<th class="num">${escH(c.name || c.code)} <span class="tag">${escH(c.goal || '목표 미지정')}</span><br><small style="color:var(--text-light)">${escH(GOAL_CONV[c.goal || ''])}</small></th>`).join('')}</tr>`
+    + rows.map(([lb, fn, fmt, mode]) => `<tr><td class="rl">${lb}${lb === '남은 예산' && asOf ? ` <small style="color:var(--text-muted)">(${md(asOf)} 기준)</small>` : ''}</td>${cs.map(c => cell(c, fn, fmt, mode)).join('')}</tr>`).join('');
 }
 function renderOutcomes(){
   const row = (label, srcTxt, cell, note) => `<tr><td class="lbl">${label}</td><td class="lbl"><small>${srcTxt}</small></td><td style="width:16%">${cell}</td><td class="lbl"><small>${note||''}</small></td></tr>`;
@@ -1139,27 +1330,28 @@ function renderDetails(){
         <td class="no-print"><button class="row-del" onclick="delDetailRow('${k}',${i})">✕</button></td></tr>`).join('')}
       </table></div><button class="btn btn-small add-row no-print" onclick="addDetailRow('${k}')">＋ 행 추가</button></details>`;
   }).join('');
-  document.getElementById('detailsSection').classList.toggle('has-data', Object.values(doc.details).some(a => a.length));
 }
 function renderChanges(){
   const items = changelog.items.filter(it => it.date >= period.start && it.date <= period.end).sort((a,b) => a.date < b.date ? -1 : 1);
   document.getElementById('chgTable').innerHTML = `<tr><th>날짜</th><th>캠페인</th><th>항목</th><th>변경 내용</th><th>기록</th><th class="no-print"></th></tr>`
-    + (items.length ? items.map(it => `<tr><td class="lbl">${it.date}</td><td class="lbl">${escH(it.code)}</td><td class="lbl"><span class="tag">${escH(it.category)}</span></td><td class="lbl" style="white-space:normal">${escH(it.content)}</td><td class="lbl"><small>${it.by === 'auto' ? '자동' : '수동'}</small></td>
+    + (items.length ? items.map(it => `<tr><td class="lbl">${it.date}</td><td class="lbl">${escH(it.code)}</td><td class="lbl"><span class="tag">${escH(it.category)}</span></td><td class="lbl" style="white-space:normal">${escH(it.content)}${(it.mergedFrom || []).length ? `<div class="cmp" style="text-align:left">같은 변경 기록 ${it.mergedFrom.length}건을 합침</div>` : ''}</td><td class="lbl"><small>${it.by === 'auto' ? '자동' : '수동'}</small></td>
         <td class="no-print"><button class="row-del" onclick="delChange('${it.id}')">✕</button></td></tr>`).join('')
       : `<tr><td colspan="6" class="lbl muted">이 기간의 변경 기록이 없습니다.</td></tr>`);
   document.getElementById('chgCode').innerHTML = ['전체', ...doc.data.campaigns.map(c => c.code)].map(c => `<option>${escH(c)}</option>`).join('');
   const dEl = document.getElementById('chgDate'); if(!dEl.value || dEl.value < period.start || dEl.value > period.end) dEl.value = maxS(period.start, minS(todayStr(), period.end));
 }
+function setBadge(id, txt){ const el = document.getElementById(id); if(el) el.textContent = txt || ''; }
 function renderRevisions(){
   const rv = [...doc.revisions].reverse().slice(0, 100);
   document.getElementById('revCount').textContent = doc.revisions.length ? `${doc.revisions.length}건` : '없음';
   document.getElementById('revList').innerHTML = rv.length ? rv.map(r => `<div>${fmtTime(r.at)} · ${r.by === 'auto' ? '자동' : '수동'} · ${escH(r.path)}: ${escH(r.old === '' ? '(빈칸)' : r.old)} → ${escH(r.new === '' ? '(빈칸)' : r.new)}${r.note ? ' · ' + escH(r.note) : ''}</div>`).join('') : '<div>수정 이력이 없습니다.</div>';
 }
 function renderAll(){
-  document.getElementById('summaryTitle').textContent = `${period.label} 요약`;
-  document.getElementById('trendTitle').textContent = `${KI.unit}별 비용 · 전환 추이`;
+  document.getElementById('summaryTitle').textContent = `${period.label} 핵심 성과`;
+  document.getElementById('reviewChip').innerHTML = reviewChipHtml();
+  document.getElementById('trendTitle').textContent = `광고비 및 성과 추이 (${KI.unit}별)`;
   document.getElementById('trendDesc').textContent = `저장된 ${KI.name} 리포트 중 최근 ${KI.chartN}개 (이번 기간 포함)`;
-  renderPicker(); renderStatus(); renderCampaigns(); renderBudget(); renderGA(); renderOutcomes(); renderDetails(); renderInsights(); renderChanges(); renderRevisions();
+  renderPicker(); renderStatus(); renderCampaigns(); renderBudget(); renderGA(); renderOutcomes(); renderDetails(); renderInsights(); renderChanges(); renderRevisions(); renderInquiries(); renderVerifications();
   const memo = document.getElementById('memo'); memo.value = doc.memo || ''; document.getElementById('memoPrint').textContent = doc.memo || '';
   refreshComputed();
 }
@@ -1172,7 +1364,7 @@ function refreshComputed(){
   // 입력칸 아래 비교값
   document.querySelectorAll('.cmp[data-cmp]').forEach(el => {
     const rel = el.dataset.cmp; const cv = other ? num(getPath(other, rel)) : null; const v = num(getPath(ds, rel));
-    if(!other){ el.textContent = ''; return; }
+    if(!other || cv === null){ el.textContent = ''; return; }
     const d = deltaShort(v, cv, el.dataset.mode);
     el.innerHTML = `${otherLabel} ${cv === null ? '미수집' : fmtN(cv)}${d && editRoot === 'data' ? ` <span class="d-${d.cls}">${d.txt}</span>` : ''}`;
   });
@@ -1225,15 +1417,21 @@ function refreshComputed(){
   const oc = (id, v, pv) => { const el = document.getElementById(id); if(el) el.textContent = v === null ? '미수집' : fmtN(v); const c = document.getElementById(id + '-cmp'); if(c) c.innerHTML = O ? `${otherLabel} ${pv === null ? '미수집' : fmtN(pv)}` : ''; };
   oc('oc-adsLeads', A.conConv, O ? O.conConv : null); oc('oc-gaAll', A.seg.all.submits, O ? O.seg.all.submits : null);
   oc('oc-gaYt', A.seg.yt01.submits, O ? O.seg.yt01.submits : null); oc('oc-adsSubs', A.subConv, O ? O.subConv : null);
-  // 퍼널 막대
-  document.getElementById('funnelRow').innerHTML = SEGS.map(s => funnelBox(s, A.seg[s.k])).join('');
   // 요약·분석·그래프
   const AD = aggregate(doc.data), OD = aggregate(compareDataset());
+  applyInqStats(AD, inqStats(doc)); if(OD && IS_WEEKLY){ const pd = docs[shiftPeriod(period, -1).key]; if(pd) applyInqStats(OD, inqStats(pd)); }
+  renderKeyTable();
   renderSummary(AD, OD);
   renderAnalysis(AD, OD);
-  document.getElementById('trendChart').innerHTML = buildTrendSVG();
+  const tr = buildTrendSVG(); document.getElementById('trendChart').innerHTML = tr.html;
+  document.getElementById('trendLegend').style.display = tr.n >= 2 ? '' : 'none';
+  document.getElementById('trendSection').classList.toggle('has-data', tr.n >= 2); setBadge('trendBadge', tr.n >= 2 ? `${tr.n}개 기간` : '2개 기간 이상 쌓이면 표시');
+  const hasAd = doc.data.campaigns.some(c => CAMP_NUM.some(k => !isBlank(c[k]))); document.getElementById('adDetailSection').classList.toggle('has-data', hasAd); setBadge('adDetailBadge', hasAd ? '' : '데이터 없음');
+  const nChg = changelog.items.filter(it => it.date >= period.start && it.date <= period.end).length, nVer = doc.verifications.length;
+  document.getElementById('logSection').classList.toggle('has-data', nChg + nVer + doc.revisions.length > 0); setBadge('logBadge', `설정 변경 ${nChg}건 · 검증 ${nVer}건 · 수정 이력 ${doc.revisions.length}건`);
   updateDocNumber();
 }
+function applyInqStats(A, st){ if(!st.fromList) return; A.imwebInquiries = st.n; A.validInquiries = st.valid; A.contracts = st.contracts; A.inq = st; }
 function funnelBox(s, a){
   const max = Math.max(a.visitors || 0, a.starters || 0, a.submits || 0) || 1;
   const row = (l, v, col) => `<div class="fn-row"><div class="fn-label">${l}</div><div class="fn-track"><div class="fn-bar" style="width:${v ? Math.max(1.5, v/max*70) : 0}%;background:${col}"></div><span class="fn-val">${v === null ? '미수집' : fmtN(v,0) + '명'}</span></div></div>`;
@@ -1246,12 +1444,14 @@ function renderSummary(A, O){
     if(!d.txt || d.cls === 'na') return `<span class="delta-badge na">비교 미수집</span>`;
     const t = wonU && d.cls !== 'flat' ? d.txt.replace(/^([▲▼]) ([\d,]+)/, (m, a, b) => `${a} ${b}원`) : d.txt; return `<span class="delta-badge ${d.cls}">${t} ${d.cls === 'flat' ? '' : lab}</span>`; };
   const P = O || {seg:{all:{}}};
+  const st = A.inq || null;
+  const inqSub = st ? `유효 ${st.valid === null ? '확인 전' : st.valid + '건'} · 계약 ${st.contracts === null ? '확인 전' : st.contracts + '건'} · 광고 기여 ${st.paid ? st.paid + '건 확인' : '미확인'}`
+    : `유효 ${A.validInquiries === null ? '미수집' : fmtN(A.validInquiries,0)} · 계약 ${A.contracts === null ? '미수집' : fmtN(A.contracts,0)}`;
   document.getElementById('summaryGrid').innerHTML = `
-    <div class="card summary-card"><label>총 광고비</label><b>${won(A.totalCost)}</b><div class="sub">상담 ${won(A.conCost)} · 구독 ${won(A.subCost)}</div>${badge(A.totalCost, P.totalCost, 'neutral', true)}</div>
-    <div class="card summary-card"><label>구독 1건당 비용 (광고 기여)</label><b>${perTxt(A.subCost, A.subConv)}</b><div class="sub">광고 기여 구독 ${A.subConv === null ? '미수집' : fmtN(A.subConv) + '건'} · 채널 순증 ${A.netSubs === null ? '미수집' : fmtN(A.netSubs,0) + '명'}</div>${badge(A.subCpa, P.subCpa, 'down', true)}</div>
-    <div class="card summary-card"><label>상담 광고 클릭</label><b>${A.conClicks === null ? '미수집' : fmtN(A.conClicks,0) + '회'}</b><div class="sub">클릭률 ${pctTxt(A.conClicks, A.conImp, 2)} · 광고 전환 ${A.conConv === null ? '미수집' : fmtN(A.conConv) + '건'}</div>${badge(A.conClicks, P.conClicks, 'up')}</div>
-    <div class="card summary-card"><label>정상 제출자 (GA4, 테스트 제외)</label><b>${A.seg.all.submits === null ? '미수집' : fmtN(A.seg.all.submits,0) + '명'}</b><div class="sub">yt01 ${A.seg.yt01.submits === null ? '미수집' : fmtN(A.seg.yt01.submits,0) + '명'} · 최종 신청률 ${pctTxt(A.seg.all.submits, A.seg.all.visitors)}</div>${badge(A.seg.all.submits, P.seg.all.submits, 'up')}</div>
-    <div class="card summary-card"><label>실제 고객 접수 (아임웹)</label><b>${A.imwebInquiries === null ? '미수집' : fmtN(A.imwebInquiries,0) + '건'}</b><div class="sub">유효 ${A.validInquiries === null ? '미수집' : fmtN(A.validInquiries,0)} · 계약 ${A.contracts === null ? '미수집' : fmtN(A.contracts,0)}${A.imwebTests ? ` · 테스트 ${u(A.imwebTests,'건')} 제외` : ''}</div>${badge(A.imwebInquiries, P.imwebInquiries, 'up')}</div>`;
+    <div class="card summary-card"><label>이번 ${KI.unit} 광고비</label><b>${won(A.totalCost)}</b><div class="sub">상담 ${won(A.conCost)} · 구독 ${won(A.subCost)}</div>${badge(A.totalCost, P.totalCost, 'neutral', true)}</div>
+    <div class="card summary-card"><label>실제 고객 상담 접수</label><b>${A.imwebInquiries === null ? '미수집' : fmtN(A.imwebInquiries,0) + '건'}</b><div class="sub">${inqSub}</div>${badge(A.imwebInquiries, P.imwebInquiries, 'up')}</div>
+    <div class="card summary-card"><label>광고 기여 구독</label><b>${A.subConv === null ? '미수집' : fmtN(A.subConv) + '건'}</b><div class="sub">Google Ads 집계 · 채널 순증 ${A.netSubs === null ? '미수집' : fmtN(A.netSubs,0) + '명'}(다른 지표)</div>${badge(A.subConv, P.subConv, 'up')}</div>
+    <div class="card summary-card"><label>구독 1건당 비용</label><b>${perTxt(A.subCost, A.subConv)}</b><div class="sub">구독 광고비 ÷ 광고 기여 구독</div>${badge(A.subCpa, P.subCpa, 'down', true)}</div>`;
 }
 
 /* ===================================================================
@@ -1269,7 +1469,12 @@ function analyze(A, O){
   if(A.subConv !== null) facts.push(`구독 광고: 광고 기여 구독 ${u(A.subConv,'건')}, 1건당 ${perTxt(A.subCost, A.subConv)}. 채널 전체 순증 ${A.netSubs === null ? '미수집' : fmtN(A.netSubs,0) + '명'} (서로 다른 지표).`);
   if(A.conClicks !== null) facts.push(`상담 광고: 클릭 ${u(A.conClicks,'회')}(클릭률 ${pctTxt(A.conClicks, A.conImp, 2)}), Google Ads 광고 전환 ${u(A.conConv,'건')}.`);
   if(y.visitors !== null || y.starters !== null) facts.push(`yt01 유입: 상담 페이지 방문 ${u(y.visitors,'명')} → 작성 시작 ${u(y.starters,'명')} → 정상 제출 ${u(y.submits,'명')} (작성 시작률 ${pctTxt(y.starters, y.visitors)}).`);
-  if(A.imwebInquiries !== null) facts.push(`아임웹 실제 고객 접수 ${u(A.imwebInquiries,'건')}${A.imwebTests ? `(테스트 ${u(A.imwebTests,'건')} 제외)` : ''}, 유효 문의 ${A.validInquiries === null ? '미수집' : fmtN(A.validInquiries,0) + '건'}, 계약 ${A.contracts === null ? '미수집' : fmtN(A.contracts,0) + '건'}.`);
+  if(A.inq){ const q = A.inq, cnt = (k) => { const o = {}; q.list.forEach(r => { const v = (r[k] || '미기록').trim() || '미기록'; o[v] = (o[v] || 0) + 1; }); return Object.entries(o).map(([a,b]) => `${a} ${b}`).join(', '); };
+    facts.push(`실제 고객 접수 ${q.n}건 — 고객 답변 인지 경로: ${cnt('said')} / GA4 측정 완료 유입: ${cnt('ga')} / 유료 광고 기여: ${q.paid ? q.paid + '건 확인' : '확인된 건 없음'}${q.unmatched ? ` (고객·측정 일대일 대조 미완료 ${q.unmatched}건)` : ''}.`);
+    if(q.unmatched) todos.push('실제 접수 고객과 GA4 상담 완료 기록을 일대일로 대조한다(접수 시각·유입 경로).');
+    if(q.validPending) todos.push(`접수 ${q.validPending}건의 유효 문의 여부와 계약 진행 상태를 확인해 입력한다.`);
+    if(q.list.some(r => /유튜브|youtube/i.test(r.said) && r.paid === '미확인')) holds.push('고객이 유튜브로 알게 됐다고 답한 접수는 일반 영상 시청과 광고 시청을 구분할 수 없어 광고 전환으로 확정하지 않음.');
+  } else if(A.imwebInquiries !== null) facts.push(`아임웹 실제 고객 접수 ${u(A.imwebInquiries,'건')}${A.imwebTests ? `(테스트 ${u(A.imwebTests,'건')} 제외)` : ''}, 유효 문의 ${A.validInquiries === null ? '미수집' : fmtN(A.validInquiries,0) + '건'}, 계약 ${A.contracts === null ? '미수집' : fmtN(A.contracts,0) + '건'}.`);
   // R1 구독 효율
   if(A.subConv !== null && O && O.subConv !== null){
     if(A.subConv < SAMPLE.conv || O.subConv < SAMPLE.conv) holds.push(`구독 전환 ${u(A.subConv,'건')} / ${cmpName} ${u(O.subConv,'건')} — ${SAMPLE.conv}건 미만이라 구독당 비용 변화는 판단 보류.`);
@@ -1297,7 +1502,11 @@ function analyze(A, O){
   if(y.visitors !== null && y.visitors >= SAMPLE.visitors && y.submits === 0) checks.push(`yt01 상담 페이지 방문 ${u(y.visitors,'명')} 중 정상 제출 0명 — 광고 유입이 제출로 이어지지 않음 (가설: 도착 페이지·신청서 부담).`);
   if(all.submits === null && (all.visitors !== null || A.conClicks !== null)){ holds.push('GA4 정상 제출자(C)가 미수집 — 제출 측정 검증 전에는 작성 완료율·최종 신청률 판단 보류.'); todos.push('GA4 제출 완료 이벤트가 실제 제출 1건당 1회 기록되는지 테스트로 검증한다.'); }
   // R4 실제 접수
-  if(A.imwebInquiries !== null && A.imwebInquiries > 0){ facts.push(`실제 고객 접수 1건당 상담 광고비(참고) ${perTxt(A.conCost, A.imwebInquiries)} — 광고 외 경로 접수 포함.`); todos.push(`실제 접수 ${u(A.imwebInquiries,'건')}의 유입 경로와 유효 문의 여부를 확인해 '유효 문의'·'계약' 칸에 입력한다.`); }
+  if(A.imwebInquiries !== null && A.imwebInquiries > 0){
+    const paidN = A.inq ? A.inq.paid : null;
+    if(paidN) facts.push(`광고 기여가 확인된 접수 ${paidN}건 — 상담 광고비 ÷ 확인 건수 ${perTxt(A.conCost, paidN)}.`);
+    else holds.push(`실제 접수 ${u(A.imwebInquiries,'건')} 중 광고 기여가 확인된 건이 없어 접수 1건당 광고비는 산출하지 않음.`);
+    if(!A.inq) todos.push(`실제 접수 ${u(A.imwebInquiries,'건')}의 유입 경로와 유효 문의 여부를 확인해 '유효 문의'·'계약' 칸에 입력한다.`); }
   // R5 광고 외 유입 증가
   if(ny.users !== null && Ony && Ony.users !== null){
     if(ny.users < SAMPLE.users || Ony.users < SAMPLE.users) holds.push(`광고 외 유입 사용자 ${u(ny.users,'명')} — 표본이 적어 증감 판단 보류.`);
@@ -1326,23 +1535,20 @@ return {facts, checks, holds, todos:[...new Set(todos)]};
 }
 function renderAnalysis(A, O){
   const r = analyze(A, O); window.__lastAnalysis = r;
-  const col = (cls, title, chip, color, arr, empty) => `<div class="an-col ${cls}"><h4><span class="k-chip" style="background:${color}">${chip}</span>${title}</h4><ul>${arr.length ? arr.map(t => `<li>${escH(t)}</li>`).join('') : `<li class="empty-note">${empty}</li>`}</ul></div>`;
-  document.getElementById('anGrid').innerHTML = col('', '확인된 사실', '사실', '#0f7b6c', r.facts, '입력된 데이터가 없습니다.')
-    + col('hyp', '점검 필요 · 개선 가설', '점검', '#c77700', r.checks, '조건에 해당하는 점검 항목이 없습니다.')
-    + col('hold', '판단 보류', '보류', '#6b6b75', r.holds, '보류 항목 없음');
   const m = meetingSummary(r);
-  document.getElementById('meetBox').innerHTML = `<h4>광고 성과 요약</h4><ul>${m.summary.map(t => `<li>${escH(t)}</li>`).join('')}</ul><h4>문제점</h4><ul>${m.problems.map(t => `<li>${escH(t)}</li>`).join('')}</ul><h4>앞으로 할 일</h4><ul>${m.todos.map(t => `<li>${escH(t)}</li>`).join('')}</ul>`;
+  const li = (arr, cls) => arr.map(t => `<li class="${cls && /^판단 보류/.test(t) ? 'hold' : ''}">${escH(t)}</li>`).join('');
+  document.getElementById('insightBox').innerHTML = `<h4>확인된 성과</h4><ul>${li(m.summary)}</ul><h4>문제점 및 개선 가설</h4><ul>${li(m.problems, true)}</ul><h4>이번 주 우선적으로 할 일</h4><ul>${li(m.todos)}</ul>`;
 }
 function meetingSummary(r){
-  const summary = r.facts.length ? r.facts.slice(0, 5) : ['확인된 실적 데이터가 아직 없습니다.'];
+  const summary = r.facts.length ? r.facts.slice(0, 6) : ['확인된 실적 데이터가 아직 없습니다.'];
   const problems = [...r.checks, ...r.holds.map(h => '판단 보류: ' + h)];
   if(!problems.length) problems.push('조건에 해당하는 문제점이 없습니다(표본·측정 상태 확인 필요).');
-  const todos = r.todos.length ? r.todos : ['다음 회의까지 수치를 재조회해 잠정치를 확정한다.'];
+  const todos = r.todos.length ? r.todos.slice(0, 6) : ['다음 회의까지 수치를 재조회해 잠정치를 확정한다.'];
   return {summary, problems, todos};
 }
 async function copyMeeting(){
   const m = meetingSummary(window.__lastAnalysis || analyze(aggregate(doc.data), aggregate(compareDataset())));
-  const txt = `[유튜브 광고 ${KI.name} 보고] ${period.label}${isInProgress(period, doc.meta.queryEnd) ? ` (${md(doc.meta.queryEnd || expectedAsOf(period))}까지 누적)` : ''}\n■ 광고 성과 요약\n${m.summary.map(t => '• ' + t).join('\n')}\n■ 문제점\n${m.problems.map(t => '• ' + t).join('\n')}\n■ 앞으로 할 일\n${m.todos.map(t => '• ' + t).join('\n')}\n※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.`;
+  const txt = `[유튜브 광고 ${KI.name} 보고${computeDocNumber() ? ' ' + computeDocNumber() : ''}] ${period.label}${isInProgress(period, doc.meta.queryEnd) ? ` (${md(doc.meta.queryEnd || expectedAsOf(period))}까지 누적)` : ''} · ${REVIEW_TXT[doc.review.state || '']}\n데이터 조회 ${fmtTime(doc.meta.dataQueriedAt || doc.meta.lastFetchedAt)} · 문서 작성 ${fmtTime(doc.meta.writtenAt)}\n■ 확인된 성과\n${m.summary.map(t => '• ' + t).join('\n')}\n■ 문제점 및 개선 가설\n${m.problems.map(t => '• ' + t).join('\n')}\n■ 이번 주 우선적으로 할 일\n${m.todos.map(t => '• ' + t).join('\n')}\n※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.`;
   try{ await navigator.clipboard.writeText(txt); showToast('회의용 요약을 복사했습니다'); }catch(e){ window.__meetingText = txt; showToast('복사 권한이 없어 복사하지 못했습니다', true); }
   return txt;
 }
@@ -1356,7 +1562,7 @@ function buildTrendSVG(){
   const map = {}; Object.values(docs).forEach(d => { if(reportHasContent(d)) map[d.key] = d; });
   if(reportHasContent(doc)) map[doc.key] = doc;
   const list = Object.values(map).filter(d => d.period.start <= period.start).sort((a,b) => a.period.start < b.period.start ? -1 : 1).slice(-KI.chartN);
-  if(!list.length) return '<div class="empty-note">저장된 데이터가 없습니다.</div>';
+  if(list.length < 2) return {n:list.length, html:`<div class="empty-note">추이 그래프는 2개 ${KI.unit} 이상 데이터가 쌓이면 표시합니다 (현재 ${list.length}개).</div>`};
   const pts = list.map(d => { const a = aggregate(d.data); const p = periodFromKey(d.key); return {lab: p.short + (isInProgress(p, d.meta.queryEnd) ? '*' : ''), cur: d.key === doc.key, cost:a.totalCost, sub:a.subConv, con:a.conConv, smt:a.seg.all.submits}; });
   const W = 900, H = 240, L = 56, R = 44, T = 22, B = 36, pw = W-L-R, ph = H-T-B;
   const cMax = niceMax(Math.max(...pts.map(p => p.cost || 0))), vMax = niceMax(Math.max(1, ...pts.flatMap(p => [p.sub, p.con, p.smt]).filter(v => v !== null)));
@@ -1369,7 +1575,7 @@ function buildTrendSVG(){
   const line = (k, col, dash) => { let d = '', c = ''; const [dx,dy,an] = LBL[k]; pts.forEach((p, i) => { const v = p[k]; if(v === null) return; d += (d ? ' L' : 'M') + x(i) + ' ' + yv(v); c += `<circle cx="${x(i)}" cy="${yv(v)}" r="3.2" fill="#fff" stroke="${col}" stroke-width="2"/><text x="${x(i)+dx}" y="${yv(v)+dy}" font-size="10.5" fill="${col}" text-anchor="${an}">${fmtN(v)}</text>`; });
     return d ? `<path d="${d}" fill="none" stroke="${col}" stroke-width="2"${dash ? ' stroke-dasharray="5 4"' : ''}/>` + c : ''; };
   s += line('sub','#ff0000') + line('con','#2f80ed') + line('smt','#1c1c22',true) + `<line x1="${L}" y1="${T+ph}" x2="${W-R}" y2="${T+ph}" stroke="#c9c9d1"/></svg>`;
-  return s;
+  return {n:list.length, html:s};
 }
 
 /* ===================================================================
@@ -1392,7 +1598,10 @@ document.addEventListener('input', e => {
   const t = e.target; if(!t.dataset) return;
   if(t.dataset.path){ if(t.tagName === 'SELECT' || /\.code$/.test(t.dataset.path)) return; setManual(t.dataset.path, t.value, false); }
   else if(t.dataset.detail){ setDetail(t.dataset.detail, +t.dataset.i, t.dataset.f, t.value); }
+  else if(t.dataset.inq !== undefined && t.tagName !== 'SELECT'){ setInq(+t.dataset.inq, t.dataset.f, t.value, false); }
 });
+const _inqStart = {};
+document.addEventListener('focusin', e => { const t = e.target; if(t.dataset && t.dataset.inq !== undefined){ const r = doc.inquiries[+t.dataset.inq]; _inqStart[t.dataset.inq + '.' + t.dataset.f] = r ? (r[t.dataset.f] || '') : ''; } });
 document.addEventListener('change', e => {
   const t = e.target; if(!t.dataset) return;
   if(t.dataset.path){
@@ -1401,6 +1610,11 @@ document.addEventListener('change', e => {
     if(String(old) !== String(nv === undefined ? '' : nv)) logRev(p, old, nv, 'manual');
     if(pathType(p) === 'num' || pathType(p) === 'signed') t.value = fmtVal(nv);
   } else if(t.dataset.detail && t.tagName === 'SELECT'){ setDetail(t.dataset.detail, +t.dataset.i, t.dataset.f, t.value); }
+  else if(t.dataset.inq !== undefined){
+    const i = +t.dataset.inq, f = t.dataset.f, k = i + '.' + f;
+    if(t.tagName === 'SELECT'){ setInq(i, f, t.value, true); renderInquiries(); }
+    else { const old = _inqStart[k] === undefined ? '' : _inqStart[k]; const r = doc.inquiries[i]; if(r && String(old) !== String(r[f])) logRev(`inquiries.${i}.${f}`, old, r[f], 'manual'); renderInquiries(); }
+  }
 });
 function setManual(path, raw, logNow){
   const old = getPath(doc, path);
@@ -1454,12 +1668,23 @@ function addChangeFromForm(){
   showToast(r.written ? '변경 기록을 추가했습니다' : '같은 기록이 이미 있습니다');
 }
 function addChange(it, by){
-  const same = changelog.items.find(x => x.date === it.date && x.code === it.code && x.category === it.category && x.content === it.content);
+  const norm = v => String(v || '').replace(/\s+/g, ' ').replace(/[()·,.]/g, '').trim();
+  const same = changelog.items.find(x => (it.ref && x.ref === it.ref) || (x.date === it.date && (x.code === (it.code || '전체')) && x.category === (it.category || '기타') && norm(x.content) === norm(it.content)));
   if(same) return {ok:true, written:false, reason:'같은 기록이 이미 있음', id:same.id};
-  const item = {id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,6), date:it.date, code:it.code || '전체', category:it.category || '기타', content:it.content, by: by || 'manual', createdAt:new Date().toISOString()};
+  const item = {id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,6), date:it.date, code:it.code || '전체', category:it.category || '기타', content:it.content, ref:it.ref || '', by: by || 'manual', createdAt:new Date().toISOString()};
   changelog.items.push(item); saveChangelog(); renderChanges(); refreshComputed();
   return {ok:true, written:true, id:item.id};
 }
+/* 같은 변경이 여러 번 기록된 경우 하나로 합침(내용은 keepId 기록을 newContent로 갱신, 합친 id는 mergedFrom에 남김) */
+window.mergeChangeRecords = async function(keepId, removeIds, newContent, ref){
+  await window.adReportReady;
+  const keep = changelog.items.find(x => x.id === keepId); if(!keep) return {ok:false, reason:'keepId 없음'};
+  const rm = changelog.items.filter(x => (removeIds || []).includes(x.id) && x.id !== keepId);
+  keep.mergedFrom = [...(keep.mergedFrom || []), ...rm.map(x => ({id:x.id, content:x.content, createdAt:x.createdAt}))];
+  if(newContent) keep.content = newContent; if(ref) keep.ref = ref; keep.updatedAt = new Date().toISOString();
+  changelog.items = changelog.items.filter(x => !rm.includes(x));
+  const ok = await saveChangelog(); renderChanges(); refreshComputed(); return {ok, kept:keep.id, removed:rm.map(x => x.id)};
+};
 function delChange(id){ const it = changelog.items.find(x => x.id === id); if(!it || !confirm(`${it.date} ${it.content} 기록을 삭제할까요?`)) return; changelog.items = changelog.items.filter(x => x.id !== id); saveChangelog(); renderChanges(); }
 
 /* ===================================================================
@@ -1564,6 +1789,9 @@ window.applyAutoData = async function(payload, meta){
   m.queryStart = meta.queryStart || period.start; m.queryEnd = meta.queryEnd || expectedAsOf(period);
   if(!IS_WEEKLY){ const r = compareRange(period, m.queryEnd); m.compareStart = meta.compareStart || r.start; m.compareEnd = meta.compareEnd || r.end; }
   m.lastFetchedAt = new Date().toISOString(); m.lastFetchOk = true; m.lastError = ''; m.fetchCount = (m.fetchCount || 0) + 1;
+  m.dataQueriedAt = meta.dataQueriedAt || m.lastFetchedAt;   // 실제 데이터를 조회한 시각(문서 작성일과 구분)
+  m.writtenAt = new Date().toISOString();
+  if(res.written.length || !doc.review.state){ const wasFinal = doc.review.state === 'final'; doc.review = {state:'draft', note: wasFinal ? '재조회로 값이 바뀜 — ChatGPT 재검토 전 초안' : '자동 조회 초안 — ChatGPT 검토 전', updatedAt:m.writtenAt}; res.review = 'draft'; }
   docs[doc.key] = doc;
   const ok = await saveNow(false);
   renderAll();
@@ -1586,18 +1814,21 @@ window.setReportPeriod = async function(dateOrKey){
 };
 window.addChangeRecord = async function(it){ await window.adReportReady; return addChange(it, 'auto'); };
 window.listReports = async function(){ await window.adReportReady; return Object.values(docs).map(d => ({key:d.key, start:d.period.start, end:d.period.end, status:(() => { const keep = doc; doc = d; const p0 = period; period = periodFromKey(d.key); const s = statusInfo().txt; doc = keep; period = p0; return s; })(), lastFetchedAt:d.meta.lastFetchedAt})); };
-window.getAdReport = function(){ return {kind:KIND, collection: LOCAL_MODE ? 'localStorage:' + FS_COL : FS_COL, docNumber: computeDocNumber(), period, status: statusInfo().txt, doc: JSON.parse(JSON.stringify(doc)), computed: aggregate(doc.data), analysis: window.__lastAnalysis}; };
+window.getAdReport = function(){ const c = aggregate(doc.data); applyInqStats(c, inqStats(doc)); return {kind:KIND, collection: LOCAL_MODE ? 'localStorage:' + FS_COL : FS_COL, docNumber: computeDocNumber(), period, status: statusInfo().txt, review: Object.assign({label: REVIEW_TXT[doc.review.state || '']}, doc.review), dataQueriedAt: doc.meta.dataQueriedAt || doc.meta.lastFetchedAt, writtenAt: doc.meta.writtenAt, doc: JSON.parse(JSON.stringify(doc)), computed: c, analysis: window.__lastAnalysis}; };
 window.getMeetingText = async function(){ return copyMeeting(); };
 
 /* ===================================================================
    인쇄 / PDF
 =================================================================== */
-function savePDF(){
-  const t = document.title;
-  document.title = IS_WEEKLY ? `유튜브 광고 주간리포트 ${computeDocNumber()}` : `유튜브광고_${KI.name}리포트_${period.short.replace(/\s/g,'')}`;
-  const restore = () => { document.title = t; window.removeEventListener('afterprint', restore); };
+function savePDF(mode){
+  const t = document.title, detail = mode === 'detail';
+  const base = IS_WEEKLY ? `유튜브 광고 주간리포트 ${computeDocNumber()}` : `유튜브광고_${KI.name}리포트_${period.short.replace(/\s/g,'')}`;
+  document.title = base + (detail ? '_상세자료' : '_회의용');
+  const opened = [];
+  if(detail){ document.body.classList.add('print-detail'); document.querySelectorAll('.detail-area details').forEach(d => { if(!d.open){ d.open = true; opened.push(d); } }); }
+  const restore = () => { document.title = t; document.body.classList.remove('print-detail'); opened.forEach(d => d.open = false); window.removeEventListener('afterprint', restore); };
   window.addEventListener('afterprint', restore);
-  showToast('인쇄 대화상자에서 "PDF로 저장"을 선택해주세요');
+  showToast(detail ? '상세 자료를 출력합니다 — "PDF로 저장"을 선택해 주세요' : '회의용 요약(핵심 화면)을 출력합니다 — "PDF로 저장"을 선택해 주세요');
   window.print();
 }
 window.addEventListener('beforeprint', () => { if(editRoot !== 'data'){ editRoot = 'data'; renderAll(); } });
