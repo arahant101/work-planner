@@ -621,6 +621,56 @@ table.hp-table mark.hp-max-hl{
 @media (max-width:720px){
   .channel-row{grid-template-columns:1fr;}
 }
+
+/* ===== 자연 검색 성과 (2026-12-07) ===== */
+.srch-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;}
+.srch-grid:empty{display:none;}
+.srch-card{padding:14px 16px;}
+.srch-head{display:flex; align-items:baseline; gap:8px; margin-bottom:6px; flex-wrap:wrap;}
+.srch-head b{font-size:14.5px;}
+.srch-src{font-size:11.5px; color:var(--text-muted);}
+.srch-meta{font-size:12px; color:var(--text-muted); margin-bottom:8px;}
+.srch-ms{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+.srch-m{background:var(--surface-2); border-radius:8px; padding:8px 10px;}
+.srch-m label{display:block; font-size:11.5px; color:var(--text-muted);}
+.srch-m b{font-size:18px; font-weight:800;}
+.srch-d{display:block; font-size:11.5px;}
+.srch-d.up{color:var(--success);} .srch-d.down{color:var(--danger);} .srch-d.flat{color:var(--text-muted);}
+.srch-cmp{font-size:11.5px; color:var(--text-muted); margin-top:6px;}
+.srch-na{color:var(--text-light);}
+.srch-empty{font-size:12.5px; color:var(--text-muted); padding:6px 0;}
+.srch-err{font-size:12px; color:var(--danger); margin-bottom:6px;}
+.srch-t{width:100%; border-collapse:collapse; font-size:12.5px;}
+.srch-t th{background:#f1f1f3; font-weight:600; text-align:left; padding:5px 6px; font-size:11.5px; color:#55555f;}
+.srch-t td{padding:4px 6px; border-bottom:1px solid #f0f0f3;}
+.srch-t .n{text-align:right; white-space:nowrap;}
+.srch-t .q{word-break:keep-all;}
+.srch-tag{font-size:10.5px; border-radius:10px; padding:1px 7px; white-space:nowrap;}
+.srch-tag.b{background:#eef5ff; color:#1f5fbf;} .srch-tag.g{background:#f1f1f3; color:#55555f;}
+.srch-new{font-size:10px; background:#e7f5f2; color:var(--success); border-radius:8px; padding:0 5px;}
+.srch-bg{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; margin:8px 0 4px; color:#3c3c44;}
+.srch-sub{font-size:12.5px; font-weight:700; margin-top:8px;}
+.srch-newlist{font-size:12px; margin-top:4px; display:flex; flex-wrap:wrap; gap:5px;}
+.srch-chip{background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:1px 8px;}
+.srch-ul{padding-left:18px; font-size:12.8px;} .srch-ul li{margin:2px 0;}
+.srch-note p{font-size:11.5px; color:var(--text-muted); margin:2px 0;}
+.srch-form{grid-column:1/-1;} .srch-form summary{cursor:pointer;}
+.srch-fr{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 0; font-size:12.5px;}
+.srch-fr label{color:var(--text-muted); margin-left:6px;}
+.srch-fr input{border:1px solid var(--border); border-radius:6px; padding:4px 6px; font-size:12.5px; width:130px;}
+.srch-fr input#nvPrev{width:300px;}
+.srch-form textarea{width:100%; min-height:90px; border:1px solid var(--border); border-radius:8px; padding:8px; font-size:12.5px; margin-bottom:6px;}
+@media (max-width:900px){ .srch-grid{grid-template-columns:1fr;} .srch-ms{grid-template-columns:repeat(2,1fr);} }
+@media print{
+  .section-search{break-before:page; page-break-before:always;}
+  .section-search:not(.srch-has){display:none !important;}
+  .srch-grid{grid-template-columns:1fr 1fr !important; gap:6px !important; margin-bottom:6px !important;}
+  .srch-card{padding:6px 8px !important; break-inside:avoid;}
+  .srch-head b{font-size:11px;} .srch-src,.srch-meta,.srch-cmp,.srch-d{font-size:8.5px;}
+  .srch-m{padding:4px 6px;} .srch-m label{font-size:8.5px;} .srch-m b{font-size:12px;}
+  .srch-t{font-size:8.8px;} .srch-t th{font-size:8.3px; padding:2px 4px;} .srch-t td{padding:1px 4px;}
+  .srch-bg,.srch-newlist,.srch-sub,.srch-ul{font-size:8.8px;} .srch-note p{font-size:8px;}
+}
 </style>
 </head>
 <body>
@@ -755,6 +805,22 @@ table.hp-table mark.hp-max-hl{
     </div>
   </div>
 
+
+  <!-- ============ 자연 검색 성과 (2026-12-07 추가) ============ -->
+  <div class="section section-search" id="sectionSearch">
+    <div class="section-head collapsible" onclick="toggleSection('search')">
+      <span class="eyebrow">03</span>
+      <h2>자연 검색 성과</h2>
+      <span class="section-toggle-btn" id="toggle-search">−</span>
+    </div>
+    <p class="section-desc">구글(Search Console)·네이버(서치어드바이저) 자연 검색 — 광고 제외. 두 검색엔진은 조회 기간과 데이터 처리 지연이 달라 수치를 서로 직접 비교하지 않습니다.</p>
+    <div class="section-body" id="body-search">
+      <div class="srch-grid" id="srchEngines"></div>
+      <div class="srch-grid" id="srchQueries"></div>
+      <div class="srch-grid" id="srchExtra"></div>
+      <div class="srch-note" id="srchNote"></div>
+    </div>
+  </div>
 
 </div>
 
@@ -923,6 +989,7 @@ function reportHasContent(data){
       if(p.title || p.date || p.ytViews || p.igViews || p.cafeName || p.mentioned) return true;
     }
   }
+  if(data.search && (data.search.google || data.search.naver)) return true;
   return false;
 }
 function hasAnyContent(){ return reportHasContent(state); }
@@ -1009,7 +1076,8 @@ function initState(){
       blog:     Array.from({length:5}, ()=>emptyPost(CONTENT_TYPES[3])),
     },
     homepage:{rows:[]},
-    daily:{} // { "YYYY-MM-DD": {yt:"구독자", ig:"팔로워"} }
+    daily:{}, // { "YYYY-MM-DD": {yt:"구독자", ig:"팔로워"} }
+    search: emptySearch() // 자연 검색 성과(구글·네이버) — 기간별
   };
 }
 function escAttr(s){
@@ -1612,6 +1680,7 @@ function renderAll(){
   CONTENT_TYPES.forEach(ct => renderPostGrid(ct.key));
   renderHomepage();
   refreshSummary();
+  renderSearch();
 }
 
 let _periodChangeTimer = null;
@@ -1668,6 +1737,7 @@ function resetContentForPeriod(start, end){
   };
   state.homepage = {rows:[]};
   state.daily = {};
+  state.search = emptySearch();
 }
 
 /* 두 날짜 구간이 겹치는 일수를 계산 (겹치지 않으면 0) */
@@ -1702,6 +1772,7 @@ function loadOrResetPeriod(newStart, newEnd){
     // 이번 기간 데이터가 아니다 → 빈 슬롯으로 되돌린다 (예: 이전 주로 이동했는데
     // 겹치지 않는 기간에 있던 Blog 글이 그대로 남아있던 문제).
     clearPostsOutsidePeriod(newStart, newEnd);
+    if(!(match.period && match.period.start === newStart && match.period.end === newEnd)) state.search = emptySearch(); // 검색 성과는 기간이 정확히 같을 때만 불러옴
   } else {
     resetContentForPeriod(newStart, newEnd);
   }
@@ -2567,6 +2638,149 @@ function renderWindowImpactList(items){
 
 
 /* ===================================================================
+   자연 검색 성과 (2026-12-07 추가)
+   - 구글: Search Console 검색 실적(웹), 네이버: 서치어드바이저 검색 분석
+   - 두 엔진은 조회 기간·데이터 처리 지연이 달라 서로 직접 비교하지 않는다.
+   - 이전 기간 대비는 같은 엔진·같은 길이의 기간끼리만 계산한다.
+   - 매주 화요일 자동 입력: setSearchData('google'|'naver', payload), setSearchIdeas(list), setSearchInsights(lines)
+=================================================================== */
+const SEARCH_ENGINES = [
+  {k:'google', label:'구글', src:'Google Search Console · 검색 실적(웹)', hasPos:true},
+  {k:'naver',  label:'네이버', src:'네이버 서치어드바이저 · 검색 분석', hasPos:false},
+];
+/* 브랜드 검색어 기준(연구소·교수님·채널 이름이 들어간 검색어). 그 밖은 일반 서비스 검색어. */
+const BRAND_TERMS = ['차인호','차교수','차 교수','인호라이팅','inholighting','inho lighting','inho','공간조명연구소','조명연구소','차공조연'];
+function emptySearch(){ return {google:null, naver:null, ideas:[], insights:[]}; }
+function searchState(){ if(!state.search) state.search = emptySearch(); return state.search; }
+function isBrandQuery(q){ const s = String(q || '').toLowerCase().replace(/\s+/g,' '); return BRAND_TERMS.some(t => s.includes(t.toLowerCase())); }
+function sNum(v){ if(v === null || v === undefined || v === '') return null; const n = Number(String(v).replace(/[^0-9.\-]/g,'')); return isNaN(n) ? null : n; }
+function sDays(r){ if(!r || !r.start || !r.end) return null; return Math.round((new Date(r.end) - new Date(r.start)) / 86400000) + 1; }
+function sTime(v){ const d = new Date(v); if(isNaN(d)) return escAttr(String(v)); const z = n => String(n).padStart(2,'0'); return `${z(d.getMonth()+1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
+function sMd(d){ return d ? d.slice(5).replace('-','/') : '—'; }
+function sRange(r){ return r && r.start ? `${sMd(r.start)}~${sMd(r.end)}` : '—'; }
+function sFmt(v, kind){
+  if(v === null || v === undefined) return '<span class="srch-na">미수집</span>';
+  if(kind === 'pct') return v.toFixed(1) + '%';
+  if(kind === 'pos') return v.toFixed(1) + '위';
+  return Math.round(v).toLocaleString();
+}
+function sCtr(t){ const c = sNum(t && t.clicks), i = sNum(t && t.impressions); if(sNum(t && t.ctr) !== null) return sNum(t.ctr); return (c !== null && i) ? c / i * 100 : null; }
+/* 같은 엔진·같은 길이의 이전 기간이 있을 때만 증감 표시 */
+function sDelta(cur, prev, kind, lowerBetter){
+  if(cur === null || prev === null) return '';
+  const d = cur - prev; if(Math.abs(d) < 1e-9) return '<span class="srch-d flat">변동 없음</span>';
+  const good = lowerBetter ? d < 0 : d > 0;
+  const txt = kind === 'pct' ? `${d > 0 ? '+' : ''}${d.toFixed(1)}%p` : kind === 'pos' ? `${d > 0 ? '+' : ''}${d.toFixed(1)}위` : `${d > 0 ? '▲' : '▼'}${Math.abs(Math.round(d)).toLocaleString()}${prev ? ` (${d > 0 ? '+' : ''}${(d / prev * 100).toFixed(0)}%)` : ''}`;
+  return `<span class="srch-d ${good ? 'up' : 'down'}">${txt}</span>`;
+}
+/* 지난 기간(이력)에서 같은 엔진의 검색어 목록 — 신규 검색어 판단용 */
+function prevSearchEntry(engine){
+  const prevEnd = addDaysToDateStr(state.period.start, -1);
+  const h = historyReports.find(x => x.period && x.period.end === prevEnd);
+  return h && h.search && h.search[engine] ? h.search[engine] : null;
+}
+function newQueriesOf(engine){
+  const cur = searchState()[engine]; if(!cur || !Array.isArray(cur.queries) || !cur.queries.length) return {ok:false, list:[], why:'이번 기간 검색어 미수집'};
+  if(Array.isArray(cur.newQueries)) return {ok:true, list:cur.newQueries, why:'자동 조회 시 이전 기간 검색어와 비교'};
+  const prev = prevSearchEntry(engine);
+  if(!prev || !Array.isArray(prev.queries) || !prev.queries.length) return {ok:false, list:[], why:'이전 기간 검색어 기록 없음(첫 수집) — 신규 여부 판단 불가'};
+  const seen = new Set(prev.queries.map(r => String(r.q).trim().toLowerCase()));
+  return {ok:true, list:cur.queries.filter(r => !seen.has(String(r.q).trim().toLowerCase())), why:`이전 주 리포트(${sRange(prev.range)})의 검색어 목록과 비교 — 목록 밖(하위·익명) 검색어는 비교하지 못함`};
+}
+function renderSearch(){
+  const box = document.getElementById('srchEngines'); if(!box) return;
+  const S = searchState();
+  box.innerHTML = SEARCH_ENGINES.map(E => {
+    const d = S[E.k];
+    if(!d) return `<div class="card srch-card"><div class="srch-head"><b>${E.label}</b><span class="srch-src">${E.src}</span></div><div class="srch-empty">이 기간 데이터 미수집</div></div>`;
+    const t = d.totals || {}, p = d.prev || null;
+    const comparable = p && sDays(p.range) && sDays(p.range) === sDays(d.range);
+    const row = (lb, cur, prev, kind, lowerBetter) => `<div class="srch-m"><label>${lb}</label><b>${sFmt(cur, kind)}</b>${comparable ? sDelta(cur, prev, kind, lowerBetter) : ''}</div>`;
+    return `<div class="card srch-card"><div class="srch-head"><b>${E.label}</b><span class="srch-src">${E.src}</span></div>
+      <div class="srch-meta">조회 기간 <b>${sRange(d.range)}</b>${d.asOf ? ` · 데이터 최신일 ${sMd(d.asOf)}` : ''}${d.delay ? ` · 처리 지연 ${escAttr(d.delay)}` : ''}${d.queriedAt ? ` · 조회 ${sTime(d.queriedAt)}` : ''}</div>
+      ${d.error ? `<div class="srch-err">자동 조회 실패: ${escAttr(d.error)} — 이전 값을 쓰지 않음</div>` : ''}
+      <div class="srch-ms">${row('클릭수', sNum(t.clicks), p && sNum(p.clicks))}${row('노출수', sNum(t.impressions), p && sNum(p.impressions))}${row('클릭률', sCtr(t), p && sCtr(p), 'pct')}${E.hasPos ? row('평균 검색 순위', sNum(t.position), p && sNum(p.position), 'pos', true) : ''}</div>
+      <div class="srch-cmp">${p ? (comparable ? `이전 기간 ${sRange(p.range)}(같은 ${sDays(d.range)}일) 대비` : `이전 기간 ${sRange(p.range)}는 기간 길이가 달라 증감을 계산하지 않음`) : '이전 기간 값 미수집 — 증감 계산 안 함'}</div></div>`;
+  }).join('');
+
+  { const nv = S.naver || {}, r = nv.range || {}, t = nv.totals || {};
+    box.insertAdjacentHTML('beforeend', `<details class="card srch-card srch-form no-print"><summary><b>네이버 값 직접 입력</b> <span class="srch-src">서치어드바이저 화면의 값·검색어 표를 붙여 넣기 (자동 조회가 막힐 때)</span></summary>
+      <div class="srch-fr"><label>조회 기간</label><input type="date" id="nvStart" value="${r.start || ''}"> ~ <input type="date" id="nvEnd" value="${r.end || ''}"><label>데이터 최신일</label><input type="date" id="nvAsOf" value="${nv.asOf || ''}"></div>
+      <div class="srch-fr"><label>클릭수</label><input type="text" id="nvClicks" value="${t.clicks ?? ''}"><label>노출수</label><input type="text" id="nvImps" value="${t.impressions ?? ''}"><label>이전 기간 클릭·노출</label><input type="text" id="nvPrev" placeholder="예: 2026-11-23~2026-11-29 18 520" value="${nv.prev && nv.prev.range ? `${nv.prev.range.start}~${nv.prev.range.end} ${nv.prev.clicks ?? ''} ${nv.prev.impressions ?? ''}` : ''}"></div>
+      <textarea id="nvPaste" placeholder="검색어 표를 복사해 붙여넣기 — 한 줄에 '검색어  클릭수  노출수  (클릭률)' (탭 또는 쉼표 구분)"></textarea>
+      <button class="btn" onclick="applyNaverManual()">네이버 값 적용</button></details>`); }
+  document.getElementById('srchQueries').innerHTML = SEARCH_ENGINES.map(E => {
+    const d = S[E.k]; const qs = d && Array.isArray(d.queries) ? d.queries.slice() : [];
+    if(!d) return '';
+    qs.sort((a,b) => (sNum(b.clicks)||0) - (sNum(a.clicks)||0) || (sNum(b.impressions)||0) - (sNum(a.impressions)||0));
+    const nq = newQueriesOf(E.k), nset = new Set((nq.list || []).map(r => String(r.q).trim().toLowerCase()));
+    const top = qs.slice(0, 10);
+    const agg = (f) => { const a = {c:0, i:0, n:0}; qs.filter(f).forEach(r => { a.c += sNum(r.clicks)||0; a.i += sNum(r.impressions)||0; a.n++; }); return a; };
+    const B = agg(r => isBrandQuery(r.q)), G = agg(r => !isBrandQuery(r.q));
+    return `<div class="card srch-card"><div class="srch-head"><b>${E.label} 인기 유입 검색어 TOP 10</b><span class="srch-src">${sRange(d.range)}</span></div>
+      ${top.length ? `<table class="srch-t"><tr><th>#</th><th>검색어</th><th>구분</th><th class="n">클릭</th><th class="n">노출</th><th class="n">CTR</th>${E.hasPos ? '<th class="n">순위</th>' : ''}</tr>${top.map((r,i) => `<tr><td>${i+1}</td><td class="q">${escAttr(r.q)}${nq.ok && nset.has(String(r.q).trim().toLowerCase()) ? ' <span class="srch-new">신규</span>' : ''}</td><td>${isBrandQuery(r.q) ? '<span class="srch-tag b">브랜드</span>' : '<span class="srch-tag g">일반</span>'}</td><td class="n">${sFmt(sNum(r.clicks))}</td><td class="n">${sFmt(sNum(r.impressions))}</td><td class="n">${sFmt(sCtr(r),'pct')}</td>${E.hasPos ? `<td class="n">${sFmt(sNum(r.position),'pos')}</td>` : ''}</tr>`).join('')}</table>` : '<div class="srch-empty">검색어 미수집</div>'}
+      ${qs.length ? `<div class="srch-bg"><span><span class="srch-tag b">브랜드</span> ${B.n}개 · 클릭 ${B.c.toLocaleString()} · 노출 ${B.i.toLocaleString()}</span><span><span class="srch-tag g">일반 서비스</span> ${G.n}개 · 클릭 ${G.c.toLocaleString()} · 노출 ${G.i.toLocaleString()}</span></div>` : ''}
+      <div class="srch-sub">새롭게 유입이 발생한 검색어 ${nq.ok ? `<b>${nq.list.length}개</b>` : ''}</div>
+      <div class="srch-newlist">${nq.ok ? (nq.list.length ? nq.list.slice(0, 12).map(r => `<span class="srch-chip">${escAttr(r.q)}${sNum(r.clicks) ? ` · 클릭 ${sNum(r.clicks)}` : ''}</span>`).join('') : '없음') : `<span class="srch-na">${nq.why}</span>`}</div></div>`;
+  }).join('');
+
+  const ideas = Array.isArray(S.ideas) ? S.ideas : [], ins = Array.isArray(S.insights) ? S.insights : [];
+  document.getElementById('srchExtra').innerHTML = (ins.length || ideas.length) ? `
+    <div class="card srch-card"><div class="srch-head"><b>검색 성과 요약</b></div>${ins.length ? `<ul class="srch-ul">${ins.map(x => `<li>${escAttr(x)}</li>`).join('')}</ul>` : '<div class="srch-empty">요약 없음</div>'}</div>
+    <div class="card srch-card"><div class="srch-head"><b>콘텐츠 개선에 활용할 키워드</b><span class="srch-src">제안 · 결정은 담당자</span></div>${ideas.length ? `<table class="srch-t"><tr><th>키워드</th><th>활용처</th><th>근거</th></tr>${ideas.map(r => `<tr><td class="q">${escAttr(r.kw)}</td><td>${escAttr(r.use || '')}</td><td class="q">${escAttr(r.reason || '')}</td></tr>`).join('')}</table>` : '<div class="srch-empty">제안 없음</div>'}</div>` : '';
+
+  document.getElementById('srchNote').innerHTML = `<p>※ 클릭률 = 클릭 ÷ 노출 × 100. 구글 평균 검색 순위는 Search Console이 노출마다의 최고 순위를 평균한 값(낮을수록 상위). 네이버는 평균 순위를 제공하지 않음.</p>
+    <p>※ 구글은 개인정보 보호로 일부(익명) 검색어를 목록에서 빼므로 검색어별 합계가 전체 클릭·노출보다 적을 수 있음. 브랜드 검색어 = 연구소·교수님·채널 이름(${BRAND_TERMS.slice(0,6).join(', ')} 등)이 들어간 검색어, 나머지는 일반 서비스 검색어.</p>
+    <p>※ 구글·네이버는 집계 방식·기간·지연이 달라 서로의 숫자를 직접 비교하지 않음. 이전 기간 대비는 같은 검색엔진의 같은 길이 기간끼리만 계산하고, 최근 1~3일은 처리 지연으로 나중에 바뀔 수 있음.</p>`;
+  const has = !!(S.google || S.naver);
+  const sec = document.getElementById('sectionSearch'); if(sec) sec.classList.toggle('srch-has', has);
+}
+function parseSearchRows(text){
+  return String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+    const cells = (l.includes('\t') ? l.split('\t') : l.split(/\s*,\s*/)).map(x => x.trim()).filter(Boolean);
+    const nums = []; let q = [];
+    cells.forEach(c => { if(/^[\d,.]+%?$/.test(c)) nums.push(c); else if(!nums.length) q.push(c); });
+    if(!q.length || !nums.length || /^(검색어|키워드|순위)$/.test(q[0])) return null;
+    const qq = q.join(' ').replace(/^\d+\s+/, '');
+    const n = nums.map(x => Number(x.replace(/[,%]/g, '')));
+    return {q:qq, clicks:n[0], impressions:n.length > 1 ? n[1] : null, ctr:n.length > 2 ? n[2] : null};
+  }).filter(Boolean);
+}
+function applyNaverManual(){
+  const v = id => (document.getElementById(id) || {}).value || '';
+  const start = v('nvStart'), end = v('nvEnd');
+  if(!start || !end){ showToast('네이버 조회 기간을 넣어 주세요', true); return; }
+  const prevTxt = v('nvPrev').trim(); let prev = null;
+  const m = prevTxt.match(/(\d{4}-\d{2}-\d{2})\s*~\s*(\d{4}-\d{2}-\d{2})\s+([\d,]+)\s+([\d,]+)/);
+  if(m) prev = {range:{start:m[1], end:m[2]}, clicks:Number(m[3].replace(/,/g,'')), impressions:Number(m[4].replace(/,/g,''))};
+  const rows = parseSearchRows(v('nvPaste'));
+  const cur = searchState().naver || {};
+  setSearchData('naver', {range:{start, end}, asOf:v('nvAsOf') || end, delay:cur.delay || '', totals:{clicks:sNum(v('nvClicks')), impressions:sNum(v('nvImps'))}, prev, queries: rows.length ? rows : (cur.queries || []), source:'수동 입력(서치어드바이저 화면)', manual:true});
+  showToast(`네이버 값 적용 · 검색어 ${rows.length ? rows.length : (cur.queries || []).length}개`);
+}
+/* 자동 입력 API — 같은 기간 값만 받으며, 받은 값으로 그 엔진 항목을 갱신(조회 실패면 error만 표시).
+   사람이 직접 넣은 값(manual)은 자동 값으로 덮어쓰지 않음(force:true일 때만) */
+window.setSearchData = function(engine, payload){
+  if(!SEARCH_ENGINES.some(E => E.k === engine)) return {ok:false, reason:"engine은 'google' 또는 'naver'"};
+  payload = payload || {};
+  const S = searchState();
+  if(S[engine] && S[engine].manual && !payload.manual && !payload.force) return {ok:false, keptManual:true, reason:'직접 입력한 값이 있어 자동 값을 넣지 않음'};
+  if(payload.error && !payload.totals){ S[engine] = {range:payload.range || null, error:String(payload.error), queriedAt:payload.queriedAt || new Date().toISOString(), totals:{}, queries:[]}; }
+  else S[engine] = Object.assign({queriedAt:new Date().toISOString()}, payload);
+  renderSearch(); scheduleAutoSave();
+  return {ok:true, engine, period:state.period, queries:(S[engine].queries || []).length};
+};
+window.setSearchIdeas = function(list){ searchState().ideas = Array.isArray(list) ? list : []; renderSearch(); scheduleAutoSave(); return {ok:true, n:searchState().ideas.length}; };
+window.setSearchInsights = function(lines){ searchState().insights = Array.isArray(lines) ? lines : []; renderSearch(); scheduleAutoSave(); return {ok:true, n:searchState().insights.length}; };
+window.getSearchSummary = function(){
+  const S = searchState(), out = {period:state.period};
+  SEARCH_ENGINES.forEach(E => { const d = S[E.k]; if(!d){ out[E.k] = null; return; }
+    const nq = newQueriesOf(E.k); const qs = d.queries || [];
+    out[E.k] = {range:d.range, asOf:d.asOf, totals:d.totals, prev:d.prev, brandQueries:qs.filter(r => isBrandQuery(r.q)).length, genericQueries:qs.filter(r => !isBrandQuery(r.q)).length, newQueries:nq.ok ? nq.list.map(r => r.q) : null, error:d.error || ''}; });
+  out.ideas = S.ideas; out.insights = S.insights; return out;
+};
+
+/* ===================================================================
    종합 요약
 =================================================================== */
 function refreshSummary(){
@@ -2654,6 +2868,7 @@ function applyStateFromData(data){
   }
   state.homepage = data.homepage || state.homepage;
   state.daily = data.daily || {};
+  state.search = data.search || emptySearch();
 }
 
 /* 게시일(date)이 채워져 있는데 [start, end] 범위 밖인 글은 이번 기간의 데이터가

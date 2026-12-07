@@ -944,6 +944,16 @@ window.upsertInquiry = async function(it){
   docs[doc.key] = doc; res.saved = await saveNow(false); renderAll(); return res;
 };
 
+/* ===== 자연 검색 핵심 인사이트(2026-12-07) — 상세 검색어 분석은 미디어 리포트에, 여기에는 2~4줄 요약만 ===== */
+window.setOrganicInsight = async function(o){
+  await window.adReportReady; o = o || {};
+  const lines = (Array.isArray(o.lines) ? o.lines : []).map(x => String(x).trim()).filter(Boolean).slice(0, 4);
+  const old = (doc.organic && doc.organic.lines || []).join(' / ');
+  doc.organic = {lines, range:String(o.range || ''), source:String(o.source || ''), queriedAt:o.queriedAt || new Date().toISOString()};
+  if(old !== lines.join(' / ')) logRev('organic.lines', old, lines.join(' / '), 'auto', '자연 검색 참고 갱신');
+  docs[doc.key] = doc; const saved = await saveNow(false); renderAll(); return {ok:true, saved, n:lines.length};
+};
+
 /* ===== 데이터 검증 · 재조회 기록 (기간별) ===== */
 function addVerificationItem(it, by){
   it = it || {}; const item = String(it.item || '').trim(), content = String(it.content || '').trim(); if(!content) return {written:false, reason:'내용 필요'};
@@ -986,7 +996,7 @@ function emptyDoc(p){
   return {schema:2, kind:KIND, key:p.key, period:{start:p.start, end:p.end},
     data:emptyDataset(), compare: IS_WEEKLY ? null : emptyDataset(),
     campaignStatus:{}, details:{viewDrop:[], age:[], device:[], placement:[], sitelink:[]}, insights:emptyInsights(),
-    inquiries:[], verifications:[], review:{state:'', note:'', updatedAt:''},
+    inquiries:[], verifications:[], review:{state:'', note:'', updatedAt:''}, organic:{lines:[], range:'', source:'', queriedAt:''},
     meta:{source:'', queryStart:'', queryEnd:'', compareStart:'', compareEnd:'', lastFetchedAt:'', dataQueriedAt:'', writtenAt:'', lastFetchOk:null, lastError:'', lastErrorAt:'', fetchCount:0},
     src:{}, revisions:[], memo:''};
 }
@@ -1005,7 +1015,7 @@ function normalizeDoc(v, key){
   d.compare = IS_WEEKLY ? null : normDataset(v.compare);
   d.campaignStatus = v.campaignStatus || {};
   Object.keys(d.details).forEach(k => d.details[k] = Array.isArray(v.details && v.details[k]) ? v.details[k] : []);
-  d.inquiries = Array.isArray(v.inquiries) ? v.inquiries.map(normInq) : []; d.verifications = Array.isArray(v.verifications) ? v.verifications : []; d.review = Object.assign(d.review, v.review || {});
+  d.inquiries = Array.isArray(v.inquiries) ? v.inquiries.map(normInq) : []; d.verifications = Array.isArray(v.verifications) ? v.verifications : []; d.review = Object.assign(d.review, v.review || {}); d.organic = Object.assign(d.organic, v.organic || {}); if(!Array.isArray(d.organic.lines)) d.organic.lines = [];
   d.insights = normInsights(v.insights); d.meta = Object.assign(d.meta, v.meta); d.src = v.src || {}; d.revisions = Array.isArray(v.revisions) ? v.revisions : []; d.memo = v.memo || '';
   return d;
 }
@@ -1538,7 +1548,9 @@ function renderAnalysis(A, O){
   const r = analyze(A, O); window.__lastAnalysis = r;
   const m = meetingSummary(r);
   const li = (arr, cls) => arr.map(t => `<li class="${cls && /^판단 보류/.test(t) ? 'hold' : ''}">${escH(t)}</li>`).join('');
-  document.getElementById('insightBox').innerHTML = `<h4>확인된 성과</h4><ul>${li(m.summary)}</ul><h4>문제점 및 개선 가설</h4><ul>${li(m.problems, true)}</ul><h4>이번 주 우선적으로 할 일</h4><ul>${li(m.todos)}</ul>`;
+  const og = doc.organic || {lines:[]};
+  document.getElementById('insightBox').innerHTML = `<h4>확인된 성과</h4><ul>${li(m.summary)}</ul><h4>문제점 및 개선 가설</h4><ul>${li(m.problems, true)}</ul><h4>이번 주 우선적으로 할 일</h4><ul>${li(m.todos)}</ul>`
+    + (og.lines && og.lines.length ? `<h4>자연 검색 참고 <small style="font-weight:400;color:var(--text-muted)">${escH(og.range || '')} · 상세 검색어 분석은 미디어 리포트</small></h4><ul>${li(og.lines)}</ul>` : '');
 }
 function meetingSummary(r){
   const summary = r.facts.length ? r.facts.slice(0, 6) : ['확인된 실적 데이터가 아직 없습니다.'];
@@ -1549,7 +1561,7 @@ function meetingSummary(r){
 }
 async function copyMeeting(){
   const m = meetingSummary(window.__lastAnalysis || analyze(aggregate(doc.data), aggregate(compareDataset())));
-  const txt = `[유튜브 광고 ${KI.name} 보고${computeDocNumber() ? ' ' + computeDocNumber() : ''}] ${period.label}${isInProgress(period, doc.meta.queryEnd) ? ` (${md(doc.meta.queryEnd || expectedAsOf(period))}까지 누적)` : ''} · ${REVIEW_TXT[doc.review.state || '']}\n데이터 조회 ${fmtTime(doc.meta.dataQueriedAt || doc.meta.lastFetchedAt)} · 문서 작성 ${fmtTime(doc.meta.writtenAt)}\n■ 확인된 성과\n${m.summary.map(t => '• ' + t).join('\n')}\n■ 문제점 및 개선 가설\n${m.problems.map(t => '• ' + t).join('\n')}\n■ 이번 주 우선적으로 할 일\n${m.todos.map(t => '• ' + t).join('\n')}\n※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.`;
+  const txt = `[유튜브 광고 ${KI.name} 보고${computeDocNumber() ? ' ' + computeDocNumber() : ''}] ${period.label}${isInProgress(period, doc.meta.queryEnd) ? ` (${md(doc.meta.queryEnd || expectedAsOf(period))}까지 누적)` : ''} · ${REVIEW_TXT[doc.review.state || '']}\n데이터 조회 ${fmtTime(doc.meta.dataQueriedAt || doc.meta.lastFetchedAt)} · 문서 작성 ${fmtTime(doc.meta.writtenAt)}\n■ 확인된 성과\n${m.summary.map(t => '• ' + t).join('\n')}\n■ 문제점 및 개선 가설\n${m.problems.map(t => '• ' + t).join('\n')}\n■ 이번 주 우선적으로 할 일\n${m.todos.map(t => '• ' + t).join('\n')}${(doc.organic && doc.organic.lines && doc.organic.lines.length) ? '\n■ 자연 검색 참고 (' + (doc.organic.range || '') + ', 상세는 미디어 리포트)\n' + doc.organic.lines.map(t => '• ' + t).join('\n') : ''}\n※ 동일 사용자가 광고 및 광고 외 경로로 중복 방문할 수 있으므로, 세그먼트별 사용자 수의 합계와 전체 사용자 수는 다를 수 있음.`;
   try{ await navigator.clipboard.writeText(txt); showToast('회의용 요약을 복사했습니다'); }catch(e){ window.__meetingText = txt; showToast('복사 권한이 없어 복사하지 못했습니다', true); }
   return txt;
 }
