@@ -278,6 +278,8 @@ details.fold > summary h2{font-size:14.5px; font-weight:700;}
   #inqTable td input, #inqTable td select{font-size:9.3px !important;}
 }
 @media (max-width:1100px){ .summary-grid{grid-template-columns:repeat(2,1fr);} }
+.inq-pt{display:none;}
+@media print{ #inqTable input{display:none !important;} #inqTable .inq-pt{display:block !important; white-space:normal; word-break:keep-all; font-size:11px; line-height:1.4; padding:3px 4px;} }
 </style>
 </head>
 <body>
@@ -905,7 +907,7 @@ function renderInquiries(){
   const cell = (r, i, [f, , t, opt]) => {
     const man = doc.src[`inquiries.${i}.${f}`] === 'manual';
     if(t === 'sel') return `<td><select data-inq="${i}" data-f="${f}" class="${man ? 'src-manual' : ''}">${opt.map(o => `<option ${r[f] === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td>`;
-    return `<td><input type="text" data-inq="${i}" data-f="${f}" value="${escH(r[f])}" placeholder="${escH(opt || '')}" class="${man ? 'src-manual' : ''}"></td>`;
+    return `<td><input type="text" data-inq="${i}" data-f="${f}" value="${escH(r[f])}" placeholder="${escH(opt || '')}" class="${man ? 'src-manual' : ''}"><span class="inq-pt">${escH(r[f])}</span></td>`;
   };
   const st = inqStats(doc);
   el.innerHTML = `<colgroup><col style="width:12%"><col style="width:13%"><col style="width:16%"><col style="width:11%"><col style="width:11%"><col style="width:9%"><col style="width:11%"><col style="width:15%"><col class="no-print" style="width:2%"></colgroup>
