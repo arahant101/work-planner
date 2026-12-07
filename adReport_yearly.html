@@ -1469,7 +1469,7 @@ function analyze(A, O){
   if(A.subConv !== null) facts.push(`구독 광고: 광고 기여 구독 ${u(A.subConv,'건')}, 1건당 ${perTxt(A.subCost, A.subConv)}. 채널 전체 순증 ${A.netSubs === null ? '미수집' : fmtN(A.netSubs,0) + '명'} (서로 다른 지표).`);
   if(A.conClicks !== null) facts.push(`상담 광고: 클릭 ${u(A.conClicks,'회')}(클릭률 ${pctTxt(A.conClicks, A.conImp, 2)}), Google Ads 광고 전환 ${u(A.conConv,'건')}.`);
   if(y.visitors !== null || y.starters !== null) facts.push(`yt01 유입: 상담 페이지 방문 ${u(y.visitors,'명')} → 작성 시작 ${u(y.starters,'명')} → 정상 제출 ${u(y.submits,'명')} (작성 시작률 ${pctTxt(y.starters, y.visitors)}).`);
-  if(A.inq){ const q = A.inq, cnt = (k) => { const o = {}; q.list.forEach(r => { const v = (r[k] || '미기록').trim() || '미기록'; o[v] = (o[v] || 0) + 1; }); return Object.entries(o).map(([a,b]) => `${a} ${b}`).join(', '); };
+  if(A.inq){ const q = A.inq, cnt = (k) => { const o = {}; q.list.forEach(r => { const v = String(r[k] || '').split(' — ')[0].trim() || '미기록'; o[v] = (o[v] || 0) + 1; }); return Object.entries(o).map(([a,b]) => `${a} ${b}`).join(', '); };
     facts.push(`실제 고객 접수 ${q.n}건 — 고객 답변 인지 경로: ${cnt('said')} / GA4 측정 완료 유입: ${cnt('ga')} / 유료 광고 기여: ${q.paid ? q.paid + '건 확인' : '확인된 건 없음'}${q.unmatched ? ` (고객·측정 일대일 대조 미완료 ${q.unmatched}건)` : ''}.`);
     if(q.unmatched) todos.push('실제 접수 고객과 GA4 상담 완료 기록을 일대일로 대조한다(접수 시각·유입 경로).');
     if(q.validPending) todos.push(`접수 ${q.validPending}건의 유효 문의 여부와 계약 진행 상태를 확인해 입력한다.`);
@@ -1528,6 +1528,7 @@ function analyze(A, O){
   const chs = changelog.items.filter(it => it.date >= period.start && it.date <= period.end).sort((x,y) => x.date < y.date ? -1 : 1);
   chs.forEach(it => checks.push(`${md(it.date)} 설정 변경(${it.code}·${it.category}): ${it.content} — 변경 전후 일별 지표를 나눠 해석.`));
   if(chs.length) todos.push('설정 변경일 전후로 일별 클릭·작성 시작을 비교해 변경 효과를 확인한다.');
+  changelog.items.filter(it => it.date < period.start && diffDays(it.date, period.start) <= 30 && /타겟팅|입찰|예산|전환/.test(it.category)).forEach(it => checks.push(`이전 설정 변경이 이번 기간에도 유지 중 — ${md(it.date)} ${it.code}·${it.category}: ${it.content}`));
   if(doc.meta.lastFetchedAt) todos.push('자동 수집값을 Google Ads 캠페인 화면·GA4 유입경로 탐색과 대조한다.');
   const st = statusInfo(); if(st.cls === 'st-prov') holds.push(`이번 ${KI.unit} 실적은 ${st.txt.includes('진행 중') ? '진행 중 누적' : '잠정'}치 — 재조회 후 바뀔 수 있음.`);
   analyzeInsights(facts, checks, holds, todos);
