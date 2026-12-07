@@ -426,8 +426,8 @@ details.fold > summary h2{font-size:14.5px; font-weight:700;}
       </div>
       <div class="sub-title" style="margin-top:14px">데이터 검증 · 재조회 기록</div>
       <div class="table-wrap"><table class="dt" id="verTable"></table></div>
-      <div class="sub-title" style="margin-top:14px">수정 이력 <small id="revCount"></small></div>
-      <div class="rev-list" id="revList"></div>
+      <div class="sub-title no-print" style="margin-top:14px">수정 이력 <small id="revCount"></small></div><div class="print-only calc-note">※ 수정 이력 전체는 온라인 리포트의 '수정 이력'에서 확인(인쇄본에서는 생략)</div>
+      <div class="rev-list no-print" id="revList"></div>
     </div>
   </details>
  </div>
@@ -678,7 +678,7 @@ return s;
 }
 const INS_PATH_ROWS = [
 ['targetUsers','상담 신청 미완료 분석 대상 사용자','form_start(상담 신청) 후 완료 기록이 없는 사용자'],
-['contactActions','작성 시작 후 상담 페이지에서 추가 행동','+1단계가 상담 신청(/contact)'],
+['contactActions','작성 시작 다음 경로로 상담 페이지(/contact) 표시','+1단계가 상담 신청(/contact)'],
 ['home','홈페이지 메인으로 이동','+1단계 /HOME 또는 /'],
 ['service','서비스 안내로 이동','+1단계 /service'],
 ['about','회사 소개로 이동','+1단계 /about'],
@@ -746,7 +746,7 @@ const paths = `<div class="sub-title">상담 신청 미완료자 행동 ${insCol
 <p class="ins-desc">GA4 탐색 → 경로 탐색 분석 '상담 신청 미완료자 행동 분석' (시작점 form_start → 다음 단계 페이지 경로, 값: 총 사용자, 고유한 노드만 보기). 유효 분석 기간은 완료 이벤트가 설정된 <b>2026-12-01 이후</b>.${insBeforeValid() ? ' <span class="ins-chip no">12/1 이전 날짜 포함 — 판단 보류</span>' : ''}</p>
 <div class="table-wrap"><table class="dt"><tr><th>항목</th><th class="num">사용자</th><th class="num">대상 대비</th><th>기준</th></tr>
 ${INS_PATH_ROWS.map(([k, lb, note]) => `<tr><td class="lbl">${lb}</td><td>${insInp('insights.paths.' + k)}</td><td class="lbl num">${k === 'targetUsers' ? '' : pct(ins.paths[k], T)}</td><td class="lbl muted">${note}</td></tr>`).join('')}
-</table></div>${(() => { const P = ins.paths, Tn = num(P.targetUsers); const plus1 = sumN(['contactActions','home','service','about','project','noFollow'].map(k => num(P[k])).concat(P.otherRows.map(r => num(r.users)))); if(Tn === null || plus1 === null) return ''; return `<div class="ins-desc" style="margin-top:6px">중복 검증: +1단계 합계 <b>${fmtN(plus1,0)}명</b> / 분석 대상 <b>${fmtN(Tn,0)}명</b> — ${plus1 <= Tn ? '<span class="ver-ok">합계가 대상 이하(같은 단계 안에서 중복 없음)</span>' : '<span class="ver-warn">합계가 대상보다 큼 — 다른 단계 값이 섞였을 수 있어 다시 확인 필요</span>'}${plus1 < Tn ? ` · 차이 ${fmtN(Tn - plus1,0)}명은 화면에 표시되지 않은 인원으로 남겨 두며 '후속 경로 없음'에 더하지 않음` : ''}</div>`; })()}
+</table></div>${(() => { const P = ins.paths, Tn = num(P.targetUsers); const plus1 = sumN(['contactActions','home','service','about','project','noFollow'].map(k => num(P[k])).concat(P.otherRows.map(r => num(r.users)))); if(Tn === null || plus1 === null) return ''; return `<div class="ins-desc" style="margin-top:6px">표시 수치 확인: +1단계에 표시된 수치의 합 <b>${fmtN(plus1,0)}명</b> / 분석 대상 <b>${fmtN(Tn,0)}명</b> — ${plus1 <= Tn ? '<span class="ver-ok">표시된 수치의 합이 대상 이하 (같은 사람이 여러 노드에 포함됐는지는 미확인)</span>' : '<span class="ver-warn">합계가 대상보다 큼 — 다른 단계 값이 섞였을 수 있어 다시 확인 필요</span>'}${plus1 < Tn ? ` · 대상과의 단순 차이 ${fmtN(Tn - plus1,0)}명은 경로가 표시되지 않은 인원으로 단정하지 않고 미확인으로 둠 — 이탈·후속 경로 없음에 더하지 않음` : ''}</div>`; })()}
 <div class="sub-title" style="margin-top:10px">기타 페이지 이동 경로</div>
 <div class="table-wrap"><table class="dt"><tr><th>페이지 경로</th><th>페이지 이름</th><th class="num">사용자</th><th class="no-print"></th></tr>
 ${ins.paths.otherRows.length ? ins.paths.otherRows.map((r, i) => `<tr><td>${insInp(`insights.paths.otherRows.${i}.path`)}</td><td class="lbl">${escH(pageName(r.path))}</td><td>${insInp(`insights.paths.otherRows.${i}.users`)}</td><td class="no-print"><button class="row-del" onclick="insDelRow('otherRows',${i})">✕</button></td></tr>`).join('') : '<tr><td colspan="4" class="lbl muted">미수집 또는 해당 없음</td></tr>'}
@@ -1313,9 +1313,10 @@ function renderOutcomes(){
   document.getElementById('outTable').innerHTML = `<tr><th>지표</th><th>출처</th><th class="num">값</th><th>비고</th></tr>`
     + `<tr><td class="lbl" colspan="4" style="font-weight:700;padding-top:8px">상담 (최종 목표: 설계의뢰)</td></tr>`
     + row('광고 전환 (상담 목표)', 'Google Ads', ro('oc-adsLeads'), '광고 기여 전환 · 전환 인정 기간 동안 늘 수 있음')
-    + row('제출 완료 기록 — 전체', 'GA4', ro('oc-gaAll'), '테스트 제외 정상 제출자(C)')
-    + row('제출 완료 기록 — yt01', 'GA4', ro('oc-gaYt'), '광고 유입 세션의 정상 제출자')
-    + row('실제 고객 접수', '아임웹', inp('outcomes.imwebInquiries'), '테스트 제외, 모든 유입 경로 포함')
+    + row('완료 사용자 — 전체 (순차 퍼널 C)', 'GA4', ro('oc-gaAll'), '테스트 제외 정상 제출자 · 이벤트 건수와 다름')
+    + row('완료 사용자 — yt01 (순차 퍼널 C)', 'GA4', ro('oc-gaYt'), '광고 유입 세션의 정상 제출자')
+    + row('전체 주요 이벤트 — generate_lead 건수', 'GA4', inp('ga.all.leadEvents', {mode:'neutral'}), '이벤트 건수 · 테스트 의심 포함 가능(확정 전 차감 안 함) · 완료 사용자·실제 접수와 별개')
+    + row('실제 고객 접수', '아임웹', (doc.inquiries && doc.inquiries.length) ? `<div class="drv" style="padding:6px 8px 0"><b>${doc.inquiries.length}건</b></div>` : inp('outcomes.imwebInquiries'), (doc.inquiries && doc.inquiries.length) ? '03 실제 고객 상담 접수 목록과 연결(같은 기간) · 테스트 제외, 모든 유입 경로 포함' : '테스트 제외, 모든 유입 경로 포함')
     + row('테스트 접수 (제외)', '아임웹', inp('outcomes.imwebTests', {mode:'neutral'}), '실제 성과에서 제외')
     + row('유효 문의', '담당자 확인', inp('outcomes.validInquiries'), '상담 가능성이 확인된 문의')
     + row('계약', '담당자 확인', inp('outcomes.contracts'), '')
@@ -1538,7 +1539,7 @@ function analyze(A, O){
   const chs = changelog.items.filter(it => it.date >= period.start && it.date <= period.end).sort((x,y) => x.date < y.date ? -1 : 1);
   chs.forEach(it => checks.push(`${md(it.date)} 설정 변경(${it.code}·${it.category}): ${it.content} — 변경 전후 일별 지표를 나눠 해석.`));
   if(chs.length) todos.push('설정 변경일 전후로 일별 클릭·작성 시작을 비교해 변경 효과를 확인한다.');
-  changelog.items.filter(it => it.date < period.start && diffDays(it.date, period.start) <= 30 && /타겟팅|입찰|예산|전환/.test(it.category)).forEach(it => checks.push(`이전 설정 변경이 이번 기간에도 유지 중 — ${md(it.date)} ${it.code}·${it.category}: ${it.content}`));
+  changelog.items.filter(it => it.date < period.start && diffDays(it.date, period.start) <= 30 && /타겟팅|입찰|예산|전환/.test(it.category)).forEach(it => checks.push(`기간 시작 전 30일 이내 설정 변경 이력 — ${md(it.date)} ${it.code}·${it.category}: ${it.content} (현재 설정값은 화면에서 다시 확인하기 전까지 미확인)`));
   if(doc.meta.lastFetchedAt) todos.push('자동 수집값을 Google Ads 캠페인 화면·GA4 유입경로 탐색과 대조한다.');
   const st = statusInfo(); if(st.cls === 'st-prov') holds.push(`이번 ${KI.unit} 실적은 ${st.txt.includes('진행 중') ? '진행 중 누적' : '잠정'}치 — 재조회 후 바뀔 수 있음.`);
   analyzeInsights(facts, checks, holds, todos);
