@@ -280,6 +280,7 @@ details.fold > summary h2{font-size:14.5px; font-weight:700;}
 @media (max-width:1100px){ .summary-grid{grid-template-columns:repeat(2,1fr);} }
 .inq-pt{display:none;}
 @media print{ #inqTable input{display:none !important;} #inqTable .inq-pt{display:block !important; white-space:normal; word-break:keep-all; font-size:11px; line-height:1.4; padding:3px 4px;} }
+#cumBox .cum-card{margin-top:10px;} .cum-t th.num, .cum-t td.num{text-align:right;} .cum-t td.lbl small{display:block; color:var(--text-muted); font-weight:400; font-size:11px;} .cum-t td b{font-size:15px;} .cum-na{color:var(--text-muted); font-weight:400;}
 </style>
 </head>
 <body>
@@ -311,6 +312,7 @@ details.fold > summary h2{font-size:14.5px; font-weight:700;}
   <div class="section">
     <div class="section-head"><span class="eyebrow">SUMMARY</span><h2 id="summaryTitle">핵심 성과</h2><span id="reviewChip"></span></div>
     <div class="summary-grid" id="summaryGrid"></div>
+    <div id="cumBox"></div>
   </div>
 
   <div class="section">
@@ -947,6 +949,43 @@ window.upsertInquiry = async function(it){
 };
 
 /* ===== 자연 검색 핵심 인사이트(2026-12-07) — 상세 검색어 분석은 미디어 리포트에, 여기에는 2~4줄 요약만 ===== */
+/* ===== 광고 시작 후 누적 (주간 첫 화면 · 회의용 PDF 첫 장) — Google Ads 누계 재조회 값만 표시, 주간 합산 안 함 ===== */
+function renderCumulative(A){
+  const box = document.getElementById('cumBox'); if(!box) return;
+  if(!IS_WEEKLY){ box.innerHTML = ''; return; }
+  const C = doc.cumulative || {};
+  const num = function(v){ return isBlank(v) ? null : Number(cleanNum(v)); };
+  const cCost = num(C.totalCost), cSubCost = num(C.subCost), cSub = num(C.subConv);
+  const cCpa = (cSubCost !== null && cSub) ? cSubCost / cSub : null;
+  const wCpa = (A.subCpa === undefined) ? null : A.subCpa;
+  const na = '<span class="cum-na">미수집</span>';
+  const fw = function(x){ return (x === null || x === undefined || !isFinite(x)) ? na : won(x); };
+  const fc = function(x){ return (x === null || x === undefined || !isFinite(x)) ? na : fmtN(x, 0) + '건'; };
+  const rng = (C.start && C.end) ? (md(C.start) + '~' + md(C.end)) : '미수집';
+  const cCpaTxt = (cSub === 0) ? '<span class="cum-na">산출 불가</span>' : fw(cCpa);
+  const wCpaTxt = (A.subConv === 0) ? '<span class="cum-na">산출 불가</span>' : fw(wCpa);
+  box.innerHTML = '<div class="card pad cum-card"><table class="dt cum-t">'
+    + '<tr><th>항목</th><th class="num">이번 주 (' + escH(period.short) + ')</th><th class="num">광고 시작 후 누적 (' + escH(rng) + ')</th></tr>'
+    + '<tr><td class="lbl">총 광고비 <small>두 캠페인 합산</small></td><td class="num"><b>' + fw(A.totalCost) + '</b></td><td class="num"><b>' + fw(cCost) + '</b></td></tr>'
+    + '<tr><td class="lbl">광고 기여 구독 <small>Google Ads 구독 전환</small></td><td class="num"><b>' + fc(A.subConv) + '</b></td><td class="num"><b>' + fc(cSub) + '</b></td></tr>'
+    + '<tr><td class="lbl">구독 1건당 광고비 <small>인피드 구독 광고비 ÷ 광고 기여 구독</small></td><td class="num"><b>' + wCpaTxt + '</b></td><td class="num"><b>' + cCpaTxt + '</b></td></tr>'
+    + '</table><div class="calc-note"><p>※ 누적은 광고 시작일부터 이 리포트의 마지막 월요일까지 Google Ads에서 다시 조회한 값(주간 값을 더하지 않음). 누적 인피드 구독 광고비 ' + fw(cSubCost) + (C.queriedAt ? ' · 조회 ' + escH(fmtTime(C.queriedAt)) : '') + '. 구독 전환은 추적 기간(30일) 동안 늘 수 있음.</p></div></div>';
+}
+window.setCumulative = async function(o){
+  await window.adReportReady; o = o || {};
+  if(!IS_WEEKLY) return {ok:false, reason:'주간 리포트에서만 사용'};
+  const prev = doc.cumulative || {};
+  const next = {start:String(o.start || ''), end:String(o.end || ''), totalCost:cleanNum(o.totalCost), subCost:cleanNum(o.subCost), subConv:cleanNum(o.subConv), source:String(o.source || ''), queriedAt:o.queriedAt || new Date().toISOString()};
+  const key = function(c){ return [c.start, c.end, c.totalCost, c.subCost, c.subConv].join('|'); };
+  const changed = key(prev) !== key(next);
+  const hadValue = !isBlank(prev.totalCost) || !isBlank(prev.subConv);
+  doc.cumulative = next;
+  if(changed) logRev('cumulative', key(prev), key(next), 'auto', '광고 시작 후 누적 재조회');
+  if(changed && hadValue && doc.review && doc.review.state === 'final') doc.review = {state:'draft', note:'누적 재조회로 값 변경', updatedAt:new Date().toISOString()};
+  const warn = (next.end && next.end !== period.end) ? ('누적 종료일(' + next.end + ')이 리포트 마지막 날(' + period.end + ')과 다름') : '';
+  docs[doc.key] = doc; const saved = await saveNow(false); renderAll();
+  return {ok:true, saved, changed, warn, cumulative:doc.cumulative};
+};
 window.setOrganicInsight = async function(o){
   await window.adReportReady; o = o || {};
   const lines = (Array.isArray(o.lines) ? o.lines : []).map(x => String(x).trim()).filter(Boolean).slice(0, 4);
@@ -998,7 +1037,7 @@ function emptyDoc(p){
   return {schema:2, kind:KIND, key:p.key, period:{start:p.start, end:p.end},
     data:emptyDataset(), compare: IS_WEEKLY ? null : emptyDataset(),
     campaignStatus:{}, details:{viewDrop:[], age:[], device:[], placement:[], sitelink:[]}, insights:emptyInsights(),
-    inquiries:[], verifications:[], review:{state:'', note:'', updatedAt:''}, organic:{lines:[], range:'', source:'', queriedAt:''},
+    inquiries:[], verifications:[], review:{state:'', note:'', updatedAt:''}, organic:{lines:[], range:'', source:'', queriedAt:''}, cumulative:{start:'', end:'', totalCost:'', subCost:'', subConv:'', source:'', queriedAt:''},
     meta:{source:'', queryStart:'', queryEnd:'', compareStart:'', compareEnd:'', lastFetchedAt:'', dataQueriedAt:'', writtenAt:'', lastFetchOk:null, lastError:'', lastErrorAt:'', fetchCount:0},
     src:{}, revisions:[], memo:''};
 }
@@ -1017,7 +1056,7 @@ function normalizeDoc(v, key){
   d.compare = IS_WEEKLY ? null : normDataset(v.compare);
   d.campaignStatus = v.campaignStatus || {};
   Object.keys(d.details).forEach(k => d.details[k] = Array.isArray(v.details && v.details[k]) ? v.details[k] : []);
-  d.inquiries = Array.isArray(v.inquiries) ? v.inquiries.map(normInq) : []; d.verifications = Array.isArray(v.verifications) ? v.verifications : []; d.review = Object.assign(d.review, v.review || {}); d.organic = Object.assign(d.organic, v.organic || {}); if(!Array.isArray(d.organic.lines)) d.organic.lines = [];
+  d.inquiries = Array.isArray(v.inquiries) ? v.inquiries.map(normInq) : []; d.verifications = Array.isArray(v.verifications) ? v.verifications : []; d.review = Object.assign(d.review, v.review || {}); d.organic = Object.assign(d.organic, v.organic || {}); d.cumulative = Object.assign(d.cumulative, v.cumulative || {}); if(!Array.isArray(d.organic.lines)) d.organic.lines = [];
   d.insights = normInsights(v.insights); d.meta = Object.assign(d.meta, v.meta); d.src = v.src || {}; d.revisions = Array.isArray(v.revisions) ? v.revisions : []; d.memo = v.memo || '';
   return d;
 }
@@ -1465,6 +1504,7 @@ function renderSummary(A, O){
     <div class="card summary-card"><label>실제 고객 상담 접수</label><b>${A.imwebInquiries === null ? '미수집' : fmtN(A.imwebInquiries,0) + '건'}</b><div class="sub">${inqSub}</div>${badge(A.imwebInquiries, P.imwebInquiries, 'up')}</div>
     <div class="card summary-card"><label>광고 기여 구독</label><b>${A.subConv === null ? '미수집' : fmtN(A.subConv) + '건'}</b><div class="sub">Google Ads 집계 · 채널 순증 ${A.netSubs === null ? '미수집' : fmtN(A.netSubs,0) + '명'}(다른 지표)</div>${badge(A.subConv, P.subConv, 'up')}</div>
     <div class="card summary-card"><label>구독 1건당 비용</label><b>${perTxt(A.subCost, A.subConv)}</b><div class="sub">구독 광고비 ÷ 광고 기여 구독</div>${badge(A.subCpa, P.subCpa, 'down', true)}</div>`;
+  renderCumulative(A);
 }
 
 /* ===================================================================
