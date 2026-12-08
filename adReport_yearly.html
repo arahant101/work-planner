@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>유튜브 광고 연간 리포트</title>
 <style>
@@ -280,6 +281,87 @@ details.fold > summary h2{font-size:14.5px; font-weight:700;}
 @media (max-width:1100px){ .summary-grid{grid-template-columns:repeat(2,1fr);} }
 .inq-pt{display:none;}
 @media print{ #inqTable input{display:none !important;} #inqTable .inq-pt{display:block !important; white-space:normal; word-break:keep-all; font-size:11px; line-height:1.4; padding:3px 4px;} }
+#cumBox .cum-card{margin-top:10px;} .cum-t th.num, .cum-t td.num{text-align:right;} .cum-t td.lbl small{display:block; color:var(--text-muted); font-weight:400; font-size:11px;} .cum-t td b{font-size:15px;} .cum-na{color:var(--text-muted); font-weight:400;}
+
+/* ===== 리뷰 레이아웃 테마 (2026-12-08 · 회의용 가독성 개편) ===== */
+:root{ --rv-g:#1f5a45; --rv-gd:#173f31; --rv-mint:#edf3ef; --rv-mint2:#e2ece6; --rv-line:#dde6e1; --rv-ink:#17241f; --rv-sub:#5d6b65; }
+body{ font-family:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif !important; background:#f5f7f6 !important; color:var(--rv-ink) !important; letter-spacing:-0.01em; }
+.wrap{ max-width:1020px !important; }
+.rv-hero{ padding:22px 2px 6px; }
+.rv-brand{ display:flex; align-items:center; gap:10px; padding-bottom:14px; border-bottom:1px solid var(--rv-line); font-size:15px; }
+.rv-brand b{ font-weight:800; color:var(--rv-ink); }
+.rv-logo{ width:26px; height:26px; border-radius:7px; background:var(--rv-g); display:inline-flex; align-items:center; justify-content:center; gap:3px; }
+.rv-logo i{ display:block; width:3px; height:12px; background:#fff; border-radius:2px; }
+.rv-logo i:nth-child(2){ height:15px; }
+.rv-team{ padding-left:10px; border-left:1px solid var(--rv-line); color:var(--rv-g); font-weight:700; }
+.rv-docno{ margin-left:auto; font-size:12px; color:var(--rv-sub); font-weight:700; }
+.rv-title{ font-size:34px; font-weight:900; letter-spacing:-0.03em; margin:22px 0 10px; color:var(--rv-gd); }
+.rv-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; font-size:13px; }
+.rv-range{ font-weight:800; }
+.rv-chip{ background:var(--rv-mint2); color:var(--rv-gd); border-radius:6px; padding:3px 9px; font-weight:700; font-size:12px; }
+.rv-upd{ margin-left:auto; color:var(--rv-sub); font-size:12px; }
+.rv-hide{ display:none !important; }
+.card{ background:#fff !important; border:1px solid var(--rv-line) !important; border-radius:14px !important; box-shadow:none !important; }
+.summary-grid{ display:grid !important; grid-template-columns:repeat(4,1fr) !important; gap:12px !important; }
+.rv-kpi-card{ padding:16px 18px !important; }
+.rv-kpi-card label{ display:block; font-size:13px; font-weight:700; color:var(--rv-ink); }
+.rv-kpi-card > b{ display:block; white-space:nowrap; font-size:30px; font-weight:800; color:var(--rv-g); margin:8px 0 4px; letter-spacing:-0.02em; }
+.rv-kpi-sub{ font-size:11.5px; color:var(--rv-sub); }
+#cumBox{ margin-top:14px; }
+.rv-two{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.rv-panel{ padding:18px 18px 14px !important; }
+.rv-panel-h{ margin-bottom:10px; }
+.rv-panel-h h3{ font-size:19px; font-weight:800; margin:0; color:var(--rv-ink); }
+.rv-panel-h small{ display:block; font-size:12px; color:var(--rv-sub); margin-top:4px; }
+.rv-t{ width:100%; }
+.rv-t th small{ display:block; font-weight:500; font-size:11px; color:var(--rv-sub); }
+.rv-t td{ padding:10px 8px !important; font-size:13.5px; }
+.rv-t td.lbl{ font-weight:700; }
+.rv-t td.rv-now{ color:var(--rv-g); font-weight:800; font-size:15.5px; }
+.rv-t td.rv-cum{ color:var(--rv-ink); font-weight:700; font-size:15.5px; }
+.rv-na{ color:#8a9690 !important; font-weight:500 !important; font-size:13px !important; }
+.rv-foot{ font-size:11.5px; color:var(--rv-sub); margin-top:8px; line-height:1.5; }
+.rv-bar{ display:grid; grid-template-columns:130px 1fr auto; align-items:center; gap:10px; margin:14px 0; font-size:14px; font-weight:700; }
+.rv-bar-t{ height:8px; background:var(--rv-mint2); border-radius:6px; overflow:hidden; display:block; }
+.rv-bar-t i{ display:block; height:100%; background:var(--rv-g); border-radius:6px; }
+.rv-bar b{ font-size:19px; font-weight:800; min-width:64px; text-align:right; }
+.rv-rates{ display:grid; grid-template-columns:repeat(3,1fr); background:var(--rv-mint); border-radius:10px; padding:12px 6px; margin-top:16px; }
+.rv-rates div{ text-align:center; border-left:1px solid var(--rv-line); }
+.rv-rates div:first-child{ border-left:none; }
+.rv-rates span{ display:block; font-size:11.5px; color:var(--rv-sub); }
+.rv-rates b{ font-size:16px; font-weight:800; color:var(--rv-g); }
+.rv-banner{ margin-top:14px; background:var(--rv-gd); color:#fff; border-radius:14px; padding:16px 20px; display:grid; grid-template-columns:76px 1fr; gap:10px 14px; font-size:13.5px; line-height:1.6; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.rv-banner b{ color:#9fd8bb; font-weight:800; }
+.section-head{ align-items:baseline; }
+.section-head h2{ font-size:21px !important; font-weight:800 !important; color:var(--rv-ink) !important; }
+.section-head .eyebrow{ color:var(--rv-g) !important; font-weight:800 !important; font-size:15px !important; letter-spacing:0 !important; }
+.rv-sub-right{ margin-left:auto; font-size:12px; color:var(--rv-sub); font-weight:500; }
+.dt th{ background:var(--rv-mint) !important; color:#2b3a34 !important; font-weight:700 !important; border:none !important; }
+.dt td{ border-bottom:1px solid var(--rv-line) !important; }
+.calc-note{ background:transparent !important; border:none !important; color:var(--rv-sub) !important; font-size:12px !important; padding:8px 0 0 !important; }
+#gaTableRv .cmp{ display:none !important; }
+#gaTableRv input{ text-align:right; font-weight:700; }
+.rv-ins{ display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+.rv-ins-col{ padding:2px 16px; border-left:1px solid var(--rv-line); }
+.rv-ins-col:first-child{ border-left:none; padding-left:2px; }
+.rv-ins-col h4{ font-size:15px; font-weight:800; margin:0 0 8px; color:var(--rv-ink); }
+.rv-ins-col.rv-todo h4{ color:var(--rv-g); }
+.rv-ins-col ul{ margin:0; padding-left:18px; }
+.rv-ins-col li{ font-size:13px; line-height:1.6; margin-bottom:6px; }
+.rv-org{ margin-top:12px; padding-top:10px; border-top:1px dashed var(--rv-line); font-size:12.5px; }
+.rv-org b{ color:var(--rv-g); }
+.rv-org ul{ margin:4px 0 0; padding-left:18px; }
+.detail-area{ background:#fff; border:1px solid var(--rv-line); border-radius:14px; padding:14px 18px; margin-top:18px; }
+.detail-area details.section-toggle{ border-top:1px solid var(--rv-line); margin:0 !important; padding:4px 0; }
+.detail-area details.section-toggle > summary h2{ font-size:15px !important; }
+.detail-area details .card{ border:none !important; padding-left:6px !important; padding-right:6px !important; }
+.topbar-inner, .status-inner{ max-width:1020px !important; }
+.summary-area .dt td, .summary-area .dt th{ padding:11px 10px !important; vertical-align:middle !important; }
+#insightBoxRv{ background:transparent !important; border:none !important; padding:0 !important; }
+#inqTable input, #inqTable select{ border:none !important; background:transparent !important; font-size:13px; }
+.detail-area .detail-title{ margin-top:0 !important; border-top:none !important; padding-top:0 !important; }
+@media (max-width:760px){ .summary-grid{ grid-template-columns:repeat(2,1fr) !important; } .rv-two{ grid-template-columns:1fr; } .rv-ins{ grid-template-columns:1fr; } .rv-ins-col{ border-left:none; padding:0; } .rv-title{ font-size:26px; } .rv-upd{ margin-left:0; } .rv-kpi-card > b{ font-size:24px; } .rv-bar{ grid-template-columns:110px 1fr auto; } }
+@media print{ .topbar, .status-bar{ display:none !important; } body{ background:#fff !important; } .summary-grid{ grid-template-columns:repeat(4,1fr) !important; } .rv-two{ grid-template-columns:1fr 1fr !important; } .rv-ins{ grid-template-columns:repeat(3,1fr) !important; } .rv-break{ break-before:page; } .rv-kpi-card, .rv-panel, .rv-banner{ break-inside:avoid; } .dt th, .rv-rates, .rv-bar-t, .rv-bar-t i, .rv-chip, .rv-logo{ -webkit-print-color-adjust:exact; print-color-adjust:exact; } body.print-detail .rv-title{ font-size:24px; margin-top:10px; } .rv-kpi-card > b{ font-size:23px !important; } .rv-title{ font-size:28px; margin-top:14px; } .rv-t td.rv-now, .rv-t td.rv-cum{ font-size:14px; } }
 </style>
 </head>
 <body>
@@ -307,10 +389,12 @@ details.fold > summary h2{font-size:14.5px; font-weight:700;}
 <div class="status-bar"><div class="status-inner" id="statusInner"></div><div id="errorBanner"></div><div id="editTarget" class="edit-target no-print"></div></div>
 
 <div class="wrap">
+ <div class="rv-hero" id="rvHero"></div>
  <div class="summary-area">
   <div class="section">
     <div class="section-head"><span class="eyebrow">SUMMARY</span><h2 id="summaryTitle">핵심 성과</h2><span id="reviewChip"></span></div>
     <div class="summary-grid" id="summaryGrid"></div>
+    <div id="cumBox"></div>
   </div>
 
   <div class="section">
@@ -524,6 +608,8 @@ const KINDS = {
   yearly:    {name:'연간', unit:'연',   cmp:'전년',   prefix:'y_',    chartN:3, todayBtn:'올해'},
 };
 const KI = KINDS[KIND];
+const RVPL = {weekly:'이번 주', monthly:'이번 달', quarterly:'이번 분기', yearly:'올해'}[KIND] || '이번 기간';
+const RVWA = KIND === 'monthly' ? '과' : '와';
 const IS_WEEKLY = KIND === 'weekly';
 const PARAMS = new URLSearchParams(window.__AD_PARAMS__ || location.search);
 const LOCAL_MODE = PARAMS.get('local') === '1';
@@ -667,7 +753,7 @@ const DETAIL_TYPES = {
 };
 /* ===================================================================
 2026-12-04 추가 — 상담 미완료자 행동 · 유입 품질 · 광고 링크별 · 분류 확인 · 내부 트래픽
-· 기간마다 GA4에서 따로 조회한 값(주간 값을 더하지 않음). 자동 조회를 검증하지 못한 항목은 '미수집'.
+· 기간마다 GA4에서 따로 조회한 값(기간별 값을 더하지 않음). 자동 조회를 검증하지 못한 항목은 '미수집'.
 · 사용자 수는 경로 탐색(경로가 여러 세션에 걸칠 수 있음)과 유입경로 탐색(A-B-C)의 집계 방식이 달라 서로 같다고 가정하지 않음.
 =================================================================== */
 const PAGE_NAMES = {'/contact':'상담 신청','/contact-complete':'상담 신청 완료','/home':'홈페이지 메인','/':'홈페이지 메인','/service':'서비스 안내','/about':'회사 소개','/news':'뉴스','/house':'주거 조명 사례','/commercial':'상업 공간 사례','/all':'전체 프로젝트','/exhibition':'경관조명 & 전시','/media':'미디어','/book':'Books','/research':'Research'};
@@ -947,6 +1033,153 @@ window.upsertInquiry = async function(it){
 };
 
 /* ===== 자연 검색 핵심 인사이트(2026-12-07) — 상세 검색어 분석은 미디어 리포트에, 여기에는 2~4줄 요약만 ===== */
+/* ===== 광고 시작 후 누적 (주간 첫 화면 · 회의용 PDF 첫 장) — Google Ads 누계 재조회 값만 표시, 주간 합산 안 함 ===== */
+function renderCumulative(A){
+  const box = document.getElementById('cumBox'); if(!box) return;
+  const C = doc.cumulative || {};
+  const num = function(v){ return isBlank(v) ? null : Number(cleanNum(v)); };
+  const cCost = num(C.totalCost), cSubCost = num(C.subCost), cSub = num(C.subConv);
+  const cCpa = (cSubCost !== null && cSub) ? cSubCost / cSub : null;
+  const wCpa = (A.subCpa === undefined) ? null : A.subCpa;
+  const na = '<span class="cum-na">미수집</span>';
+  const fw = function(x){ return (x === null || x === undefined || !isFinite(x)) ? na : won(x); };
+  const fc = function(x){ return (x === null || x === undefined || !isFinite(x)) ? na : fmtN(x, 0) + '건'; };
+  const rng = (C.start && C.end) ? (md(C.start) + '~' + md(C.end)) : '미수집';
+  const cCpaTxt = (cSub === 0) ? '<span class="cum-na">산출 불가</span>' : fw(cCpa);
+  const wCpaTxt = (A.subConv === 0) ? '<span class="cum-na">산출 불가</span>' : fw(wCpa);
+  box.innerHTML = '<div class="card pad cum-card"><table class="dt cum-t">'
+    + '<tr><th>항목</th><th class="num">' + RVPL + ' (' + escH(period.short) + ')</th><th class="num">광고 시작 후 누적 (' + escH(rng) + ')</th></tr>'
+    + '<tr><td class="lbl">총 광고비 <small>두 캠페인 합산</small></td><td class="num"><b>' + fw(A.totalCost) + '</b></td><td class="num"><b>' + fw(cCost) + '</b></td></tr>'
+    + '<tr><td class="lbl">광고 기여 구독 <small>Google Ads 구독 전환</small></td><td class="num"><b>' + fc(A.subConv) + '</b></td><td class="num"><b>' + fc(cSub) + '</b></td></tr>'
+    + '<tr><td class="lbl">구독 1건당 광고비 <small>인피드 구독 광고비 ÷ 광고 기여 구독</small></td><td class="num"><b>' + wCpaTxt + '</b></td><td class="num"><b>' + cCpaTxt + '</b></td></tr>'
+    + '</table><div class="calc-note"><p>※ 누적은 광고 시작일부터 이 리포트 기간의 마지막 날까지 Google Ads에서 다시 조회한 값(기간별 값을 더하지 않음). 누적 인피드 구독 광고비 ' + fw(cSubCost) + (C.queriedAt ? ' · 조회 ' + escH(fmtTime(C.queriedAt)) : '') + '. 구독 전환은 추적 기간(30일) 동안 늘 수 있음.</p></div></div>';
+}
+window.setCumulative = async function(o){
+  await window.adReportReady; o = o || {};
+  const prev = doc.cumulative || {};
+  const next = {start:String(o.start || ''), end:String(o.end || ''), totalCost:cleanNum(o.totalCost), subCost:cleanNum(o.subCost), subConv:cleanNum(o.subConv), conConv:cleanNum(o.conConv), source:String(o.source || ''), queriedAt:o.queriedAt || new Date().toISOString()};
+  const key = function(c){ return [c.start, c.end, c.totalCost, c.subCost, c.subConv, c.conConv].join('|'); };
+  const changed = key(prev) !== key(next);
+  const hadValue = !isBlank(prev.totalCost) || !isBlank(prev.subConv);
+  doc.cumulative = next;
+  if(changed) logRev('cumulative', key(prev), key(next), 'auto', '광고 시작 후 누적 재조회');
+  if(changed && hadValue && doc.review && doc.review.state === 'final') doc.review = {state:'draft', note:'누적 재조회로 값 변경', updatedAt:new Date().toISOString()};
+  const warn = (next.end && next.end !== period.end) ? ('누적 종료일(' + next.end + ')이 리포트 마지막 날(' + period.end + ')과 다름') : '';
+  docs[doc.key] = doc; const saved = await saveNow(false); renderAll();
+  return {ok:true, saved, changed, warn, cumulative:doc.cumulative};
+};
+/* ===== 리뷰 레이아웃 (2026-12-08 · 회의용 가독성 개편) — 기존 계산·입력은 그대로, 첫 화면 표시만 다시 그림 ===== */
+function rvNum(v){ if(v === null || v === undefined || v === '') return null; const n = Number(v); return isFinite(n) ? n : null; }
+function rvClean(v){ return isBlank(v) ? null : rvNum(cleanNum(v)); }
+function rvNa(t){ return '<span class="rv-na">' + (t || '미수집') + '</span>'; }
+function rvWon(v){ v = rvNum(v); return v === null ? rvNa() : won(v); }
+function rvCnt(v, u){ v = rvNum(v); return v === null ? rvNa() : fmtN(v, 0) + (u || '건'); }
+function rvPct(v){ v = rvNum(v); return v === null ? rvNa() : (Math.round(v * 10) / 10).toFixed(1) + '%'; }
+function rvDay(d){ if(!d) return ''; const t = new Date(d + 'T00:00:00'); return isNaN(t) ? '' : '일월화수목금토'.charAt(t.getDay()); }
+function rvMDot(iso){ if(!iso) return '미수집'; const s = fmtTime(iso); const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/); return m ? (Number(m[2]) + '. ' + Number(m[3]) + '. ' + m[4]) : s; }
+function rvCard(l, v, s){ return '<div class="card rv-kpi-card"><label>' + l + '</label><b>' + v + '</b><div class="rv-kpi-sub">' + s + '</div></div>'; }
+function rvSetHead(id, title, sub){ const t = document.getElementById(id); if(!t) return null; const sec = t.closest('.section'); if(!sec) return null; const h = sec.querySelector('.section-head h2'); if(h && title) h.textContent = title; const head = sec.querySelector('.section-head'); if(head){ let s = head.querySelector('.rv-sub-right'); if(!s){ s = document.createElement('span'); s.className = 'rv-sub-right'; head.appendChild(s); } s.textContent = sub || ''; } return sec; }
+function rvNote(id, html){ const t = document.getElementById(id); if(!t) return; const card = t.closest('.card'); if(!card) return; let n = card.querySelector('.rv-note'); if(!n){ card.querySelectorAll('.calc-note').forEach(function(x){ x.classList.add('rv-hide'); }); n = document.createElement('div'); n.className = 'calc-note rv-note'; card.appendChild(n); } n.innerHTML = html; }
+function rvMeeting(){ try{ return meetingSummary(window.__lastAnalysis || analyze(aggregate(doc.data), aggregate(compareDataset()))); }catch(e){ return null; } }
+function rvSlot(id){ const t = document.getElementById(id); if(!t) return null; t.classList.add('rv-hide'); let s = document.getElementById(id + 'Rv'); if(!s){ s = document.createElement(t.tagName === 'TABLE' ? 'table' : 'div'); s.id = id + 'Rv'; s.className = String(t.className || '').replace('rv-hide', '').trim(); t.parentNode.insertBefore(s, t.nextSibling); } return s; }
+function renderReviewLayout(){
+  const A = aggregate(doc.data); applyInqStats(A, inqStats(doc));
+  const C = doc.cumulative || {}, ST = doc.campaignStatus || {};
+  const inqN = (A.inq && A.inq.fromList) ? A.inq.n : rvNum(A.imwebInquiries);
+  const m = rvMeeting();
+  const hero = document.getElementById('rvHero');
+  if(hero){
+    let stx = ''; try{ stx = String(getAdReport().status || '').split(' (')[0]; }catch(e){}
+    const rv = (doc.review && REVIEW_TXT[doc.review.state]) || '검토 전 초안';
+    hero.innerHTML = '<div class="rv-brand"><span class="rv-logo"><i></i><i></i><i></i></span><b>차인호 공간조명연구소</b><span class="rv-team">BMD팀</span><span class="rv-docno">' + escH(computeDocNumber() || '') + '</span></div>'
+      + '<h1 class="rv-title">유튜브 광고 ' + KI.name + ' 리포트</h1>'
+      + '<div class="rv-meta"><span class="rv-range">' + period.start.slice(0, 4) + ' ' + md(period.start) + '(' + rvDay(period.start) + ') – ' + md(period.end) + '(' + rvDay(period.end) + ')</span>'
+      + '<span class="rv-chip">' + escH(rv + (stx ? ' · ' + stx : '')) + '</span>'
+      + '<span class="rv-upd">데이터 조회 ' + escH(rvMDot(doc.meta.dataQueriedAt || doc.meta.lastFetchedAt)) + ' · 문서 작성 ' + escH(rvMDot(doc.meta.writtenAt)) + ' (한국 시간)</span></div>';
+  }
+  const shd = document.getElementById('summaryTitle'); if(shd && shd.closest('.section-head')) shd.closest('.section-head').classList.add('rv-hide');
+  const sg = document.getElementById('summaryGrid');
+  if(sg){
+    sg.innerHTML = rvCard('총 광고비', rvWon(A.totalCost), '두 캠페인 합계')
+      + rvCard('실제 고객 접수', rvCnt(inqN), '아임웹 전체 · 테스트 제외')
+      + rvCard('광고 기여 구독', rvCnt(A.subConv), '구글 애즈에서 인정한 구독')
+      + rvCard('구독 1건당 비용', A.subConv === 0 ? rvNa('산출 불가') : rvWon(A.subCpa), '인피드 광고비 ÷ 구독 수');
+  }
+  const cb = document.getElementById('cumBox');
+  if(cb){
+    const cCost = rvClean(C.totalCost), cSubCost = rvClean(C.subCost), cSub = rvClean(C.subConv), cCon = rvClean(C.conConv);
+    const cCpa = (cSubCost !== null && cSub) ? cSubCost / cSub : null;
+    const rng = (C.start && C.end) ? (md(C.start) + ' – ' + md(C.end)) : '미수집';
+    const row = function(l, a, b){ return '<tr><td class="lbl">' + l + '</td><td class="num rv-now">' + a + '</td><td class="num rv-cum">' + b + '</td></tr>'; };
+    const left = '<div class="card pad rv-panel"><div class="rv-panel-h"><h3>' + RVPL + RVWA + ' 누적 성과</h3></div><table class="dt rv-t"><tr><th>지표</th><th class="num">' + RVPL + '<small>' + escH(md(period.start) + ' – ' + md(period.end)) + '</small></th><th class="num">광고 시작 후 누적<small>' + escH(rng) + '</small></th></tr>'
+      + row('총 광고비', rvWon(A.totalCost), rvWon(cCost))
+      + row('실제 고객 접수', rvCnt(inqN), rvNa('미집계'))
+      + row('광고 기여 구독', rvCnt(A.subConv), rvCnt(cSub))
+      + row('구독 1건당 비용', A.subConv === 0 ? rvNa('산출 불가') : rvWon(A.subCpa), cSub === 0 ? rvNa('산출 불가') : rvWon(cCpa))
+      + row('광고 기여 설계의뢰', rvCnt(A.conConv), rvCnt(cCon))
+      + '</table><div class="rv-foot">누적은 광고 시작일부터 이 리포트 기간의 마지막 날까지 구글 애즈에서 다시 조회한 값이에요(기간별 값 합산 아님)' + (C.queriedAt ? ' · 조회 ' + escH(rvMDot(C.queriedAt)) : '') + '.</div></div>';
+    const Y = (A.seg && A.seg.yt01) || {};
+    const fv = rvNum(Y.visitors), fs = rvNum(Y.starters), fc = rvNum(Y.submits);
+    const mx = Math.max(fv || 0, fs || 0, fc || 0, 1);
+    const bar = function(l, v){ const w = v === null ? 0 : Math.max(v > 0 ? 2 : 0, Math.round(v / mx * 100)); return '<div class="rv-bar"><span class="rv-bar-l">' + l + '</span><span class="rv-bar-t"><i style="width:' + w + '%"></i></span><b>' + (v === null ? rvNa() : fmtN(v, 0) + '명') + '</b></div>'; };
+    const rate = function(l, v, den){ return '<div><span>' + l + '</span><b>' + (den === 0 ? rvNa('산출 불가') : rvPct(v)) + '</b></div>'; };
+    const right = '<div class="card pad rv-panel"><div class="rv-panel-h"><h3>상담 광고 신청 단계</h3><small>' + RVPL + ' · 구글 애널리틱스 사용자</small></div>'
+      + bar('상담 페이지 방문', fv) + bar('신청서 작성 시작', fs) + bar('제출 완료 기록', fc)
+      + '<div class="rv-rates">' + rate('작성 시작률', Y.startRate, fv) + rate('작성 완료율', Y.completeRate, fs) + rate('최종 신청률', Y.finalRate, fv) + '</div></div>';
+    const B = doc.banner || {};
+    let sum = B.summary;
+    if(!sum){ const parts = []; if(fv !== null) parts.push('상담 광고로 들어온 ' + fmtN(fv, 0) + '명 중 ' + (fs === null ? '미수집' : fmtN(fs, 0) + '명') + '이 작성을 시작했고 정상 제출 기록은 ' + (fc === null ? '미수집' : fmtN(fc, 0) + '명') + '이에요.'); if(inqN !== null && inqN !== undefined) parts.push('홈페이지 실제 문의 ' + fmtN(inqN, 0) + '건에 유료 광고가 기여했는지는 ' + ((A.inq && A.inq.paid) ? A.inq.paid + '건 확인' : '미확인') + '이에요.'); sum = parts.join(' '); }
+    const nxt = B.next || (m && m.todos && m.todos[0]) || '';
+    const banner = '<div class="rv-banner"><b>회의 요약</b><span>' + escH(sum || '미수집') + '</span>' + (nxt ? '<b>다음 확인</b><span>' + escH(nxt) + '</span>' : '') + '</div>';
+    cb.innerHTML = '<div class="rv-two">' + left + right + '</div>' + banner;
+  }
+  const kt = rvSlot('keyTable');
+  if(kt){
+    const rows = (doc.data.campaigns || []).map(function(c){
+      const cost = rvClean(c.cost), imp = rvClean(c.impressions), clk = rvClean(c.clicks), cv = rvClean(c.conversions);
+      const s = ST[c.code] || {}; const rem = rvClean(s.remaining);
+      const ctr = (imp && clk !== null) ? clk / imp * 100 : null;
+      const cpa = cv === null ? rvNa() : (cv === 0 ? rvNa('산출 불가') : won(cost / cv));
+      const goal = c.goal === '상담' ? '설계의뢰' : (c.goal === '구독' ? '채널 구독' : escH(c.goal || ''));
+      return '<tr><td class="lbl"><b>' + escH(c.name || c.code) + '</b></td><td class="lbl">' + goal + '</td><td class="num">' + rvWon(cost) + '</td><td class="num">' + rvWon(rem) + '</td><td class="num">' + (ctr === null ? rvNa() : ctr.toFixed(2) + '%') + '</td><td class="num">' + rvCnt(cv) + '</td><td class="num">' + cpa + '</td></tr>';
+    }).join('');
+    kt.innerHTML = '<tr><th>광고</th><th>목표</th><th class="num">' + RVPL + ' 광고비</th><th class="num">남은 예산</th><th class="num">클릭률</th><th class="num">목표 전환</th><th class="num">전환당 비용</th></tr>' + rows;
+    rvSetHead('keyTable', '광고별 성과', '구글 애즈 · ' + KI.name + ' 전환 기준');
+    rvNote('keyTable', '<p>남은 예산은 캠페인 총예산에서 보고 종료일까지의 누적 광고비를 뺀 값이에요. 전환이 0건이면 전환당 비용은 산출할 수 없어요. 전환은 상담 90일·구독 30일 동안 늘 수 있어 최근 주는 잠정이에요.</p>');
+  }
+  const gt = rvSlot('gaTable');
+  if(gt){
+    const segs = [['all', '전체'], ['yt01', '상담 광고'], ['nonYt01', '상담 광고 외']];
+    const r = segs.map(function(x){ const k = x[0], S = (A.seg && A.seg[k]) || {};
+      const cin = function(f){ return '<td class="num rv-in">' + inp('ga.' + k + '.' + f, {mode:'up'}) + '</td>'; };
+      return '<tr><td class="lbl"><b>' + x[1] + '</b></td>' + cin('visitors') + cin('starters') + cin('submits')
+        + '<td class="num">' + (S.visitors === 0 ? rvNa('산출 불가') : rvPct(S.startRate)) + '</td><td class="num">' + (S.starters === 0 ? rvNa('산출 불가') : rvPct(S.completeRate)) + '</td><td class="num">' + (S.visitors === 0 ? rvNa('산출 불가') : rvPct(S.finalRate)) + '</td></tr>'; }).join('');
+    gt.innerHTML = '<tr><th>유입 구분</th><th class="num">상담 페이지 방문</th><th class="num">작성 시작</th><th class="num">제출 완료 기록</th><th class="num">작성 시작률</th><th class="num">작성 완료율</th><th class="num">최종 신청률</th></tr>' + r;
+    const sec2 = rvSetHead('gaTable', '상담 단계', '구글 애널리틱스 · 순서대로 도달한 사용자 수'); if(sec2) sec2.classList.add('rv-break');
+    rvNote('gaTable', '<p>작성 시작률 = 시작 ÷ 방문 · 작성 완료율 = 완료 ÷ 시작 · 최종 신청률 = 완료 ÷ 방문. 상담 광고 = 세션 수동 캠페인 이름 yt01, 상담 광고 외 = 그 밖의 유입이에요.</p><p>여러 유입 경로를 이용한 사람이 겹칠 수 있어 그룹별 사용자 수의 합과 전체가 다를 수 있어요. 홈페이지 전체 사용자 ' + rvCnt(A.seg && A.seg.all ? A.seg.all.users : null, '명') + '은 상담 페이지 방문자로 쓰지 않았어요. 완료(generate_lead)는 2026-12-01 이후만 유효해요.</p>');
+  }
+  rvSetHead('inqTable', '실제 고객 접수', '아임웹 입력폼 · 테스트 제외');
+  const ib = rvSlot('insightBox');
+  if(ib && m){
+    const ok = (m.summary || []).slice(0, 4);
+    const pr = (m.problems || []).filter(function(t){ return !/^판단 보류/.test(t) && !/설정 변경/.test(t); }).slice(0, 3);
+    const hold = (m.problems || []).filter(function(t){ return /^판단 보류/.test(t); }).length;
+    const td = (m.todos || []).slice(0, 3);
+    const col = function(h, arr, cls){ return '<div class="rv-ins-col ' + (cls || '') + '"><h4>' + h + '</h4><ul>' + (arr.length ? arr.map(function(t){ return '<li>' + escH(t) + '</li>'; }).join('') : '<li class="rv-na">없음</li>') + '</ul></div>'; };
+    const ol = (doc.organic && doc.organic.lines) || [];
+    const org = ol.length ? '<div class="rv-org"><b>자연 검색 참고</b>' + (doc.organic.range ? ' <small>(' + escH(doc.organic.range) + ')</small>' : '') + '<ul>' + ol.map(function(t){ return '<li>' + escH(t) + '</li>'; }).join('') + '</ul></div>' : '';
+    ib.innerHTML = '<div class="rv-ins">' + col('확인된 성과', ok) + col('문제점과 가설', pr) + col('' + RVPL + ' 할 일', td, 'rv-todo') + '</div>' + (hold ? '<div class="rv-foot">판단 보류 ' + hold + '건 — 표본·측정 한계로 결론을 내리지 않은 항목이에요. 설정 변경 이력과 함께 상세 영역에서 확인하세요.</div>' : '') + org;
+    rvSetHead('insightBox', '인사이트', '회의 판단과 ' + RVPL + ' 조치');
+  }
+}
+window.setMeetingBanner = async function(o){
+  await window.adReportReady; o = o || {};
+  const old = JSON.stringify(doc.banner || {});
+  doc.banner = {summary:String(o.summary || ''), next:String(o.next || ''), updatedAt:new Date().toISOString()};
+  if(old !== JSON.stringify(doc.banner)) logRev('banner', old, JSON.stringify(doc.banner), 'manual', '회의 요약 문구');
+  docs[doc.key] = doc; const saved = await saveNow(false); renderAll(); return {ok:true, saved};
+};
+(function(){ const _ra = renderAll; renderAll = function(){ const r = _ra.apply(this, arguments); try{ renderReviewLayout(); }catch(e){ console.error('renderReviewLayout', e); } return r; }; })();
 window.setOrganicInsight = async function(o){
   await window.adReportReady; o = o || {};
   const lines = (Array.isArray(o.lines) ? o.lines : []).map(x => String(x).trim()).filter(Boolean).slice(0, 4);
@@ -998,7 +1231,7 @@ function emptyDoc(p){
   return {schema:2, kind:KIND, key:p.key, period:{start:p.start, end:p.end},
     data:emptyDataset(), compare: IS_WEEKLY ? null : emptyDataset(),
     campaignStatus:{}, details:{viewDrop:[], age:[], device:[], placement:[], sitelink:[]}, insights:emptyInsights(),
-    inquiries:[], verifications:[], review:{state:'', note:'', updatedAt:''}, organic:{lines:[], range:'', source:'', queriedAt:''},
+    inquiries:[], verifications:[], review:{state:'', note:'', updatedAt:''}, organic:{lines:[], range:'', source:'', queriedAt:''}, cumulative:{start:'', end:'', totalCost:'', subCost:'', subConv:'', conConv:'', source:'', queriedAt:''}, banner:{summary:'', next:'', updatedAt:''},
     meta:{source:'', queryStart:'', queryEnd:'', compareStart:'', compareEnd:'', lastFetchedAt:'', dataQueriedAt:'', writtenAt:'', lastFetchOk:null, lastError:'', lastErrorAt:'', fetchCount:0},
     src:{}, revisions:[], memo:''};
 }
@@ -1017,7 +1250,7 @@ function normalizeDoc(v, key){
   d.compare = IS_WEEKLY ? null : normDataset(v.compare);
   d.campaignStatus = v.campaignStatus || {};
   Object.keys(d.details).forEach(k => d.details[k] = Array.isArray(v.details && v.details[k]) ? v.details[k] : []);
-  d.inquiries = Array.isArray(v.inquiries) ? v.inquiries.map(normInq) : []; d.verifications = Array.isArray(v.verifications) ? v.verifications : []; d.review = Object.assign(d.review, v.review || {}); d.organic = Object.assign(d.organic, v.organic || {}); if(!Array.isArray(d.organic.lines)) d.organic.lines = [];
+  d.inquiries = Array.isArray(v.inquiries) ? v.inquiries.map(normInq) : []; d.verifications = Array.isArray(v.verifications) ? v.verifications : []; d.review = Object.assign(d.review, v.review || {}); d.organic = Object.assign(d.organic, v.organic || {}); d.cumulative = Object.assign(d.cumulative, v.cumulative || {}); d.banner = Object.assign(d.banner, v.banner || {}); if(!Array.isArray(d.organic.lines)) d.organic.lines = [];
   d.insights = normInsights(v.insights); d.meta = Object.assign(d.meta, v.meta); d.src = v.src || {}; d.revisions = Array.isArray(v.revisions) ? v.revisions : []; d.memo = v.memo || '';
   return d;
 }
@@ -1465,6 +1698,7 @@ function renderSummary(A, O){
     <div class="card summary-card"><label>실제 고객 상담 접수</label><b>${A.imwebInquiries === null ? '미수집' : fmtN(A.imwebInquiries,0) + '건'}</b><div class="sub">${inqSub}</div>${badge(A.imwebInquiries, P.imwebInquiries, 'up')}</div>
     <div class="card summary-card"><label>광고 기여 구독</label><b>${A.subConv === null ? '미수집' : fmtN(A.subConv) + '건'}</b><div class="sub">Google Ads 집계 · 채널 순증 ${A.netSubs === null ? '미수집' : fmtN(A.netSubs,0) + '명'}(다른 지표)</div>${badge(A.subConv, P.subConv, 'up')}</div>
     <div class="card summary-card"><label>구독 1건당 비용</label><b>${perTxt(A.subCost, A.subConv)}</b><div class="sub">구독 광고비 ÷ 광고 기여 구독</div>${badge(A.subCpa, P.subCpa, 'down', true)}</div>`;
+  renderCumulative(A);
 }
 
 /* ===================================================================
@@ -1870,6 +2104,240 @@ loadPeriod(defaultPeriod()); renderAll();
     console.error(e); setCloudStatus('☁ 연결 실패 (저장되지 않음)', true);
   }
   _ready = true; _resolveReady(true);
+})();
+</script>
+<style id="rvxStyle">
+/* ===== rvx: 읽기 쉬운 접수표·상세 영역 (리뷰 레이아웃 보완) ===== */
+.status-bar{max-width:1020px !important;}
+#statusInner{max-width:none !important; width:100%; box-sizing:border-box;}
+#errorBanner{max-width:1020px; margin-left:auto; margin-right:auto;}
+.rv-ins-col li:nth-child(n+4){display:none;}
+.rvx-na{color:#8a9690; font-weight:400;}
+.rvx-t{width:100%;}
+.rvx-t th{background:#edf3ef; color:#2b3a34; font-weight:600; font-size:12px; text-align:left; padding:9px 10px; white-space:nowrap;}
+.rvx-t td{padding:11px 10px; border-bottom:1px solid #dde6e1; font-size:13.5px; color:#1f2a25; vertical-align:top; text-align:left;}
+.rvx-t td.lbl{font-weight:600;}
+.rvx-t td.c{white-space:nowrap;}
+.rvx-src{color:#5d6b65;}
+.rvx-note{color:#5d6b65; font-size:12px; line-height:1.6; margin:8px 2px 2px;}
+.rvx-src-line{color:#8a9690; font-size:11px; margin:4px 2px 0;}
+.rvx-edit-btn{margin:10px 0 0;}
+body:not(.rvx-inq-edit) .rvx-inq-raw, body:not(.rvx-inq-edit) .card:has(#inqTable) > .add-row{display:none;}
+body.rvx-inq-edit #rvxInq{display:none;}
+#rvxDetail .rvx-card{padding:4px 2px 8px;}
+#rvxDetail .rvx-h{font-size:19px; font-weight:800; color:#173f31; margin:0 0 6px; padding-bottom:12px; border-bottom:1px solid #dde6e1;}
+.rvx-d{border-bottom:1px solid #dde6e1; padding:12px 0 14px;}
+.rvx-d:last-child{border-bottom:none;}
+.rvx-d > summary{list-style:none; cursor:pointer; font-weight:700; font-size:14px; color:#173f31; margin-bottom:10px;}
+.rvx-d > summary::-webkit-details-marker{display:none;}
+.rvx-d > summary::before{content:'▶'; display:inline-block; font-size:10px; margin-right:7px; color:#1f5a45;}
+.rvx-d[open] > summary::before{content:'▼';}
+.rvx-raw > summary{cursor:pointer; font-weight:700; font-size:14px; color:#2b3a34; padding:12px 4px;}
+.rvx-raw > summary small{font-weight:400; color:#8a9690; margin-left:6px;}
+.rvx-empty{color:#8a9690; font-size:13px; padding:6px 2px;}
+@media print{
+  body.print-detail .summary-area{display:block !important;}
+  .rvx-inq-raw, .card:has(#inqTable) > .add-row, .rvx-edit-btn{display:none !important;}
+  #rvxInq{display:block !important;}
+  .memo-section:has(textarea:placeholder-shown){display:none !important;}
+  #rvxDetail .rvx-d{break-inside:avoid;}
+  #rvxDetail .rvx-d > summary::before{content:'▼';}
+  .rvx-t td{padding:8px 8px; font-size:12px;}
+  .rvx-t th{padding:7px 8px; font-size:11px;}
+}
+</style>
+<script id="rvxScript">
+/* ===== rvx: 읽기 쉬운 접수표·상세 영역 (리뷰 레이아웃 보완, 데이터 구조·기존 함수 변경 없음) ===== */
+(function(){
+  if(window.__rvxLoaded) return; window.__rvxLoaded = true;
+  const H = s => (s === null || s === undefined) ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const blank = v => v === undefined || v === null || String(v).trim() === '';
+  const N = v => { if(blank(v)) return null; const n = Number(String(v).replace(/[^0-9.\-]/g,'')); return isFinite(n) ? n : null; };
+  const na = t => '<span class="rvx-na">' + (t || '미수집') + '</span>';
+  const cnt = (v, u) => { const n = N(v); return n === null ? na() : n.toLocaleString('en-US') + u; };
+  const pct = v => { const n = N(v); return n === null ? na() : (Math.round(n * 100) / 100) + '%'; };
+  const sec = v => { const n = N(v); return n === null ? na() : Math.round(n) + '초'; };
+  const tm = iso => { try { return iso ? fmtTime(iso) : ''; } catch(e){ return iso || ''; } };
+  const mdd = d => { try { return d ? md(d) : ''; } catch(e){ return d || ''; } };
+  const T = (heads, rows) => '<div class="table-wrap"><table class="dt rvx-t"><tr>' + heads.map(h => '<th>' + h + '</th>').join('') + '</tr>'
+    + rows.map(r => '<tr>' + r.map((c, i) => '<td' + (i === 0 ? ' class="lbl"' : '') + '>' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';
+  const openState = {};
+  const D = (k, title, inner, note, src) => '<details class="rvx-d" data-k="' + k + '"' + (openState[k] === false ? '' : ' open') + '><summary>' + title + '</summary>'
+    + inner + (note ? '<p class="rvx-note">' + note + '</p>' : '') + (src ? '<p class="rvx-src-line">' + src + '</p>' : '') + '</details>';
+
+  const SRC_LABEL = [[/^\(direct\)/,'직접 유입'],[/inpock/,'인포크 링크'],[/instagram/,'인스타그램'],[/chatgpt|ai-assistant/,'ChatGPT'],[/google \/ cpc/,'구글 유료 광고'],[/youtube \/ ad/,'유튜브 광고'],[/youtube/,'유튜브 링크'],[/naver/,'네이버'],[/google \/ organic/,'구글 자연 검색']];
+  function gaPretty(s){
+    if(blank(s)) return na();
+    const parts = String(s).split(/\s+—\s+/); const srcs = parts[0]; const tail = parts.slice(1).join(' — ');
+    const m = tail.match(/(\d+)\s*건/); const hit = SRC_LABEL.find(([re]) => re.test(srcs));
+    return (hit ? '<b>' + H(hit[1]) + '</b> ' : '') + '<span class="rvx-src">' + H(srcs) + '</span>' + (m ? ' · 그날 ' + m[1] + '건' : (tail ? ' · ' + H(tail) : ''));
+  }
+
+  /* 03 실제 고객 접수 — 읽기용 표 + 편집 전환 */
+  function renderInqView(){
+    const t = document.getElementById('inqTable'); if(!t) return;
+    const card = t.closest('.card'); if(!card) return;
+    const wrap = t.closest('.table-wrap'); if(wrap) wrap.classList.add('rvx-inq-raw');
+    let box = document.getElementById('rvxInq');
+    if(!box){
+      box = document.createElement('div'); box.id = 'rvxInq'; card.insertBefore(box, card.firstChild);
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-small no-print rvx-edit-btn';
+      btn.textContent = '✏️ 접수 편집';
+      btn.addEventListener('click', () => { const on = document.body.classList.toggle('rvx-inq-edit'); btn.textContent = on ? '✔ 편집 닫기' : '✏️ 접수 편집'; if(!on) renderInqView(); });
+      box.insertAdjacentElement('afterend', btn);
+    }
+    const list = (doc && Array.isArray(doc.inquiries)) ? doc.inquiries : [];
+    if(!list.length){ box.innerHTML = '<div class="rvx-empty">이 기간에 입력된 실제 고객 접수가 없어요.</div>'; return; }
+    const v = x => blank(x) ? na('미확인') : H(x);
+    box.innerHTML = T(['접수 일시 · 한국 시간','고객이 답한 인지 경로','같은 날 측정 유입 (참고)','광고 기여','유효 문의','계약'],
+      list.map(r => ['<span class="c">' + H(r.at) + '</span>', v(r.said), gaPretty(r.ga), v(r.paid), v(r.valid), v(r.contract)]));
+  }
+
+  /* 상세 영역 — 읽기용 표 (자동 조회 값), 기존 입력·편집 영역은 접어서 보관 */
+  const QG = [['paid','구글 유료 광고'],['youtube','유튜브 일반 링크'],['direct','직접 유입'],['naver','네이버 검색·블로그 등'],['googleOrganic','구글 자연 검색'],['other','기타·출처 미확인'],['ai','ChatGPT 등 AI 서비스'],['instagram','인스타그램·인포크']];
+  const LK = [['instream1','광고 본체 · instream1'],['sitelink_contact','상담 신청하기 · sitelink_contact'],['sitelink_project','주거 조명 사례 · sitelink_project'],['sitelink','변경 전 통합 · sitelink']];
+  function srcLine(meta){
+    meta = meta || {}; const s = String(meta.source || ''); const a = []; const kinds = [];
+    if(/GA4|애널리틱스/.test(s)) kinds.push('구글 애널리틱스');
+    if(/Google Ads|애즈/.test(s)) kinds.push('구글 애즈');
+    if(kinds.length) a.push(kinds.join('·')); else if(s) a.push(H(short(s, 40)));
+    if(meta.queriedAt) a.push(H(tm(meta.queriedAt)) + ' 조회');
+    if(meta.range) a.push('범위 ' + H(meta.range));
+    if(meta.provisional) a.push('잠정');
+    return a.length ? '출처 · ' + a.join(' · ') : '';
+  }
+  function verFor(re){
+    const v = (doc.verifications || []).filter(x => re.test(String(x.item || '')));
+    return v.map(x => H(x.content) + (x.result ? ' — <b>' + H(x.result) + '</b>' : '')).join('<br>');
+  }
+  const FIELD = {cost:'광고비', impressions:'노출', clicks:'클릭', views:'조회', conversions:'전환', users:'사용자', visitors:'상담 페이지 방문', starters:'작성 시작', submits:'완료', spent:'누적 사용액', remaining:'남은 예산', asOf:'기준일', leadEvents:'주요 이벤트'};
+  function pathLabel(p){
+    p = String(p || '');
+    let m = p.match(/^data\.campaigns\.([^.]+)\.(\w+)$/);
+    if(m){ const c = (doc.data.campaigns || []).find(x => x.code === m[1]); return (c ? c.name : m[1]) + ' ' + (FIELD[m[2]] || m[2]); }
+    m = p.match(/^data\.ga\.(\w+)\.(\w+)$/);
+    if(m) return ({all:'전체', yt01:'상담 광고', nonYt01:'광고 외'}[m[1]] || m[1]) + ' ' + (FIELD[m[2]] || m[2]);
+    m = p.match(/^campaignStatus\.([^.]+)\.(\w+)$/);
+    if(m){ const c = (doc.data.campaigns || []).find(x => x.code === m[1]); return (c ? c.name : m[1]) + ' ' + (FIELD[m[2]] || m[2]); }
+    m = p.match(/^insights\.(\w+)\.(.+)$/);
+    if(m) return ({links:'링크별', quality:'유입 품질', paths:'미완료자 경로', internal:'내부 트래픽', classify:'광고 분류'}[m[1]] || '상세 분석') + ' ' + m[2].replace(/\./g, ' ');
+    if(p === 'cumulative') return '광고 시작 후 누적';
+    if(p === 'organic.lines') return '자연 검색 참고';
+    if(p === 'review.state') return '검토 상태';
+    if(p === 'meta.source') return '데이터 출처 표시';
+    return p;
+  }
+  const short = (s, n) => { s = String(s === undefined || s === null ? '' : s); return s.length > n ? s.slice(0, n) + '…' : s; };
+  function revRows(){
+    const revs = (doc.revisions || []).filter(r => r && r.at);
+    const groups = [];
+    revs.forEach(r => {
+      const key = String(r.at).slice(0, 16) + '|' + (r.note || '');
+      const g = groups.length && groups[groups.length - 1].key === key ? groups[groups.length - 1] : null;
+      if(g) g.items.push(r); else groups.push({key, at:r.at, note:r.note || '', items:[r]});
+    });
+    const cum = s => { const p = String(s || '').split('|'); if(p.length < 5 || !p[0]) return '(빈칸)'; const n = N(p[2]); return mdd(p[0]) + '~' + mdd(p[1]) + ' · ' + (n === null ? '미수집' : n.toLocaleString('en-US') + '원') + ' · 구독 ' + (blank(p[4]) ? '미수집' : p[4] + '건'); };
+    return groups.slice(-6).reverse().map(g => {
+      const first = g.items.slice(0, 3).map(r => {
+        if(r.path === 'cumulative') return '광고 시작 후 누적 ' + H(cum(r.old)) + ' → ' + H(cum(r.new));
+        const o = blank(r.old) ? '(빈칸)' : short(r.old, 18), n = blank(r.new) ? '(빈칸)' : short(r.new, 18);
+        return H(pathLabel(r.path)) + ' ' + H(o) + ' → ' + H(n);
+      }).join(' · ');
+      const more = g.items.length > 3 ? ' 외 ' + (g.items.length - 3) + '건' : '';
+      return ['<span class="c">' + H(tm(g.at)) + '</span>', (g.note ? '<b>' + H(short(g.note, 60)) + '</b><br>' : '') + first + more];
+    });
+  }
+  function renderDetailView(){
+    const area = document.querySelector('.detail-area'); if(!area || !doc) return;
+    let box = document.getElementById('rvxDetail');
+    if(!box){
+      box = document.createElement('div'); box.id = 'rvxDetail'; box.className = 'section';
+      const pt = area.querySelector('.detail-print-title');
+      if(pt) pt.insertAdjacentElement('afterend', box); else area.insertBefore(box, area.firstChild);
+      const raw = document.createElement('details'); raw.id = 'rvxRaw'; raw.className = 'section rvx-raw no-print';
+      raw.innerHTML = '<summary>원자료 입력·편집 <small>자동 조회 값 확인·수정, 전체 수정 이력</small></summary>';
+      ['insPathSection','insSection','adDetailSection','logSection'].forEach(id => { const e = document.getElementById(id); if(e) raw.appendChild(e); });
+      area.appendChild(raw);
+      box.addEventListener('toggle', e => { const d = e.target; if(d && d.dataset && d.dataset.k) openState[d.dataset.k] = d.open; }, true);
+    }
+    const ins = doc.insights || {}; const meta = ins.meta || {}; const col = meta.collected || {};
+    const parts = [];
+
+    const P = ins.paths || {};
+    if(col.paths || !blank(P.targetUsers)){
+      const rows = [['전체 미완료자 경로 탐색 대상', cnt(P.targetUsers, '명')]];
+      [['contactActions','작성 시작 → /contact (상담 페이지)'],['home','작성 시작 → 홈 (/ · /HOME)'],['service','작성 시작 → /service (서비스 안내)'],['about','작성 시작 → /about (회사 소개)'],['project','작성 시작 → 프로젝트·설계 사례']]
+        .forEach(([k, l]) => { if(!blank(P[k])) rows.push([l, cnt(P[k], '명')]); });
+      (P.otherRows || []).forEach(r => { if(r && !blank(r.path)) rows.push(['작성 시작 → ' + H(r.path), cnt(r.users, '명')]); });
+      rows.push(['다음 페이지 기록이 없는 사용자', blank(P.noFollow) ? na('미확인') : cnt(P.noFollow, '명')]);
+      const seq = (P.sequences || []).filter(r => r && !blank(r.seq)).map(r => H(r.seq) + ' ' + cnt(r.users, '명')).join(' · ');
+      const T0 = N(P.targetUsers);
+      parts.push(D('paths', '미완료자 경로', T(['확인한 경로','사용자'], rows),
+        (T0 !== null ? T0 + '명은 작성 시작 후 완료 기록이 없는 사용자의 경로 탐색 대상이에요. ' : '')
+        + '화면에 표시된 경로의 수치만 적었어요. /contact가 다시 표시됐다는 사실로 추가 입력 여부를 알 수 없고, 대상에서 표시 인원을 뺀 차이를 이탈로 계산하지 않아요.'
+        + (seq ? '<br>그다음 경로(+2단계): ' + seq : ''), srcLine(meta)));
+    }
+
+    const Q = ins.quality || {};
+    if(col.quality){
+      const rows = QG.map(([k, l]) => ({l, q:Q[k] || {}})).filter(x => !blank(x.q.sessions) || !blank(x.q.activeUsers))
+        .sort((a, b) => (N(b.q.sessions) || 0) - (N(a.q.sessions) || 0))
+        .map(x => [H(x.l), cnt(x.q.activeUsers, '명'), cnt(x.q.sessions, '회'), pct(x.q.engagementRate), sec(x.q.avgEngagementSec), cnt(x.q.keyEvents, '건')]);
+      const vq = verFor(/유입 품질/);
+      parts.push(D('quality', '유입 품질', rows.length ? T(['유입 경로','활성 사용자','세션','참여율','세션당 참여','주요 이벤트'], rows) : '<div class="rvx-empty">' + na() + '</div>',
+        '활성 사용자는 유입 경로 사이에 중복될 수 있어 더하지 않아요. 30세션 미만 경로는 표본이 적어 판단하지 않아요.' + (vq ? '<br>' + vq : ''), srcLine(meta)));
+    }
+
+    const L = ins.links || {};
+    if(col.links){
+      const rows = LK.map(([k, l]) => ({l, x:L[k] || {}})).filter(o => Object.values(o.x).some(v => !blank(v)))
+        .map(o => [H(o.l), cnt(o.x.activeUsers, '명'), cnt(o.x.sessions, '회'), cnt(o.x.contactVisitors, '명'), cnt(o.x.starters, '명'), cnt(o.x.submits, '명')]);
+      parts.push(D('links', '광고 링크별 성과', rows.length ? T(['광고 링크','활성 사용자','세션','상담 방문','작성 시작','완료'], rows) : '<div class="rvx-empty">' + na() + '</div>',
+        '세션 수동 캠페인 이름 yt01로 조회했어요. 12월 2일 이전 사이트링크는 개별 링크로 나눌 수 없어요. 주거 사례 링크는 /house에 먼저 도착하며, 링크별 사용자 수는 중복될 수 있어요.', srcLine(meta)));
+    }
+
+    const I = ins.internal || {};
+    if(col.internal || !blank(I.filterState)){
+      const rows = [];
+      if(!blank(I.filterState)) rows.push(['내부 트래픽 제외 필터', H(I.filterState)]);
+      if(!blank(I.note)) rows.push(['확인 내용', H(I.note)]);
+      if(!blank(I.leadTestPossible)) rows.push(['테스트 포함 가능성', H(I.leadTestPossible)]);
+      if(!blank(I.checkedAt)) rows.push(['확인 일자', H(I.checkedAt)]);
+      parts.push(D('internal', '내부 트래픽', T(['확인 항목','기록'], rows),
+        '직원 방문이 필터에 잡히지 않았을 수 있어요. 테스트로 판정할 근거를 확인할 때까지 원본 건수를 유지해요.', srcLine(meta)));
+    }
+
+    const items = (typeof changelog !== 'undefined' && changelog && Array.isArray(changelog.items)) ? changelog.items : [];
+    const inP = items.filter(it => it.date >= period.start && it.date <= period.end).sort((a, b) => a.date < b.date ? -1 : 1);
+    const before = items.filter(it => it.date < period.start && diffDays(it.date, period.start) <= 30 && /타겟팅|입찰|예산|전환/.test(it.category || ''));
+    parts.push(D('changes', '설정 변경 기록',
+      inP.length ? T(['날짜','대상','항목','바뀐 내용'], inP.map(it => ['<span class="c">' + H(mdd(it.date)) + '</span>', H(it.code), '<span class="c">' + H(it.category) + '</span>', H(it.content)])) : '<div class="rvx-empty">이 기간의 설정 변경 기록이 없어요.</div>',
+      before.length ? '기간 시작 전 30일 이내 변경 이력: ' + before.map(it => H(mdd(it.date)) + ' ' + H(it.code) + '·' + H(it.category)).join(', ') + ' — 현재 설정값은 화면에서 다시 확인하기 전까지 미확인이에요.' : '', '출처 · Google Ads 변경 내역 · 리포트 설정 변경 기록'));
+
+    const vs = (doc.verifications || []);
+    parts.push(D('verify', '검증 기록',
+      vs.length ? T(['확인일 · 검증 항목','대조 결과'], vs.map(x => ['<span class="c">' + H(mdd(x.date)) + '</span> · ' + H(x.item), H(x.content) + (x.result ? '<br><b>' + H(x.result) + '</b>' : '')])) : '<div class="rvx-empty">검증 기록이 없어요.</div>',
+      '', ''));
+
+    const rr = revRows();
+    parts.push(D('revs', '수정 이력', rr.length ? T(['기록 시점','반영 내용'], rr) : '<div class="rvx-empty">수정 이력이 없어요.</div>',
+      '최근 변경을 시점별로 묶어 최대 6건만 보여줘요. 전체 이력은 아래 \'원자료 입력·편집\'에서 확인할 수 있어요.', ''));
+
+    box.innerHTML = '<div class="rvx-card"><h3 class="rvx-h">상세 영역</h3>' + parts.join('') + '</div>';
+  }
+
+  function rvxRender(){
+    try { renderInqView(); } catch(e){ console.warn('rvx inq', e); }
+    try { renderDetailView(); } catch(e){ console.warn('rvx detail', e); }
+  }
+  window.rvxRender = rvxRender;
+  ['renderAll','renderInquiries','renderVerifications','renderChanges','renderInsights'].forEach(n => {
+    const f = window[n]; if(typeof f !== 'function' || f.__rvx) return;
+    const w = function(){ const r = f.apply(this, arguments); rvxRender(); return r; };
+    w.__rvx = true; window[n] = w;
+  });
+  if(window.adReportReady && typeof window.adReportReady.then === 'function') window.adReportReady.then(rvxRender);
+  else document.addEventListener('DOMContentLoaded', rvxRender);
 })();
 </script>
 </body>
