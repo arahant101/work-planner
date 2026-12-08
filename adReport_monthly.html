@@ -1058,6 +1058,7 @@ window.setCumulative = async function(o){
   await window.adReportReady; o = o || {};
   const prev = doc.cumulative || {};
   const next = {start:String(o.start || ''), end:String(o.end || ''), totalCost:cleanNum(o.totalCost), subCost:cleanNum(o.subCost), subConv:cleanNum(o.subConv), conConv:cleanNum(o.conConv), source:String(o.source || ''), queriedAt:o.queriedAt || new Date().toISOString()};
+  if(prev.inq) next.inq = prev.inq;
   const key = function(c){ return [c.start, c.end, c.totalCost, c.subCost, c.subConv, c.conConv].join('|'); };
   const changed = key(prev) !== key(next);
   const hadValue = !isBlank(prev.totalCost) || !isBlank(prev.subConv);
@@ -1113,11 +1114,11 @@ function renderReviewLayout(){
     const row = function(l, a, b){ return '<tr><td class="lbl">' + l + '</td><td class="num rv-now">' + a + '</td><td class="num rv-cum">' + b + '</td></tr>'; };
     const left = '<div class="card pad rv-panel"><div class="rv-panel-h"><h3>' + RVPL + RVWA + ' 누적 성과</h3></div><table class="dt rv-t"><tr><th>지표</th><th class="num">' + RVPL + '<small>' + escH(md(period.start) + ' – ' + md(period.end)) + '</small></th><th class="num">광고 시작 후 누적<small>' + escH(rng) + '</small></th></tr>'
       + row('총 광고비', rvWon(A.totalCost), rvWon(cCost))
-      + row('실제 고객 접수', rvCnt(inqN), rvNa('미집계'))
+      + row('실제 고객 접수', rvCnt(inqN), (C.inq && !isBlank(C.inq.count)) ? rvCnt(rvClean(C.inq.count)) : rvNa('미집계'))
       + row('광고 기여 구독', rvCnt(A.subConv), rvCnt(cSub))
       + row('구독 1건당 비용', A.subConv === 0 ? rvNa('산출 불가') : rvWon(A.subCpa), cSub === 0 ? rvNa('산출 불가') : rvWon(cCpa))
       + row('광고 기여 설계의뢰', rvCnt(A.conConv), rvCnt(cCon))
-      + '</table><div class="rv-foot">누적은 광고 시작일부터 이 리포트 기간의 마지막 날까지 구글 애즈에서 다시 조회한 값이에요(기간별 값 합산 아님)' + (C.queriedAt ? ' · 조회 ' + escH(rvMDot(C.queriedAt)) : '') + '.</div></div>';
+      + '</table><div class="rv-foot">누적은 광고 시작일부터 이 리포트 기간의 마지막 날까지 구글 애즈에서 다시 조회한 값이에요(기간별 값 합산 아님)' + (C.queriedAt ? ' · 조회 ' + escH(rvMDot(C.queriedAt)) : '') + '.' + ((C.inq && !isBlank(C.inq.count) && C.inq.start && C.inq.end) ? ' 실제 고객 접수 누적은 아임웹 입력폼(테스트 제외) ' + escH(md(C.inq.start) + '~' + md(C.inq.end)) + ' 확인 값이에요.' : '') + '</div></div>';
     const Y = (A.seg && A.seg.yt01) || {};
     const fv = rvNum(Y.visitors), fs = rvNum(Y.starters), fc = rvNum(Y.submits);
     const mx = Math.max(fv || 0, fs || 0, fc || 0, 1);
@@ -1125,7 +1126,7 @@ function renderReviewLayout(){
     const rate = function(l, v, den){ return '<div><span>' + l + '</span><b>' + (den === 0 ? rvNa('산출 불가') : rvPct(v)) + '</b></div>'; };
     const right = '<div class="card pad rv-panel"><div class="rv-panel-h"><h3>상담 광고 신청 단계</h3><small>' + RVPL + ' · 구글 애널리틱스 사용자</small></div>'
       + bar('상담 페이지 방문', fv) + bar('신청서 작성 시작', fs) + bar('제출 완료 기록', fc)
-      + '<div class="rv-rates">' + rate('작성 시작률', Y.startRate, fv) + rate('작성 완료율', Y.completeRate, fs) + rate('최종 신청률', Y.finalRate, fv) + '</div></div>';
+      + '<div class="rv-rates">' + rate('작성 시작률', Y.startRate, fv) + rate('작성 완료율', Y.completeRate, fs) + rate('최종 신청률', Y.finalRate, fv) + '</div>' + (function(){ const S = A.seg || {}; const g = [['all','전체'],['yt01','상담 광고(yt01)'],['nonYt01','상담 광고 외']]; if(!g.some(function(x){ return S[x[0]] && rvNum(S[x[0]].visitors) !== null; })) return ''; const c = function(v){ const n = rvNum(v); return n === null ? rvNa() : fmtN(n, 0); }; const t = rvNum((S.all || {}).tests); return '<table class="dt rv-t rv-seg3"><tr><th>그룹</th><th class="num">방문</th><th class="num">작성 시작</th><th class="num">제출 완료</th></tr>' + g.map(function(x){ const s = S[x[0]] || {}; return '<tr><td class="lbl">' + x[1] + '</td><td class="num">' + c(s.visitors) + '</td><td class="num">' + c(s.starters) + '</td><td class="num">' + c(s.submits) + '</td></tr>'; }).join('') + '</table><div class="rv-foot">같은 탐색에서 따로 조회한 사용자 수예요. 한 사람이 두 경로로 들어올 수 있어 전체가 두 그룹의 합과 다를 수 있어요.' + (t ? ' 전체 제출 완료에는 본인 테스트 ' + fmtN(t, 0) + '건이 포함돼 있어요.' : '') + '</div>'; })() + '</div>';
     const B = doc.banner || {};
     let sum = B.summary;
     if(!sum){ const parts = []; if(fv !== null) parts.push('상담 광고로 들어온 ' + fmtN(fv, 0) + '명 중 ' + (fs === null ? '미수집' : fmtN(fs, 0) + '명') + '이 작성을 시작했고 정상 제출 기록은 ' + (fc === null ? '미수집' : fmtN(fc, 0) + '명') + '이에요.'); if(inqN !== null && inqN !== undefined) parts.push('홈페이지 실제 문의 ' + fmtN(inqN, 0) + '건에 유료 광고가 기여했는지는 ' + ((A.inq && A.inq.paid) ? A.inq.paid + '건 확인' : '미확인') + '이에요.'); sum = parts.join(' '); }
@@ -1172,6 +1173,33 @@ function renderReviewLayout(){
     rvSetHead('insightBox', '인사이트', '회의 판단과 ' + RVPL + ' 조치');
   }
 }
+/* 2026-12-08 추가 — 누적 실제 고객 접수(아임웹, 테스트 제외) · 완료 기록/테스트/실제 접수 대조 */
+window.setCumulativeInquiries = async function(o){
+  await window.adReportReady; o = o || {};
+  const n = cleanNum(o.count);
+  if(isBlank(n)) return {ok:false, reason:'count(누적 실제 접수 건수) 필요 — 확인하지 못했으면 호출하지 않음'};
+  doc.cumulative = doc.cumulative || {};
+  const prev = doc.cumulative.inq || {};
+  const next = {start:String(o.start || ''), end:String(o.end || ''), count:n, tests:cleanNum(o.tests), source:String(o.source || ''), queriedAt:o.queriedAt || new Date().toISOString()};
+  const k = function(c){ return [c.start, c.end, c.count, c.tests].join('|'); };
+  const changed = k(prev) !== k(next);
+  doc.cumulative.inq = next;
+  if(changed) logRev('cumulative.inq', k(prev), k(next), 'auto', '누적 실제 고객 접수 확인');
+  const warn = (next.end && next.end !== period.end) ? ('누적 종료일(' + next.end + ')이 리포트 마지막 날(' + period.end + ')과 다름') : '';
+  docs[doc.key] = doc; await saveNow(); renderAll();
+  return {ok:true, saved:true, changed:changed, warn:warn, inq:next};
+};
+window.setInquiryCheck = async function(o){
+  await window.adReportReady; o = o || {};
+  const prev = doc.inqCheck || {};
+  const next = {gaLeads:cleanNum(o.gaLeads), tests:cleanNum(o.tests), real:cleanNum(o.real), note:String(o.note || ''), updatedAt:new Date().toISOString()};
+  const k = function(c){ return [c.gaLeads, c.tests, c.real, c.note].join('|'); };
+  const changed = k(prev) !== k(next);
+  doc.inqCheck = next;
+  if(changed) logRev('inqCheck', k(prev), k(next), 'manual', '완료 기록·테스트·실제 접수 대조');
+  docs[doc.key] = doc; await saveNow(); renderAll();
+  return {ok:true, saved:true, changed:changed, inqCheck:next};
+};
 window.setMeetingBanner = async function(o){
   await window.adReportReady; o = o || {};
   const old = JSON.stringify(doc.banner || {});
@@ -1250,7 +1278,7 @@ function normalizeDoc(v, key){
   d.compare = IS_WEEKLY ? null : normDataset(v.compare);
   d.campaignStatus = v.campaignStatus || {};
   Object.keys(d.details).forEach(k => d.details[k] = Array.isArray(v.details && v.details[k]) ? v.details[k] : []);
-  d.inquiries = Array.isArray(v.inquiries) ? v.inquiries.map(normInq) : []; d.verifications = Array.isArray(v.verifications) ? v.verifications : []; d.review = Object.assign(d.review, v.review || {}); d.organic = Object.assign(d.organic, v.organic || {}); d.cumulative = Object.assign(d.cumulative, v.cumulative || {}); d.banner = Object.assign(d.banner, v.banner || {}); if(!Array.isArray(d.organic.lines)) d.organic.lines = [];
+  d.inquiries = Array.isArray(v.inquiries) ? v.inquiries.map(normInq) : []; d.verifications = Array.isArray(v.verifications) ? v.verifications : []; d.review = Object.assign(d.review, v.review || {}); d.organic = Object.assign(d.organic, v.organic || {}); d.cumulative = Object.assign(d.cumulative, v.cumulative || {}); d.banner = Object.assign(d.banner, v.banner || {}); d.inqCheck = Object.assign({gaLeads:'', tests:'', real:'', note:'', updatedAt:''}, v.inqCheck || {}); if(!Array.isArray(d.organic.lines)) d.organic.lines = [];
   d.insights = normInsights(v.insights); d.meta = Object.assign(d.meta, v.meta); d.src = v.src || {}; d.revisions = Array.isArray(v.revisions) ? v.revisions : []; d.memo = v.memo || '';
   return d;
 }
@@ -2145,6 +2173,14 @@ body.rvx-inq-edit #rvxInq{display:none;}
   .rvx-t td{padding:8px 8px; font-size:12px;}
   .rvx-t th{padding:7px 8px; font-size:11px;}
 }
+
+.rvx-inq-check{margin:10px 0 4px;padding:8px 12px;background:#f3f6f4;border-radius:8px;font-size:13px;line-height:1.5}
+.rvx-inq-check span{color:#6b7280;font-size:12px}
+.rvx-sub{margin:14px 0 6px;font-size:14px;font-weight:700}
+.rvx-sub small{color:#6b7280;font-weight:400;margin-left:6px;font-size:12px}
+.rv-seg3{margin-top:12px;font-size:12px}
+.rv-seg3 th,.rv-seg3 td{padding:4px 6px}
+@media print{#cumBox .rv-bar{display:none}.rv-seg3{margin-top:6px;font-size:10.5px}.rv-seg3 th,.rv-seg3 td{padding:2px 5px}}
 </style>
 <script id="rvxScript">
 /* ===== rvx: 읽기 쉬운 접수표·상세 영역 (리뷰 레이아웃 보완, 데이터 구조·기존 함수 변경 없음) ===== */
@@ -2173,6 +2209,15 @@ body.rvx-inq-edit #rvxInq{display:none;}
     return (hit ? '<b>' + H(hit[1]) + '</b> ' : '') + '<span class="rvx-src">' + H(srcs) + '</span>' + (m ? ' · 그날 ' + m[1] + '건' : (tail ? ' · ' + H(tail) : ''));
   }
 
+  function inqCheckLine(){
+    const c = (doc && doc.inqCheck) || {};
+    if(blank(c.gaLeads) && blank(c.tests) && blank(c.real)) return '';
+    const p = [];
+    if(!blank(c.gaLeads)) p.push('구글 애널리틱스 완료 기록 ' + cnt(c.gaLeads, '건'));
+    if(!blank(c.tests)) p.push('본인 테스트 ' + cnt(c.tests, '건'));
+    if(!blank(c.real)) p.push('아임웹 실제 고객 접수 ' + cnt(c.real, '건'));
+    return '<p class="rvx-inq-check"><b>' + p.join(' · ') + '</b>' + (c.note ? '<br><span>' + H(c.note) + '</span>' : '') + '</p>';
+  }
   /* 03 실제 고객 접수 — 읽기용 표 + 편집 전환 */
   function renderInqView(){
     const t = document.getElementById('inqTable'); if(!t) return;
@@ -2187,10 +2232,10 @@ body.rvx-inq-edit #rvxInq{display:none;}
       box.insertAdjacentElement('afterend', btn);
     }
     const list = (doc && Array.isArray(doc.inquiries)) ? doc.inquiries : [];
-    if(!list.length){ box.innerHTML = '<div class="rvx-empty">이 기간에 입력된 실제 고객 접수가 없어요.</div>'; return; }
+    if(!list.length){ box.innerHTML = '<div class="rvx-empty">이 기간에 입력된 실제 고객 접수가 없어요.</div>' + inqCheckLine(); return; }
     const v = x => blank(x) ? na('미확인') : H(x);
     box.innerHTML = T(['접수 일시 · 한국 시간','고객이 답한 인지 경로','같은 날 측정 유입 (참고)','광고 기여','유효 문의','계약'],
-      list.map(r => ['<span class="c">' + H(r.at) + '</span>', v(r.said), gaPretty(r.ga), v(r.paid), v(r.valid), v(r.contract)]));
+      list.map(r => ['<span class="c">' + H(r.at) + '</span>', v(r.said), gaPretty(r.ga), v(r.paid), v(r.valid), v(r.contract)])) + inqCheckLine();
   }
 
   /* 상세 영역 — 읽기용 표 (자동 조회 값), 기존 입력·편집 영역은 접어서 보관 */
@@ -2221,6 +2266,9 @@ body.rvx-inq-edit #rvxInq{display:none;}
     if(m){ const c = (doc.data.campaigns || []).find(x => x.code === m[1]); return (c ? c.name : m[1]) + ' ' + (FIELD[m[2]] || m[2]); }
     m = p.match(/^insights\.(\w+)\.(.+)$/);
     if(m) return ({links:'링크별', quality:'유입 품질', paths:'미완료자 경로', internal:'내부 트래픽', classify:'광고 분류'}[m[1]] || '상세 분석') + ' ' + m[2].replace(/\./g, ' ');
+    if(p === 'cumulative.inq') return '누적 실제 고객 접수';
+    if(p === 'inqCheck') return '완료 기록·테스트·실제 접수 대조';
+    if(/^details\./.test(p)) return '광고 상세 지표 ' + ({viewDrop:'시청 구간', age:'연령', device:'기기', placement:'게재 위치', sitelink:'사이트링크'}[p.slice(8)] || p.slice(8));
     if(p === 'cumulative') return '광고 시작 후 누적';
     if(p === 'organic.lines') return '자연 검색 참고';
     if(p === 'review.state') return '검토 상태';
@@ -2295,6 +2343,22 @@ body.rvx-inq-edit #rvxInq{display:none;}
       parts.push(D('links', '광고 링크별 성과', rows.length ? T(['광고 링크','활성 사용자','세션','상담 방문','작성 시작','완료'], rows) : '<div class="rvx-empty">' + na() + '</div>',
         '세션 수동 캠페인 이름 yt01로 조회했어요. 12월 2일 이전 사이트링크는 개별 링크로 나눌 수 없어요. 주거 사례 링크는 /house에 먼저 도착하며, 링크별 사용자 수는 중복될 수 있어요.', srcLine(meta)));
     }
+
+    const det = doc.details || {};
+    const cname = code => { const c = (doc.data.campaigns || []).find(x => x.code === code); return c ? H(c.name) : H(code); };
+    const wonv = v => { const n = N(v); return n === null ? na() : n.toLocaleString('en-US') + '원'; };
+    const subs = [];
+    const vdr = det.viewDrop || [];
+    if(vdr.length) subs.push('<h4 class="rvx-sub">시청 구간 <small>광고 조회가 각 지점까지 재생된 비율</small></h4>' + T(['캠페인','25%','50%','75%','100%'], vdr.map(r => [cname(r.code), pct(r.p25), pct(r.p50), pct(r.p75), pct(r.p100)])));
+    [['age','연령'],['device','기기'],['placement','게재 위치']].forEach(([k, l]) => {
+      const rows = det[k] || []; if(!rows.length) return;
+      subs.push('<h4 class="rvx-sub">' + l + '</h4>' + T(['캠페인 · ' + l,'노출','클릭','조회','광고비','전환'], rows.map(r => [cname(r.code) + ' · ' + H(r.label), cnt(r.impressions, ''), cnt(r.clicks, ''), cnt(r.views, ''), wonv(r.cost), cnt(r.conversions, '')])));
+    });
+    const slr = det.sitelink || [];
+    if(slr.length) subs.push('<h4 class="rvx-sub">사이트링크</h4>' + T(['캠페인 · 사이트링크','노출','클릭'], slr.map(r => [cname(r.code) + ' · ' + H(r.label), cnt(r.impressions, ''), cnt(r.clicks, '')])));
+    if(subs.length) parts.push(D('addetail', '광고 상세 지표', subs.join(''),
+      '시청 구간은 광고 조회가 25·50·75·100% 지점까지 재생된 비율이에요. 게재 위치는 구글 애즈 네트워크 구분(인스트림·인피드·쇼츠) 기준이에요. 사이트링크 노출·클릭은 그 사이트링크가 함께 표시된 광고 전체의 노출·클릭이라 링크 자체 클릭 수가 아니에요.',
+      '출처 · 구글 애즈 · 범위 ' + H(mdd(period.start)) + '~' + H(mdd(period.end))));
 
     const I = ins.internal || {};
     if(col.internal || !blank(I.filterState)){
