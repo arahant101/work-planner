@@ -608,6 +608,8 @@ const KINDS = {
   yearly:    {name:'연간', unit:'연',   cmp:'전년',   prefix:'y_',    chartN:3, todayBtn:'올해'},
 };
 const KI = KINDS[KIND];
+const RVPL = {weekly:'이번 주', monthly:'이번 달', quarterly:'이번 분기', yearly:'올해'}[KIND] || '이번 기간';
+const RVWA = KIND === 'monthly' ? '과' : '와';
 const IS_WEEKLY = KIND === 'weekly';
 const PARAMS = new URLSearchParams(window.__AD_PARAMS__ || location.search);
 const LOCAL_MODE = PARAMS.get('local') === '1';
@@ -751,7 +753,7 @@ const DETAIL_TYPES = {
 };
 /* ===================================================================
 2026-12-04 추가 — 상담 미완료자 행동 · 유입 품질 · 광고 링크별 · 분류 확인 · 내부 트래픽
-· 기간마다 GA4에서 따로 조회한 값(주간 값을 더하지 않음). 자동 조회를 검증하지 못한 항목은 '미수집'.
+· 기간마다 GA4에서 따로 조회한 값(기간별 값을 더하지 않음). 자동 조회를 검증하지 못한 항목은 '미수집'.
 · 사용자 수는 경로 탐색(경로가 여러 세션에 걸칠 수 있음)과 유입경로 탐색(A-B-C)의 집계 방식이 달라 서로 같다고 가정하지 않음.
 =================================================================== */
 const PAGE_NAMES = {'/contact':'상담 신청','/contact-complete':'상담 신청 완료','/home':'홈페이지 메인','/':'홈페이지 메인','/service':'서비스 안내','/about':'회사 소개','/news':'뉴스','/house':'주거 조명 사례','/commercial':'상업 공간 사례','/all':'전체 프로젝트','/exhibition':'경관조명 & 전시','/media':'미디어','/book':'Books','/research':'Research'};
@@ -1034,7 +1036,6 @@ window.upsertInquiry = async function(it){
 /* ===== 광고 시작 후 누적 (주간 첫 화면 · 회의용 PDF 첫 장) — Google Ads 누계 재조회 값만 표시, 주간 합산 안 함 ===== */
 function renderCumulative(A){
   const box = document.getElementById('cumBox'); if(!box) return;
-  if(!IS_WEEKLY){ box.innerHTML = ''; return; }
   const C = doc.cumulative || {};
   const num = function(v){ return isBlank(v) ? null : Number(cleanNum(v)); };
   const cCost = num(C.totalCost), cSubCost = num(C.subCost), cSub = num(C.subConv);
@@ -1047,15 +1048,14 @@ function renderCumulative(A){
   const cCpaTxt = (cSub === 0) ? '<span class="cum-na">산출 불가</span>' : fw(cCpa);
   const wCpaTxt = (A.subConv === 0) ? '<span class="cum-na">산출 불가</span>' : fw(wCpa);
   box.innerHTML = '<div class="card pad cum-card"><table class="dt cum-t">'
-    + '<tr><th>항목</th><th class="num">이번 주 (' + escH(period.short) + ')</th><th class="num">광고 시작 후 누적 (' + escH(rng) + ')</th></tr>'
+    + '<tr><th>항목</th><th class="num">' + RVPL + ' (' + escH(period.short) + ')</th><th class="num">광고 시작 후 누적 (' + escH(rng) + ')</th></tr>'
     + '<tr><td class="lbl">총 광고비 <small>두 캠페인 합산</small></td><td class="num"><b>' + fw(A.totalCost) + '</b></td><td class="num"><b>' + fw(cCost) + '</b></td></tr>'
     + '<tr><td class="lbl">광고 기여 구독 <small>Google Ads 구독 전환</small></td><td class="num"><b>' + fc(A.subConv) + '</b></td><td class="num"><b>' + fc(cSub) + '</b></td></tr>'
     + '<tr><td class="lbl">구독 1건당 광고비 <small>인피드 구독 광고비 ÷ 광고 기여 구독</small></td><td class="num"><b>' + wCpaTxt + '</b></td><td class="num"><b>' + cCpaTxt + '</b></td></tr>'
-    + '</table><div class="calc-note"><p>※ 누적은 광고 시작일부터 이 리포트의 마지막 월요일까지 Google Ads에서 다시 조회한 값(주간 값을 더하지 않음). 누적 인피드 구독 광고비 ' + fw(cSubCost) + (C.queriedAt ? ' · 조회 ' + escH(fmtTime(C.queriedAt)) : '') + '. 구독 전환은 추적 기간(30일) 동안 늘 수 있음.</p></div></div>';
+    + '</table><div class="calc-note"><p>※ 누적은 광고 시작일부터 이 리포트 기간의 마지막 날까지 Google Ads에서 다시 조회한 값(기간별 값을 더하지 않음). 누적 인피드 구독 광고비 ' + fw(cSubCost) + (C.queriedAt ? ' · 조회 ' + escH(fmtTime(C.queriedAt)) : '') + '. 구독 전환은 추적 기간(30일) 동안 늘 수 있음.</p></div></div>';
 }
 window.setCumulative = async function(o){
   await window.adReportReady; o = o || {};
-  if(!IS_WEEKLY) return {ok:false, reason:'주간 리포트에서만 사용'};
   const prev = doc.cumulative || {};
   const next = {start:String(o.start || ''), end:String(o.end || ''), totalCost:cleanNum(o.totalCost), subCost:cleanNum(o.subCost), subConv:cleanNum(o.subConv), conConv:cleanNum(o.conConv), source:String(o.source || ''), queriedAt:o.queriedAt || new Date().toISOString()};
   const key = function(c){ return [c.start, c.end, c.totalCost, c.subCost, c.subConv, c.conConv].join('|'); };
@@ -1083,7 +1083,6 @@ function rvNote(id, html){ const t = document.getElementById(id); if(!t) return;
 function rvMeeting(){ try{ return meetingSummary(window.__lastAnalysis || analyze(aggregate(doc.data), aggregate(compareDataset()))); }catch(e){ return null; } }
 function rvSlot(id){ const t = document.getElementById(id); if(!t) return null; t.classList.add('rv-hide'); let s = document.getElementById(id + 'Rv'); if(!s){ s = document.createElement(t.tagName === 'TABLE' ? 'table' : 'div'); s.id = id + 'Rv'; s.className = String(t.className || '').replace('rv-hide', '').trim(); t.parentNode.insertBefore(s, t.nextSibling); } return s; }
 function renderReviewLayout(){
-  if(!IS_WEEKLY) return;
   const A = aggregate(doc.data); applyInqStats(A, inqStats(doc));
   const C = doc.cumulative || {}, ST = doc.campaignStatus || {};
   const inqN = (A.inq && A.inq.fromList) ? A.inq.n : rvNum(A.imwebInquiries);
@@ -1093,7 +1092,7 @@ function renderReviewLayout(){
     let stx = ''; try{ stx = String(getAdReport().status || '').split(' (')[0]; }catch(e){}
     const rv = (doc.review && REVIEW_TXT[doc.review.state]) || '검토 전 초안';
     hero.innerHTML = '<div class="rv-brand"><span class="rv-logo"><i></i><i></i><i></i></span><b>차인호 공간조명연구소</b><span class="rv-team">BMD팀</span><span class="rv-docno">' + escH(computeDocNumber() || '') + '</span></div>'
-      + '<h1 class="rv-title">유튜브 광고 주간 리포트</h1>'
+      + '<h1 class="rv-title">유튜브 광고 ' + KI.name + ' 리포트</h1>'
       + '<div class="rv-meta"><span class="rv-range">' + period.start.slice(0, 4) + ' ' + md(period.start) + '(' + rvDay(period.start) + ') – ' + md(period.end) + '(' + rvDay(period.end) + ')</span>'
       + '<span class="rv-chip">' + escH(rv + (stx ? ' · ' + stx : '')) + '</span>'
       + '<span class="rv-upd">데이터 조회 ' + escH(rvMDot(doc.meta.dataQueriedAt || doc.meta.lastFetchedAt)) + ' · 문서 작성 ' + escH(rvMDot(doc.meta.writtenAt)) + ' (한국 시간)</span></div>';
@@ -1112,19 +1111,19 @@ function renderReviewLayout(){
     const cCpa = (cSubCost !== null && cSub) ? cSubCost / cSub : null;
     const rng = (C.start && C.end) ? (md(C.start) + ' – ' + md(C.end)) : '미수집';
     const row = function(l, a, b){ return '<tr><td class="lbl">' + l + '</td><td class="num rv-now">' + a + '</td><td class="num rv-cum">' + b + '</td></tr>'; };
-    const left = '<div class="card pad rv-panel"><div class="rv-panel-h"><h3>이번 주와 누적 성과</h3></div><table class="dt rv-t"><tr><th>지표</th><th class="num">이번 주<small>' + escH(md(period.start) + ' – ' + md(period.end)) + '</small></th><th class="num">광고 시작 후 누적<small>' + escH(rng) + '</small></th></tr>'
+    const left = '<div class="card pad rv-panel"><div class="rv-panel-h"><h3>' + RVPL + RVWA + ' 누적 성과</h3></div><table class="dt rv-t"><tr><th>지표</th><th class="num">' + RVPL + '<small>' + escH(md(period.start) + ' – ' + md(period.end)) + '</small></th><th class="num">광고 시작 후 누적<small>' + escH(rng) + '</small></th></tr>'
       + row('총 광고비', rvWon(A.totalCost), rvWon(cCost))
       + row('실제 고객 접수', rvCnt(inqN), rvNa('미집계'))
       + row('광고 기여 구독', rvCnt(A.subConv), rvCnt(cSub))
       + row('구독 1건당 비용', A.subConv === 0 ? rvNa('산출 불가') : rvWon(A.subCpa), cSub === 0 ? rvNa('산출 불가') : rvWon(cCpa))
       + row('광고 기여 설계의뢰', rvCnt(A.conConv), rvCnt(cCon))
-      + '</table><div class="rv-foot">누적은 광고 시작일부터 이 리포트의 마지막 월요일까지 구글 애즈에서 다시 조회한 값이에요(주간 값 합산 아님)' + (C.queriedAt ? ' · 조회 ' + escH(rvMDot(C.queriedAt)) : '') + '.</div></div>';
+      + '</table><div class="rv-foot">누적은 광고 시작일부터 이 리포트 기간의 마지막 날까지 구글 애즈에서 다시 조회한 값이에요(기간별 값 합산 아님)' + (C.queriedAt ? ' · 조회 ' + escH(rvMDot(C.queriedAt)) : '') + '.</div></div>';
     const Y = (A.seg && A.seg.yt01) || {};
     const fv = rvNum(Y.visitors), fs = rvNum(Y.starters), fc = rvNum(Y.submits);
     const mx = Math.max(fv || 0, fs || 0, fc || 0, 1);
     const bar = function(l, v){ const w = v === null ? 0 : Math.max(v > 0 ? 2 : 0, Math.round(v / mx * 100)); return '<div class="rv-bar"><span class="rv-bar-l">' + l + '</span><span class="rv-bar-t"><i style="width:' + w + '%"></i></span><b>' + (v === null ? rvNa() : fmtN(v, 0) + '명') + '</b></div>'; };
     const rate = function(l, v, den){ return '<div><span>' + l + '</span><b>' + (den === 0 ? rvNa('산출 불가') : rvPct(v)) + '</b></div>'; };
-    const right = '<div class="card pad rv-panel"><div class="rv-panel-h"><h3>상담 광고 신청 단계</h3><small>이번 주 · 구글 애널리틱스 사용자</small></div>'
+    const right = '<div class="card pad rv-panel"><div class="rv-panel-h"><h3>상담 광고 신청 단계</h3><small>' + RVPL + ' · 구글 애널리틱스 사용자</small></div>'
       + bar('상담 페이지 방문', fv) + bar('신청서 작성 시작', fs) + bar('제출 완료 기록', fc)
       + '<div class="rv-rates">' + rate('작성 시작률', Y.startRate, fv) + rate('작성 완료율', Y.completeRate, fs) + rate('최종 신청률', Y.finalRate, fv) + '</div></div>';
     const B = doc.banner || {};
@@ -1144,8 +1143,8 @@ function renderReviewLayout(){
       const goal = c.goal === '상담' ? '설계의뢰' : (c.goal === '구독' ? '채널 구독' : escH(c.goal || ''));
       return '<tr><td class="lbl"><b>' + escH(c.name || c.code) + '</b></td><td class="lbl">' + goal + '</td><td class="num">' + rvWon(cost) + '</td><td class="num">' + rvWon(rem) + '</td><td class="num">' + (ctr === null ? rvNa() : ctr.toFixed(2) + '%') + '</td><td class="num">' + rvCnt(cv) + '</td><td class="num">' + cpa + '</td></tr>';
     }).join('');
-    kt.innerHTML = '<tr><th>광고</th><th>목표</th><th class="num">이번 주 광고비</th><th class="num">남은 예산</th><th class="num">클릭률</th><th class="num">목표 전환</th><th class="num">전환당 비용</th></tr>' + rows;
-    rvSetHead('keyTable', '광고별 성과', '구글 애즈 · 주간 전환 기준');
+    kt.innerHTML = '<tr><th>광고</th><th>목표</th><th class="num">' + RVPL + ' 광고비</th><th class="num">남은 예산</th><th class="num">클릭률</th><th class="num">목표 전환</th><th class="num">전환당 비용</th></tr>' + rows;
+    rvSetHead('keyTable', '광고별 성과', '구글 애즈 · ' + KI.name + ' 전환 기준');
     rvNote('keyTable', '<p>남은 예산은 캠페인 총예산에서 보고 종료일까지의 누적 광고비를 뺀 값이에요. 전환이 0건이면 전환당 비용은 산출할 수 없어요. 전환은 상담 90일·구독 30일 동안 늘 수 있어 최근 주는 잠정이에요.</p>');
   }
   const gt = rvSlot('gaTable');
@@ -1169,8 +1168,8 @@ function renderReviewLayout(){
     const col = function(h, arr, cls){ return '<div class="rv-ins-col ' + (cls || '') + '"><h4>' + h + '</h4><ul>' + (arr.length ? arr.map(function(t){ return '<li>' + escH(t) + '</li>'; }).join('') : '<li class="rv-na">없음</li>') + '</ul></div>'; };
     const ol = (doc.organic && doc.organic.lines) || [];
     const org = ol.length ? '<div class="rv-org"><b>자연 검색 참고</b>' + (doc.organic.range ? ' <small>(' + escH(doc.organic.range) + ')</small>' : '') + '<ul>' + ol.map(function(t){ return '<li>' + escH(t) + '</li>'; }).join('') + '</ul></div>' : '';
-    ib.innerHTML = '<div class="rv-ins">' + col('확인된 성과', ok) + col('문제점과 가설', pr) + col('이번 주 할 일', td, 'rv-todo') + '</div>' + (hold ? '<div class="rv-foot">판단 보류 ' + hold + '건 — 표본·측정 한계로 결론을 내리지 않은 항목이에요. 설정 변경 이력과 함께 상세 영역에서 확인하세요.</div>' : '') + org;
-    rvSetHead('insightBox', '인사이트', '회의 판단과 이번 주 조치');
+    ib.innerHTML = '<div class="rv-ins">' + col('확인된 성과', ok) + col('문제점과 가설', pr) + col('' + RVPL + ' 할 일', td, 'rv-todo') + '</div>' + (hold ? '<div class="rv-foot">판단 보류 ' + hold + '건 — 표본·측정 한계로 결론을 내리지 않은 항목이에요. 설정 변경 이력과 함께 상세 영역에서 확인하세요.</div>' : '') + org;
+    rvSetHead('insightBox', '인사이트', '회의 판단과 ' + RVPL + ' 조치');
   }
 }
 window.setMeetingBanner = async function(o){
