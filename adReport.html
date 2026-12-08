@@ -2107,5 +2107,239 @@ loadPeriod(defaultPeriod()); renderAll();
   _ready = true; _resolveReady(true);
 })();
 </script>
+<style id="rvxStyle">
+/* ===== rvx: 읽기 쉬운 접수표·상세 영역 (리뷰 레이아웃 보완) ===== */
+.status-bar{max-width:1020px !important;}
+#statusInner{max-width:none !important; width:100%; box-sizing:border-box;}
+#errorBanner{max-width:1020px; margin-left:auto; margin-right:auto;}
+.rv-ins-col li:nth-child(n+4){display:none;}
+.rvx-na{color:#8a9690; font-weight:400;}
+.rvx-t{width:100%;}
+.rvx-t th{background:#edf3ef; color:#2b3a34; font-weight:600; font-size:12px; text-align:left; padding:9px 10px; white-space:nowrap;}
+.rvx-t td{padding:11px 10px; border-bottom:1px solid #dde6e1; font-size:13.5px; color:#1f2a25; vertical-align:top; text-align:left;}
+.rvx-t td.lbl{font-weight:600;}
+.rvx-t td.c{white-space:nowrap;}
+.rvx-src{color:#5d6b65;}
+.rvx-note{color:#5d6b65; font-size:12px; line-height:1.6; margin:8px 2px 2px;}
+.rvx-src-line{color:#8a9690; font-size:11px; margin:4px 2px 0;}
+.rvx-edit-btn{margin:10px 0 0;}
+body:not(.rvx-inq-edit) .rvx-inq-raw, body:not(.rvx-inq-edit) .card:has(#inqTable) > .add-row{display:none;}
+body.rvx-inq-edit #rvxInq{display:none;}
+#rvxDetail .rvx-card{padding:4px 2px 8px;}
+#rvxDetail .rvx-h{font-size:19px; font-weight:800; color:#173f31; margin:0 0 6px; padding-bottom:12px; border-bottom:1px solid #dde6e1;}
+.rvx-d{border-bottom:1px solid #dde6e1; padding:12px 0 14px;}
+.rvx-d:last-child{border-bottom:none;}
+.rvx-d > summary{list-style:none; cursor:pointer; font-weight:700; font-size:14px; color:#173f31; margin-bottom:10px;}
+.rvx-d > summary::-webkit-details-marker{display:none;}
+.rvx-d > summary::before{content:'▶'; display:inline-block; font-size:10px; margin-right:7px; color:#1f5a45;}
+.rvx-d[open] > summary::before{content:'▼';}
+.rvx-raw > summary{cursor:pointer; font-weight:700; font-size:14px; color:#2b3a34; padding:12px 4px;}
+.rvx-raw > summary small{font-weight:400; color:#8a9690; margin-left:6px;}
+.rvx-empty{color:#8a9690; font-size:13px; padding:6px 2px;}
+@media print{
+  body.print-detail .summary-area{display:block !important;}
+  .rvx-inq-raw, .card:has(#inqTable) > .add-row, .rvx-edit-btn{display:none !important;}
+  #rvxInq{display:block !important;}
+  .memo-section:has(textarea:placeholder-shown){display:none !important;}
+  #rvxDetail .rvx-d{break-inside:avoid;}
+  #rvxDetail .rvx-d > summary::before{content:'▼';}
+  .rvx-t td{padding:8px 8px; font-size:12px;}
+  .rvx-t th{padding:7px 8px; font-size:11px;}
+}
+</style>
+<script id="rvxScript">
+/* ===== rvx: 읽기 쉬운 접수표·상세 영역 (리뷰 레이아웃 보완, 데이터 구조·기존 함수 변경 없음) ===== */
+(function(){
+  if(window.__rvxLoaded) return; window.__rvxLoaded = true;
+  const H = s => (s === null || s === undefined) ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const blank = v => v === undefined || v === null || String(v).trim() === '';
+  const N = v => { if(blank(v)) return null; const n = Number(String(v).replace(/[^0-9.\-]/g,'')); return isFinite(n) ? n : null; };
+  const na = t => '<span class="rvx-na">' + (t || '미수집') + '</span>';
+  const cnt = (v, u) => { const n = N(v); return n === null ? na() : n.toLocaleString('en-US') + u; };
+  const pct = v => { const n = N(v); return n === null ? na() : (Math.round(n * 100) / 100) + '%'; };
+  const sec = v => { const n = N(v); return n === null ? na() : Math.round(n) + '초'; };
+  const tm = iso => { try { return iso ? fmtTime(iso) : ''; } catch(e){ return iso || ''; } };
+  const mdd = d => { try { return d ? md(d) : ''; } catch(e){ return d || ''; } };
+  const T = (heads, rows) => '<div class="table-wrap"><table class="dt rvx-t"><tr>' + heads.map(h => '<th>' + h + '</th>').join('') + '</tr>'
+    + rows.map(r => '<tr>' + r.map((c, i) => '<td' + (i === 0 ? ' class="lbl"' : '') + '>' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';
+  const openState = {};
+  const D = (k, title, inner, note, src) => '<details class="rvx-d" data-k="' + k + '"' + (openState[k] === false ? '' : ' open') + '><summary>' + title + '</summary>'
+    + inner + (note ? '<p class="rvx-note">' + note + '</p>' : '') + (src ? '<p class="rvx-src-line">' + src + '</p>' : '') + '</details>';
+
+  const SRC_LABEL = [[/^\(direct\)/,'직접 유입'],[/inpock/,'인포크 링크'],[/instagram/,'인스타그램'],[/chatgpt|ai-assistant/,'ChatGPT'],[/google \/ cpc/,'구글 유료 광고'],[/youtube \/ ad/,'유튜브 광고'],[/youtube/,'유튜브 링크'],[/naver/,'네이버'],[/google \/ organic/,'구글 자연 검색']];
+  function gaPretty(s){
+    if(blank(s)) return na();
+    const parts = String(s).split(/\s+—\s+/); const srcs = parts[0]; const tail = parts.slice(1).join(' — ');
+    const m = tail.match(/(\d+)\s*건/); const hit = SRC_LABEL.find(([re]) => re.test(srcs));
+    return (hit ? '<b>' + H(hit[1]) + '</b> ' : '') + '<span class="rvx-src">' + H(srcs) + '</span>' + (m ? ' · 그날 ' + m[1] + '건' : (tail ? ' · ' + H(tail) : ''));
+  }
+
+  /* 03 실제 고객 접수 — 읽기용 표 + 편집 전환 */
+  function renderInqView(){
+    const t = document.getElementById('inqTable'); if(!t) return;
+    const card = t.closest('.card'); if(!card) return;
+    const wrap = t.closest('.table-wrap'); if(wrap) wrap.classList.add('rvx-inq-raw');
+    let box = document.getElementById('rvxInq');
+    if(!box){
+      box = document.createElement('div'); box.id = 'rvxInq'; card.insertBefore(box, card.firstChild);
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-small no-print rvx-edit-btn';
+      btn.textContent = '✏️ 접수 편집';
+      btn.addEventListener('click', () => { const on = document.body.classList.toggle('rvx-inq-edit'); btn.textContent = on ? '✔ 편집 닫기' : '✏️ 접수 편집'; if(!on) renderInqView(); });
+      box.insertAdjacentElement('afterend', btn);
+    }
+    const list = (doc && Array.isArray(doc.inquiries)) ? doc.inquiries : [];
+    if(!list.length){ box.innerHTML = '<div class="rvx-empty">이 기간에 입력된 실제 고객 접수가 없어요.</div>'; return; }
+    const v = x => blank(x) ? na('미확인') : H(x);
+    box.innerHTML = T(['접수 일시 · 한국 시간','고객이 답한 인지 경로','같은 날 측정 유입 (참고)','광고 기여','유효 문의','계약'],
+      list.map(r => ['<span class="c">' + H(r.at) + '</span>', v(r.said), gaPretty(r.ga), v(r.paid), v(r.valid), v(r.contract)]));
+  }
+
+  /* 상세 영역 — 읽기용 표 (자동 조회 값), 기존 입력·편집 영역은 접어서 보관 */
+  const QG = [['paid','구글 유료 광고'],['youtube','유튜브 일반 링크'],['direct','직접 유입'],['naver','네이버 검색·블로그 등'],['googleOrganic','구글 자연 검색'],['other','기타·출처 미확인'],['ai','ChatGPT 등 AI 서비스'],['instagram','인스타그램·인포크']];
+  const LK = [['instream1','광고 본체 · instream1'],['sitelink_contact','상담 신청하기 · sitelink_contact'],['sitelink_project','주거 조명 사례 · sitelink_project'],['sitelink','변경 전 통합 · sitelink']];
+  function srcLine(meta){
+    meta = meta || {}; const s = String(meta.source || ''); const a = []; const kinds = [];
+    if(/GA4|애널리틱스/.test(s)) kinds.push('구글 애널리틱스');
+    if(/Google Ads|애즈/.test(s)) kinds.push('구글 애즈');
+    if(kinds.length) a.push(kinds.join('·')); else if(s) a.push(H(short(s, 40)));
+    if(meta.queriedAt) a.push(H(tm(meta.queriedAt)) + ' 조회');
+    if(meta.range) a.push('범위 ' + H(meta.range));
+    if(meta.provisional) a.push('잠정');
+    return a.length ? '출처 · ' + a.join(' · ') : '';
+  }
+  function verFor(re){
+    const v = (doc.verifications || []).filter(x => re.test(String(x.item || '')));
+    return v.map(x => H(x.content) + (x.result ? ' — <b>' + H(x.result) + '</b>' : '')).join('<br>');
+  }
+  const FIELD = {cost:'광고비', impressions:'노출', clicks:'클릭', views:'조회', conversions:'전환', users:'사용자', visitors:'상담 페이지 방문', starters:'작성 시작', submits:'완료', spent:'누적 사용액', remaining:'남은 예산', asOf:'기준일', leadEvents:'주요 이벤트'};
+  function pathLabel(p){
+    p = String(p || '');
+    let m = p.match(/^data\.campaigns\.([^.]+)\.(\w+)$/);
+    if(m){ const c = (doc.data.campaigns || []).find(x => x.code === m[1]); return (c ? c.name : m[1]) + ' ' + (FIELD[m[2]] || m[2]); }
+    m = p.match(/^data\.ga\.(\w+)\.(\w+)$/);
+    if(m) return ({all:'전체', yt01:'상담 광고', nonYt01:'광고 외'}[m[1]] || m[1]) + ' ' + (FIELD[m[2]] || m[2]);
+    m = p.match(/^campaignStatus\.([^.]+)\.(\w+)$/);
+    if(m){ const c = (doc.data.campaigns || []).find(x => x.code === m[1]); return (c ? c.name : m[1]) + ' ' + (FIELD[m[2]] || m[2]); }
+    m = p.match(/^insights\.(\w+)\.(.+)$/);
+    if(m) return ({links:'링크별', quality:'유입 품질', paths:'미완료자 경로', internal:'내부 트래픽', classify:'광고 분류'}[m[1]] || '상세 분석') + ' ' + m[2].replace(/\./g, ' ');
+    if(p === 'cumulative') return '광고 시작 후 누적';
+    if(p === 'organic.lines') return '자연 검색 참고';
+    if(p === 'review.state') return '검토 상태';
+    if(p === 'meta.source') return '데이터 출처 표시';
+    return p;
+  }
+  const short = (s, n) => { s = String(s === undefined || s === null ? '' : s); return s.length > n ? s.slice(0, n) + '…' : s; };
+  function revRows(){
+    const revs = (doc.revisions || []).filter(r => r && r.at);
+    const groups = [];
+    revs.forEach(r => {
+      const key = String(r.at).slice(0, 16) + '|' + (r.note || '');
+      const g = groups.length && groups[groups.length - 1].key === key ? groups[groups.length - 1] : null;
+      if(g) g.items.push(r); else groups.push({key, at:r.at, note:r.note || '', items:[r]});
+    });
+    const cum = s => { const p = String(s || '').split('|'); if(p.length < 5 || !p[0]) return '(빈칸)'; const n = N(p[2]); return mdd(p[0]) + '~' + mdd(p[1]) + ' · ' + (n === null ? '미수집' : n.toLocaleString('en-US') + '원') + ' · 구독 ' + (blank(p[4]) ? '미수집' : p[4] + '건'); };
+    return groups.slice(-6).reverse().map(g => {
+      const first = g.items.slice(0, 3).map(r => {
+        if(r.path === 'cumulative') return '광고 시작 후 누적 ' + H(cum(r.old)) + ' → ' + H(cum(r.new));
+        const o = blank(r.old) ? '(빈칸)' : short(r.old, 18), n = blank(r.new) ? '(빈칸)' : short(r.new, 18);
+        return H(pathLabel(r.path)) + ' ' + H(o) + ' → ' + H(n);
+      }).join(' · ');
+      const more = g.items.length > 3 ? ' 외 ' + (g.items.length - 3) + '건' : '';
+      return ['<span class="c">' + H(tm(g.at)) + '</span>', (g.note ? '<b>' + H(short(g.note, 60)) + '</b><br>' : '') + first + more];
+    });
+  }
+  function renderDetailView(){
+    const area = document.querySelector('.detail-area'); if(!area || !doc) return;
+    let box = document.getElementById('rvxDetail');
+    if(!box){
+      box = document.createElement('div'); box.id = 'rvxDetail'; box.className = 'section';
+      const pt = area.querySelector('.detail-print-title');
+      if(pt) pt.insertAdjacentElement('afterend', box); else area.insertBefore(box, area.firstChild);
+      const raw = document.createElement('details'); raw.id = 'rvxRaw'; raw.className = 'section rvx-raw no-print';
+      raw.innerHTML = '<summary>원자료 입력·편집 <small>자동 조회 값 확인·수정, 전체 수정 이력</small></summary>';
+      ['insPathSection','insSection','adDetailSection','logSection'].forEach(id => { const e = document.getElementById(id); if(e) raw.appendChild(e); });
+      area.appendChild(raw);
+      box.addEventListener('toggle', e => { const d = e.target; if(d && d.dataset && d.dataset.k) openState[d.dataset.k] = d.open; }, true);
+    }
+    const ins = doc.insights || {}; const meta = ins.meta || {}; const col = meta.collected || {};
+    const parts = [];
+
+    const P = ins.paths || {};
+    if(col.paths || !blank(P.targetUsers)){
+      const rows = [['전체 미완료자 경로 탐색 대상', cnt(P.targetUsers, '명')]];
+      [['contactActions','작성 시작 → /contact (상담 페이지)'],['home','작성 시작 → 홈 (/ · /HOME)'],['service','작성 시작 → /service (서비스 안내)'],['about','작성 시작 → /about (회사 소개)'],['project','작성 시작 → 프로젝트·설계 사례']]
+        .forEach(([k, l]) => { if(!blank(P[k])) rows.push([l, cnt(P[k], '명')]); });
+      (P.otherRows || []).forEach(r => { if(r && !blank(r.path)) rows.push(['작성 시작 → ' + H(r.path), cnt(r.users, '명')]); });
+      rows.push(['다음 페이지 기록이 없는 사용자', blank(P.noFollow) ? na('미확인') : cnt(P.noFollow, '명')]);
+      const seq = (P.sequences || []).filter(r => r && !blank(r.seq)).map(r => H(r.seq) + ' ' + cnt(r.users, '명')).join(' · ');
+      const T0 = N(P.targetUsers);
+      parts.push(D('paths', '미완료자 경로', T(['확인한 경로','사용자'], rows),
+        (T0 !== null ? T0 + '명은 작성 시작 후 완료 기록이 없는 사용자의 경로 탐색 대상이에요. ' : '')
+        + '화면에 표시된 경로의 수치만 적었어요. /contact가 다시 표시됐다는 사실로 추가 입력 여부를 알 수 없고, 대상에서 표시 인원을 뺀 차이를 이탈로 계산하지 않아요.'
+        + (seq ? '<br>그다음 경로(+2단계): ' + seq : ''), srcLine(meta)));
+    }
+
+    const Q = ins.quality || {};
+    if(col.quality){
+      const rows = QG.map(([k, l]) => ({l, q:Q[k] || {}})).filter(x => !blank(x.q.sessions) || !blank(x.q.activeUsers))
+        .sort((a, b) => (N(b.q.sessions) || 0) - (N(a.q.sessions) || 0))
+        .map(x => [H(x.l), cnt(x.q.activeUsers, '명'), cnt(x.q.sessions, '회'), pct(x.q.engagementRate), sec(x.q.avgEngagementSec), cnt(x.q.keyEvents, '건')]);
+      const vq = verFor(/유입 품질/);
+      parts.push(D('quality', '유입 품질', rows.length ? T(['유입 경로','활성 사용자','세션','참여율','세션당 참여','주요 이벤트'], rows) : '<div class="rvx-empty">' + na() + '</div>',
+        '활성 사용자는 유입 경로 사이에 중복될 수 있어 더하지 않아요. 30세션 미만 경로는 표본이 적어 판단하지 않아요.' + (vq ? '<br>' + vq : ''), srcLine(meta)));
+    }
+
+    const L = ins.links || {};
+    if(col.links){
+      const rows = LK.map(([k, l]) => ({l, x:L[k] || {}})).filter(o => Object.values(o.x).some(v => !blank(v)))
+        .map(o => [H(o.l), cnt(o.x.activeUsers, '명'), cnt(o.x.sessions, '회'), cnt(o.x.contactVisitors, '명'), cnt(o.x.starters, '명'), cnt(o.x.submits, '명')]);
+      parts.push(D('links', '광고 링크별 성과', rows.length ? T(['광고 링크','활성 사용자','세션','상담 방문','작성 시작','완료'], rows) : '<div class="rvx-empty">' + na() + '</div>',
+        '세션 수동 캠페인 이름 yt01로 조회했어요. 12월 2일 이전 사이트링크는 개별 링크로 나눌 수 없어요. 주거 사례 링크는 /house에 먼저 도착하며, 링크별 사용자 수는 중복될 수 있어요.', srcLine(meta)));
+    }
+
+    const I = ins.internal || {};
+    if(col.internal || !blank(I.filterState)){
+      const rows = [];
+      if(!blank(I.filterState)) rows.push(['내부 트래픽 제외 필터', H(I.filterState)]);
+      if(!blank(I.note)) rows.push(['확인 내용', H(I.note)]);
+      if(!blank(I.leadTestPossible)) rows.push(['테스트 포함 가능성', H(I.leadTestPossible)]);
+      if(!blank(I.checkedAt)) rows.push(['확인 일자', H(I.checkedAt)]);
+      parts.push(D('internal', '내부 트래픽', T(['확인 항목','기록'], rows),
+        '직원 방문이 필터에 잡히지 않았을 수 있어요. 테스트로 판정할 근거를 확인할 때까지 원본 건수를 유지해요.', srcLine(meta)));
+    }
+
+    const items = (typeof changelog !== 'undefined' && changelog && Array.isArray(changelog.items)) ? changelog.items : [];
+    const inP = items.filter(it => it.date >= period.start && it.date <= period.end).sort((a, b) => a.date < b.date ? -1 : 1);
+    const before = items.filter(it => it.date < period.start && diffDays(it.date, period.start) <= 30 && /타겟팅|입찰|예산|전환/.test(it.category || ''));
+    parts.push(D('changes', '설정 변경 기록',
+      inP.length ? T(['날짜','대상','항목','바뀐 내용'], inP.map(it => ['<span class="c">' + H(mdd(it.date)) + '</span>', H(it.code), '<span class="c">' + H(it.category) + '</span>', H(it.content)])) : '<div class="rvx-empty">이 기간의 설정 변경 기록이 없어요.</div>',
+      before.length ? '기간 시작 전 30일 이내 변경 이력: ' + before.map(it => H(mdd(it.date)) + ' ' + H(it.code) + '·' + H(it.category)).join(', ') + ' — 현재 설정값은 화면에서 다시 확인하기 전까지 미확인이에요.' : '', '출처 · Google Ads 변경 내역 · 리포트 설정 변경 기록'));
+
+    const vs = (doc.verifications || []);
+    parts.push(D('verify', '검증 기록',
+      vs.length ? T(['확인일 · 검증 항목','대조 결과'], vs.map(x => ['<span class="c">' + H(mdd(x.date)) + '</span> · ' + H(x.item), H(x.content) + (x.result ? '<br><b>' + H(x.result) + '</b>' : '')])) : '<div class="rvx-empty">검증 기록이 없어요.</div>',
+      '', ''));
+
+    const rr = revRows();
+    parts.push(D('revs', '수정 이력', rr.length ? T(['기록 시점','반영 내용'], rr) : '<div class="rvx-empty">수정 이력이 없어요.</div>',
+      '최근 변경을 시점별로 묶어 최대 6건만 보여줘요. 전체 이력은 아래 \'원자료 입력·편집\'에서 확인할 수 있어요.', ''));
+
+    box.innerHTML = '<div class="rvx-card"><h3 class="rvx-h">상세 영역</h3>' + parts.join('') + '</div>';
+  }
+
+  function rvxRender(){
+    try { renderInqView(); } catch(e){ console.warn('rvx inq', e); }
+    try { renderDetailView(); } catch(e){ console.warn('rvx detail', e); }
+  }
+  window.rvxRender = rvxRender;
+  ['renderAll','renderInquiries','renderVerifications','renderChanges','renderInsights'].forEach(n => {
+    const f = window[n]; if(typeof f !== 'function' || f.__rvx) return;
+    const w = function(){ const r = f.apply(this, arguments); rvxRender(); return r; };
+    w.__rvx = true; window[n] = w;
+  });
+  if(window.adReportReady && typeof window.adReportReady.then === 'function') window.adReportReady.then(rvxRender);
+  else document.addEventListener('DOMContentLoaded', rvxRender);
+})();
+</script>
 </body>
 </html>
