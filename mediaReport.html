@@ -2707,7 +2707,7 @@ function renderSearch(){
     box.insertAdjacentHTML('beforeend', `<details class="card srch-card srch-form no-print"><summary><b>네이버 값 직접 입력</b> <span class="srch-src">서치어드바이저 화면의 값·검색어 표를 붙여 넣기 (자동 조회가 막힐 때)</span></summary>
       <div class="srch-fr"><label>조회 기간</label><input type="date" id="nvStart" value="${r.start || ''}"> ~ <input type="date" id="nvEnd" value="${r.end || ''}"><label>데이터 최신일</label><input type="date" id="nvAsOf" value="${nv.asOf || ''}"></div>
       <div class="srch-fr"><label>클릭수</label><input type="text" id="nvClicks" value="${t.clicks ?? ''}"><label>노출수</label><input type="text" id="nvImps" value="${t.impressions ?? ''}"><label>이전 기간 클릭·노출</label><input type="text" id="nvPrev" placeholder="예: 2026-11-23~2026-11-29 18 520" value="${nv.prev && nv.prev.range ? `${nv.prev.range.start}~${nv.prev.range.end} ${nv.prev.clicks ?? ''} ${nv.prev.impressions ?? ''}` : ''}"></div>
-      <textarea id="nvPaste" placeholder="검색어 표를 복사해 붙여넣기 — 한 줄에 '검색어  클릭수  노출수  (클릭률)' (탭 또는 쉼표 구분)"></textarea>
+      <textarea id="nvPaste" placeholder="서치어드바이저 '검색 키워드 TOP 30' 표를 그대로 복사해 붙여넣기 (한 줄에 '검색어  클릭수  노출수  (클릭률)' 형식도 됨)"></textarea>
       <button class="btn" onclick="applyNaverManual()">네이버 값 적용</button></details>`); }
   document.getElementById('srchQueries').innerHTML = SEARCH_ENGINES.map(E => {
     const d = S[E.k]; const qs = d && Array.isArray(d.queries) ? d.queries.slice() : [];
@@ -2736,15 +2736,27 @@ function renderSearch(){
   const sec = document.getElementById('sectionSearch'); if(sec) sec.classList.toggle('srch-has', has);
 }
 function parseSearchRows(text){
-  return String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
-    const cells = (l.includes('\t') ? l.split('\t') : l.split(/\s*,\s*/)).map(x => x.trim()).filter(Boolean);
-    const nums = []; let q = [];
-    cells.forEach(c => { if(/^[\d,.]+%?$/.test(c)) nums.push(c); else if(!nums.length) q.push(c); });
-    if(!q.length || !nums.length || /^(검색어|키워드|순위)$/.test(q[0])) return null;
-    const qq = q.join(' ').replace(/^\d+\s+/, '');
-    const n = nums.map(x => Number(x.replace(/[,%]/g, '')));
-    return {q:qq, clicks:n[0], impressions:n.length > 1 ? n[1] : null, ctr:n.length > 2 ? n[2] : null};
-  }).filter(Boolean);
+  // 한 줄에 '검색어 클릭 노출 (CTR)'인 표와, 네이버 서치어드바이저처럼 '순위 / 검색어 / 클릭·노출·CTR'이 여러 줄로 나뉘어 복사되는 표를 모두 읽음
+  const isNum = c => /^[\d,.]+%?$/.test(c), isInt = c => /^\d+$/.test(c);
+  const isHead = s => /^(no|#|순위|검색어|키워드|검색 키워드)$/i.test(s);
+  const toRow = (q, nums) => { const n = nums.map(x => Number(x.replace(/[,%]/g, ''))); return {q, clicks:n[0], impressions:n.length > 1 ? n[1] : null, ctr:n.length > 2 ? n[2] : null}; };
+  const out = []; let pend = '';
+  String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(l => {
+    let cells = (l.includes('\t') ? l.split('\t') : l.split(/\s*,\s*/)).map(x => x.trim()).filter(Boolean);
+    if(cells.length > 1 && isInt(cells[0]) && !isNum(cells[1])) cells = cells.slice(1);      // 맨 앞 순위 번호
+    const q = [], nums = [];
+    cells.forEach(c => { if(!nums.length && !isNum(c)) q.push(c); else if(isNum(c)) nums.push(c); });
+    const qq = q.join(' ').replace(/^\d+\s+/, '').trim();
+    if(qq){
+      if(q.some(isHead) || (!nums.length && /클릭|노출|CTR/i.test(qq))){ pend = ''; return; }   // 표 머리글
+      if(nums.length){ pend = ''; out.push(toRow(qq, nums)); }
+      else pend = qq;                                                                          // 검색어만 있는 줄 → 다음 숫자 줄과 합침
+      return;
+    }
+    if(pend && nums.length >= 2){ out.push(toRow(pend, nums)); pend = ''; return; }
+    if(nums.length === 1 && isInt(nums[0])) pend = '';                                         // 순위 번호만 있는 줄
+  });
+  return out;
 }
 function applyNaverManual(){
   const v = id => (document.getElementById(id) || {}).value || '';
