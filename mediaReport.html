@@ -893,7 +893,7 @@ window.authGate = (function(){
           if(e && e.code === 'permission-denied'){
             overlay(user.email + ' 계정은 접근 권한이 없습니다.<br>승인된 계정으로 다시 로그인하세요.');
             const btn = document.getElementById('authBtn'); btn.textContent = '다른 계정으로 로그인';
-            btn.onclick = () => firebase.auth().signOut().then(login);
+            btn.onclick = login; // 클릭하자마자 계정 선택 창을 띄움 (예전엔 로그아웃을 기다리는 사이 브라우저가 팝업을 막아 아무 창도 안 떴음)
             return;
           }
         }
