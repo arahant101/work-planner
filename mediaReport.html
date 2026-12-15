@@ -1428,7 +1428,7 @@ function refreshTrendChart(){
     callback:(v)=> (r.empty || v < r.dataMin - 1e-9 || v > r.dataMax + 1e-9) ? '' : (r.signed ? fmtSigned(v) : Number(v).toLocaleString())});
   const options = {
     responsive:true, maintainAspectRatio:false, animation:false,
-    layout:{padding:{top:22, bottom:26, left:128, right:24}},
+    layout:{padding:{top:22, bottom:26, left:152, right:24}},
     interaction:{mode:'index', intersect:false},
     plugins:{
       legend:{display:false}, valueLabels:{enabled:true, font:'700 13px -apple-system, sans-serif'},
@@ -1507,7 +1507,7 @@ const seriesNamePlugin = {
       const meta = chart.getDatasetMeta(di);
       const idx = ds.data.findIndex(v => v != null);
       if(idx < 0 || !meta.data[idx]) return;
-      items.push({name: ds.seriesName, color: ds.borderColor, y: meta.data[idx].y});
+      items.push({name: ds.seriesName, color: ds.borderColor, y: meta.data[idx].y, dash: ds.borderDash || null, hp: /^HP/.test(ds.seriesName)});
     });
     if(!items.length) return;
     items.sort((a,b) => a.y - b.y);
@@ -1517,7 +1517,16 @@ const seriesNamePlugin = {
     ctx.save();
     ctx.font = '400 13px -apple-system, sans-serif';
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    items.forEach(it => { ctx.fillStyle = it.color; ctx.fillText(it.name, chartArea.left - 14, it.y); });
+    items.forEach(it => {
+      const tx = chartArea.left - 14;
+      ctx.fillStyle = it.color; ctx.fillText(it.name, tx, it.y);
+      // HP 선은 이름 앞에 선 모양 범례(실선=View, 점선=방문자)를 그려 구분한다 (2026-12-15)
+      if(it.hp){
+        const x2 = tx - ctx.measureText(it.name).width - 6, x1 = x2 - 26;
+        ctx.save(); ctx.strokeStyle = it.color; ctx.lineWidth = 2.2; ctx.setLineDash(it.dash || []);
+        ctx.beginPath(); ctx.moveTo(x1, it.y); ctx.lineTo(x2, it.y); ctx.stroke(); ctx.restore();
+      }
+    });
     ctx.restore();
   }
 };
@@ -1569,12 +1578,18 @@ function buildTrendChartSVG(s, R){
   const names = [];
   series.forEach(se => {
     const i = se.vals.findIndex(v => v != null);
-    if(i >= 0) names.push({name: se.name, color: se.color, y: yOf(se.vals[i], se.r)});
+    if(i >= 0) names.push({name: se.name, color: se.color, y: yOf(se.vals[i], se.r), dash: se.dash, hp: /^HP/.test(se.name)});
   });
   names.sort((a,b) => a.y - b.y);
   for(let i = 1; i < names.length; i++){ if(names[i].y - names[i-1].y < 19) names[i].y = names[i-1].y + 19; }
   names.forEach(nm => {
     labels += `<text x="${padLeft - 16}" y="${(nm.y + 5).toFixed(1)}" font-size="16" font-weight="400" text-anchor="end" fill="${nm.color}">${nm.name}</text>`;
+    // HP 선은 이름 앞에 선 모양 범례(실선=View, 점선=방문자) (2026-12-15)
+    if(nm.hp){
+      const tw = measureTextWidth(nm.name, '400 16px -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif');
+      const x2 = padLeft - 16 - tw - 7, x1 = Math.max(2, x2 - 30);
+      labels += `<line x1="${x1.toFixed(1)}" y1="${nm.y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${nm.y.toFixed(1)}" stroke="${nm.color}" stroke-width="2.6"${nm.dash ? ` stroke-dasharray="${nm.dash}"` : ''}/>`;
+    }
   });
   series.forEach(se => {
     const pts = se.vals.map((v,i) => v == null ? null : [xOf(i), yOf(v, se.r)]);
