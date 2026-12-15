@@ -144,6 +144,19 @@ input[type="file"]{display:none;}
 
 /* ===== 콘텐츠 유형 구분(3열 배치) ===== */
 .tab-panel{display:block; margin-bottom:12px; padding-top:0; border-top:none;}
+/* ===== 주간 요약 · 향후 전략 (2026-12-15 추가: 첫 장 하단) ===== */
+.weekly-summary{margin-top:10px;}
+.weekly-summary .ws-card{padding:10px 14px;}
+.weekly-summary .ws-head{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;}
+.weekly-summary .ws-head h3{font-size:13.5px;font-weight:800;color:var(--text);margin:0;}
+.weekly-summary .ws-meta{font-size:11px;color:var(--text-light);}
+.weekly-summary textarea{width:100%;min-height:76px;border:1px solid var(--border);border-radius:7px;padding:7px 9px;font:inherit;font-size:12.6px;line-height:1.55;color:var(--text);background:var(--surface-2);resize:vertical;box-sizing:border-box;}
+.weekly-summary .ws-hint{font-size:11px;color:var(--text-light);margin-top:4px;}
+.weekly-summary ul.ws-list{display:none;margin:0;padding-left:16px;font-size:12.3px;line-height:1.55;color:var(--text);}
+.weekly-summary ul.ws-list li{margin:1px 0;}
+.weekly-summary ul.ws-list li.ws-strategy{list-style:none;margin-left:-16px;margin-top:2px;}
+.weekly-summary ul.ws-list li.ws-strategy b{font-weight:800;}
+.weekly-summary:not(.ws-has) .ws-print-hide-empty{}
 .content-subtitle{font-size:13.5px; font-weight:800; color:var(--text); margin-bottom:6px; display:flex; align-items:baseline; gap:6px;}
 .content-subtitle .cnt-badge{font-size:10.8px; font-weight:400; color:var(--text-light); text-transform:none;}
 
@@ -663,6 +676,10 @@ table.hp-table mark.hp-max-hl{
 @media (max-width:900px){ .srch-grid{grid-template-columns:1fr;} .srch-ms{grid-template-columns:repeat(2,1fr);} }
 @media print{
   .section-search{break-before:page; page-break-before:always;}
+  .weekly-summary textarea, .weekly-summary .ws-hint, .weekly-summary .ws-meta{display:none !important;}
+  .weekly-summary ul.ws-list{display:block !important;}
+  .weekly-summary:not(.ws-has){display:none !important;}
+  .weekly-summary{break-inside:avoid; page-break-inside:avoid;}
   .section-search:not(.srch-has){display:none !important;}
   .srch-grid{grid-template-columns:1fr 1fr !important; gap:6px !important; margin-bottom:6px !important;}
   .srch-card{padding:6px 8px !important; break-inside:avoid;}
@@ -800,6 +817,15 @@ table.hp-table mark.hp-max-hl{
         <div id="tab-blog" class="tab-panel">
           <h3 class="content-subtitle">Blog</h3>
           <div class="card post-card"><div class="post-grid" id="grid-blog"></div></div>
+        </div>
+      </div>
+      <!-- 주간 요약 · 향후 전략 (2026-12-15 추가) — 인쇄 시 첫 장 하단 -->
+      <div class="weekly-summary" id="weeklySummary">
+        <div class="card ws-card">
+          <div class="ws-head"><h3>주간 요약 · 향후 전략</h3><span class="ws-meta" id="wsMeta"></span></div>
+          <textarea id="wsText" placeholder="한 줄에 한 항목씩 입력 (2줄 요약 + '향후 전략:'으로 시작하는 줄)" oninput="onWeeklySummaryInput(this)"></textarea>
+          <div class="ws-hint">한 줄 = 한 항목. '향후 전략:'으로 시작하는 줄은 인쇄 시 굵은 머리말로 표시됩니다. 직접 고친 내용은 자동 작업이 덮어쓰지 않습니다.</div>
+          <ul class="ws-list" id="wsList"></ul>
         </div>
       </div>
     </div>
@@ -1077,7 +1103,8 @@ function initState(){
     },
     homepage:{rows:[]},
     daily:{}, // { "YYYY-MM-DD": {yt:"구독자", ig:"팔로워"} }
-    search: emptySearch() // 자연 검색 성과(구글·네이버) — 기간별
+    search: emptySearch(), // 자연 검색 성과(구글·네이버) — 기간별
+    summary: emptySummary() // 주간 요약 · 향후 전략 (첫 장 하단)
   };
 }
 function escAttr(s){
@@ -1681,7 +1708,53 @@ function renderAll(){
   renderHomepage();
   refreshSummary();
   renderSearch();
+  renderWeeklySummary();
 }
+
+/* ===================================================================
+   주간 요약 · 향후 전략 (2026-12-15 추가)
+   state.summary = {lines:[...], source:'auto'|'manual', updatedAt}
+   - 화면: textarea에서 직접 편집(한 줄 = 한 항목) → source:'manual'
+   - 자동 작업: setWeeklySummary(lines) — 사람이 고친 값(manual)은 덮어쓰지 않음
+   - 인쇄: 02 콘텐츠 현황 아래(첫 장 하단)에 목록으로 출력, 비어 있으면 숨김
+=================================================================== */
+function emptySummary(){ return {lines:[], source:'', updatedAt:''}; }
+function summaryState(){ if(!state.summary) state.summary = emptySummary(); return state.summary; }
+function renderWeeklySummary(){
+  const sm = summaryState();
+  const box = document.getElementById('weeklySummary'); if(!box) return;
+  const ta = document.getElementById('wsText');
+  const lines = (sm.lines || []).filter(l => String(l).trim());
+  if(ta && document.activeElement !== ta) ta.value = lines.join('\n');
+  const ul = document.getElementById('wsList');
+  if(ul) ul.innerHTML = lines.map(l => {
+    const t = String(l).trim();
+    const m = t.match(/^(향후 전략)\s*[:：]\s*(.*)$/);
+    return m ? `<li class="ws-strategy"><b>▶ ${escAttr(m[1])}</b> · ${escAttr(m[2])}</li>` : `<li>${escAttr(t)}</li>`;
+  }).join('');
+  box.classList.toggle('ws-has', lines.length > 0);
+  const meta = document.getElementById('wsMeta');
+  if(meta) meta.textContent = lines.length ? ((sm.source === 'manual' ? '직접 입력' : '자동 작성') + (sm.updatedAt ? ' · ' + sTime(sm.updatedAt) : '')) : '';
+}
+function onWeeklySummaryInput(el){
+  const sm = summaryState();
+  sm.lines = el.value.split('\n').map(s => s.trim()).filter(Boolean);
+  sm.source = 'manual'; sm.updatedAt = new Date().toISOString();
+  renderWeeklySummary();
+  scheduleAutoSave();
+}
+/* 자동 작업용: setWeeklySummary(['요약 1','요약 2','향후 전략: …'], {force:false}) */
+function setWeeklySummary(lines, opts){
+  opts = opts || {};
+  const sm = summaryState();
+  if(sm.source === 'manual' && (sm.lines||[]).length && !opts.force) return {ok:false, keptManual:true, period:state.period};
+  sm.lines = (Array.isArray(lines) ? lines : String(lines||'').split('\n')).map(s => String(s).trim()).filter(Boolean);
+  sm.source = opts.source || 'auto'; sm.updatedAt = new Date().toISOString();
+  renderWeeklySummary();
+  scheduleAutoSave();
+  return {ok:true, period:state.period, lines:sm.lines.length};
+}
+function getWeeklySummary(){ const sm = summaryState(); return {period:state.period, lines:(sm.lines||[]).slice(), source:sm.source, updatedAt:sm.updatedAt}; }
 
 let _periodChangeTimer = null;
 function onPeriodChange(){
@@ -1738,6 +1811,7 @@ function resetContentForPeriod(start, end){
   state.homepage = {rows:[]};
   state.daily = {};
   state.search = emptySearch();
+  state.summary = emptySummary();
 }
 
 /* 두 날짜 구간이 겹치는 일수를 계산 (겹치지 않으면 0) */
@@ -1772,7 +1846,7 @@ function loadOrResetPeriod(newStart, newEnd){
     // 이번 기간 데이터가 아니다 → 빈 슬롯으로 되돌린다 (예: 이전 주로 이동했는데
     // 겹치지 않는 기간에 있던 Blog 글이 그대로 남아있던 문제).
     clearPostsOutsidePeriod(newStart, newEnd);
-    if(!(match.period && match.period.start === newStart && match.period.end === newEnd)) state.search = emptySearch(); // 검색 성과는 기간이 정확히 같을 때만 불러옴
+    if(!(match.period && match.period.start === newStart && match.period.end === newEnd)){ state.search = emptySearch(); state.summary = emptySummary(); } // 검색 성과·주간 요약은 기간이 정확히 같을 때만 불러옴
   } else {
     resetContentForPeriod(newStart, newEnd);
   }
@@ -2881,6 +2955,7 @@ function applyStateFromData(data){
   state.homepage = data.homepage || state.homepage;
   state.daily = data.daily || {};
   state.search = data.search || emptySearch();
+  state.summary = data.summary || emptySummary();
 }
 
 /* 게시일(date)이 채워져 있는데 [start, end] 범위 밖인 글은 이번 기간의 데이터가
@@ -2969,6 +3044,14 @@ function estimatePrintHeight(){
       h += (many ? 24 : 27) + (lines - 1) * 14.5;
     });
   });
+  // 주간 요약 · 향후 전략 카드 (첫 장 하단)
+  const sl = ((state.summary && state.summary.lines) || []).filter(l => String(l).trim());
+  if(sl.length){
+    const sFont = '12.3px -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    const sW = 690; // 인쇄 시 요약 목록 폭(px)
+    h += 52; // 카드 여백 + 제목 + 위 간격
+    sl.forEach(l => { h += 19 * Math.max(1, Math.ceil(measureTextWidth(String(l), sFont) / sW)); });
+  }
   return h;
 }
 function applyPrintFit(){
