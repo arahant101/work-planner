@@ -1132,7 +1132,7 @@ function renderReviewLayout(){
     if(!sum){ const parts = []; if(fv !== null) parts.push('상담 광고로 들어온 ' + fmtN(fv, 0) + '명 중 ' + (fs === null ? '미수집' : fmtN(fs, 0) + '명') + '이 작성을 시작했고 정상 제출 기록은 ' + (fc === null ? '미수집' : fmtN(fc, 0) + '명') + '이에요.'); if(inqN !== null && inqN !== undefined) parts.push('홈페이지 실제 문의 ' + fmtN(inqN, 0) + '건에 유료 광고가 기여했는지는 ' + ((A.inq && A.inq.paid) ? A.inq.paid + '건 확인' : '미확인') + '이에요.'); sum = parts.join(' '); }
     const nxt = B.next || (m && m.todos && m.todos[0]) || '';
     const banner = '<div class="rv-banner"><b>회의 요약</b><span>' + escH(sum || '미수집') + '</span>' + (nxt ? '<b>다음 확인</b><span>' + escH(nxt) + '</span>' : '') + '</div>';
-    cb.innerHTML = '<div class="rv-two">' + left + right + '</div>' + banner;
+    cb.innerHTML = '<div class="rv-two">' + left + right + '</div>';   // 2026-12-22: 하단 '회의 요약 · 다음 확인' 배너 제거 — 첫 장 요약 칸(rv3)에서 한 번에 입력
   }
   const kt = rvSlot('keyTable');
   if(kt){
@@ -2409,10 +2409,13 @@ body.rvx-inq-edit #rvxInq{display:none;}
 .rv3-sum{ margin-top:14px; background:#fff; border:1px solid var(--rv-line); border-left:4px solid var(--rv-g); border-radius:12px; padding:12px 16px; }
 .rv3-sum-h{ display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; color:var(--rv-g); margin-bottom:4px; }
 .rv3-sum-h small{ font-weight:500; color:var(--rv-sub); }
-.rv3-sum-h .btn{ margin-left:auto; }
+.rv3-sum-h small + .btn{ margin-left:auto; } .rv3-sum-h .btn + .btn{ margin-left:6px; }
 .rv3-sum ol{ margin:0; padding-left:20px; }
 .rv3-sum li{ font-size:14px; line-height:1.6; font-weight:600; color:var(--rv-ink); }
 .rv3-sum li.rv3-empty{ color:#8a9690; font-weight:500; list-style:none; margin-left:-20px; }
+.rv3-sum-add{ margin:4px 0 2px; font-size:12px; }
+.rv3-sum-hint{ font-size:11.5px; color:var(--rv-sub); margin:2px 0 4px; }
+.rv3-sum li small{ font-weight:500; color:var(--rv-sub); }
 .rv3-sum textarea{ width:100%; border:1px solid var(--rv-line); border-radius:8px; padding:6px 8px; font-size:13.5px; line-height:1.5; margin:3px 0; resize:vertical; min-height:40px; }
 .rv3-tag{ display:inline-block; font-size:10.5px; font-weight:700; border-radius:5px; padding:0 6px; margin-left:5px; vertical-align:1px; white-space:nowrap; }
 .rv3-tag.old{ background:#eceeed; color:#5d6b65; } .rv3-tag.live{ background:#e2ece6; color:#173f31; } .rv3-tag.test{ background:#fff0d9; color:#8a4b00; } .rv3-tag.learn{ background:#e8f1fd; color:#1d5fb8; }
@@ -2470,29 +2473,46 @@ body.rvx-inq-edit #rvxInq{display:none;}
   const hasNum = c => CAMP_NUM.some(k => !blank(c[k]));
 
   /* ---------- 첫 장 2줄 요약 ---------- */
+  const SUM_MAX = 5;
+  const splitLines = arr => (Array.isArray(arr) ? arr : [arr]).map(x => String(x === null || x === undefined ? '' : x)).join('\n').split(/\n+/).map(x => x.trim()).filter(Boolean);
+  function bannerLines(){ const B = doc.banner || {}; const a = []; if(!blank(B.summary)) a.push(String(B.summary).trim()); if(!blank(B.next)) a.push('다음 확인: ' + String(B.next).trim()); return a; }
   function renderSummary2(){
     const hero = document.getElementById('rvHero'); if(!hero) return;
     let box = document.getElementById('rv3Sum');
     if(!box){ box = document.createElement('div'); box.id = 'rv3Sum'; box.className = 'rv3-sum'; hero.insertAdjacentElement('afterend', box); }
-    const S = doc.summary2 || {lines:[]}; const lines = (S.lines || []).filter(x => !blank(x));
+    const S = doc.summary2 || {lines:[]}; let lines = (S.lines || []).filter(x => !blank(x));
+    const fromBanner = !lines.length && bannerLines().length; if(fromBanner) lines = bannerLines();
     const editing = box.dataset.edit === '1';
-    const head = '<div class="rv3-sum-h">' + RVPL + ' 요약<small>' + (S.by === 'manual' ? '직접 작성' : (lines.length ? '자동 작성 · 검토 대상' : '')) + '</small><button type="button" class="btn btn-small no-print" id="rv3SumBtn">' + (editing ? '✔ 저장' : '✏️ 요약 편집') + '</button></div>';
-    box.innerHTML = head + (editing
-      ? '<textarea id="rv3L1" placeholder="1줄 — ' + RVPL + ' 결론(광고비·실제 접수·구독 단가 등 숫자 포함)">' + H((S.lines || [])[0] || '') + '</textarea><textarea id="rv3L2" placeholder="2줄 — 다음 판단·할 일">' + H((S.lines || [])[1] || '') + '</textarea>'
-      : '<ol>' + (lines.length ? lines.map(t => '<li>' + H(t) + '</li>').join('') : '<li class="rv3-empty">아직 요약이 없어요. 자동 조회 후 두 줄 요약이 들어가요.</li>') + '</ol>');
-    document.getElementById('rv3SumBtn').onclick = async () => {
-      if(box.dataset.edit !== '1'){ box.dataset.edit = '1'; renderSummary2(); return; }
-      const l = [document.getElementById('rv3L1').value, document.getElementById('rv3L2').value].map(x => String(x).trim()).filter(Boolean);
-      box.dataset.edit = '';
-      await window.setWeeklySummary(l, {by:'manual'});
-    };
+    const label = S.by === 'manual' ? '직접 작성' : (fromBanner ? '이전 회의 요약 문구' : (lines.length ? '자동 작성 · 검토 대상' : ''));
+    const head = '<div class="rv3-sum-h">' + RVPL + ' 요약<small>' + label + '</small>' + (editing ? '<button type="button" class="btn btn-small no-print" id="rv3SumCancel">취소</button>' : '') + '<button type="button" class="btn btn-small no-print" id="rv3SumBtn">' + (editing ? '✔ 저장' : '✏️ 요약 편집') + '</button></div>';
+    if(editing){
+      let n = +(box.dataset.n || 0); if(!n) n = Math.min(SUM_MAX, Math.max(2, lines.length)); box.dataset.n = n;
+      const prev = box.__draft || lines;
+      let ta = '';
+      for(let k = 0; k < n; k++) ta += '<textarea class="rv3-sum-ta" data-k="' + k + '" placeholder="' + (k === 0 ? '1줄 — ' + RVPL + ' 결론(광고비·실제 접수·구독 단가 등 숫자 포함)' : (k === 1 ? '2줄 — 다음 판단·할 일' : (k + 1) + '줄 — 추가 요약·다음 확인')) + '">' + H(prev[k] || '') + '</textarea>';
+      box.innerHTML = head + '<div class="rv3-sum-hint no-print">한 칸이 한 줄이에요. 여러 줄을 한 칸에 붙여 넣으면 줄마다 나눠 저장돼요(최대 ' + SUM_MAX + '줄). 비운 칸은 저장되지 않아요.</div>' + ta
+        + (n < SUM_MAX ? '<button type="button" class="btn btn-small no-print rv3-sum-add" id="rv3SumAdd">＋ 줄 추가</button>' : '');
+      const grab = () => [...box.querySelectorAll('.rv3-sum-ta')].map(t => t.value);
+      const add = document.getElementById('rv3SumAdd');
+      if(add) add.onclick = () => { box.__draft = grab(); box.dataset.n = Math.min(SUM_MAX, n + 1); renderSummary2(); const t = box.querySelectorAll('.rv3-sum-ta'); if(t.length) t[t.length - 1].focus(); };
+      document.getElementById('rv3SumCancel').onclick = () => { box.dataset.edit = ''; box.dataset.n = ''; box.__draft = null; renderSummary2(); };
+      document.getElementById('rv3SumBtn').onclick = async () => {
+        const all = splitLines(grab());
+        if(all.length > SUM_MAX && typeof showToast === 'function') showToast('요약은 최대 ' + SUM_MAX + '줄까지 저장돼요 — 뒤쪽 ' + (all.length - SUM_MAX) + '줄은 빠졌어요', true);
+        box.dataset.edit = ''; box.dataset.n = ''; box.__draft = null;
+        await window.setWeeklySummary(all.slice(0, SUM_MAX), {by:'manual'});
+      };
+    } else {
+      box.innerHTML = head + '<ol>' + (lines.length ? lines.map(t => '<li>' + H(t) + '</li>').join('') : '<li class="rv3-empty">아직 요약이 없어요. 자동 조회 후 두 줄 요약이 들어가요. ✏️ 요약 편집으로 직접 쓸 수 있어요.</li>') + '</ol>';
+      document.getElementById('rv3SumBtn').onclick = () => { box.dataset.edit = '1'; box.dataset.n = ''; box.__draft = null; renderSummary2(); };
+    }
   }
   window.setWeeklySummary = async function(lines, opt){
     await window.adReportReady; opt = opt || {};
     const by = opt.by === 'manual' ? 'manual' : 'auto';
     const prev = doc.summary2 || {lines:[], by:''};
     if(by === 'auto' && prev.by === 'manual' && (prev.lines || []).some(x => !blank(x)) && !opt.force) return {ok:true, keptManual:true, lines:prev.lines};
-    const L = (Array.isArray(lines) ? lines : [lines]).map(x => String(x || '').trim()).filter(Boolean).slice(0, 2);
+    const L = splitLines(lines).slice(0, by === 'manual' ? SUM_MAX : 2);   // 자동 작성은 2줄, 직접 작성은 최대 5줄
     const old = (prev.lines || []).join(' / ');
     doc.summary2 = {lines:L, by, updatedAt:new Date().toISOString()};
     if(old !== L.join(' / ')) logRev('summary2', old, L.join(' / '), by, RVPL + ' 2줄 요약');
@@ -2655,7 +2675,27 @@ body.rvx-inq-edit #rvxInq{display:none;}
   }
 
   /* ---------- 문구 조정 · 분석 보완 ---------- */
+  /* '해당 없음' 표시 — 값이 없는 게 정상인 칸(일예산 상시 캠페인의 총예산 잔여·남은 일수, 세션 0 유입 그룹의 비율)을 '미수집'과 구분 */
+  const QGL = {paid:'구글 유료 광고', youtube:'유튜브 일반 링크', direct:'직접 유입', naver:'네이버 검색·블로그 등', googleOrganic:'구글 자연 검색', other:'기타·출처 미확인', ai:'ChatGPT 등 AI 서비스', instagram:'인스타그램·인포크'};
+  function naTweak(){
+    const NA = t => '<span class="rv-na" title="' + t + '">해당 없음</span>';
+    const swap = (el, t) => { if(!el) return; if(el.querySelector('.rv-na')){ el.querySelectorAll('.rv-na').forEach(x => { if(/미수집/.test(x.textContent)){ x.textContent = '해당 없음'; x.title = t; } }); } else if(el.textContent.trim() === '미수집') el.innerHTML = NA(t); else { [...el.childNodes].forEach(nd => { if(nd.nodeType === 3 && nd.textContent.trim() === '미수집') nd.textContent = '해당 없음'; }); } };
+    const M = doc.campaignMeta || {};
+    const daily = (doc.data.campaigns || []).filter(c => (M[c.code] || {}).budgetType === 'daily');
+    const T1 = '일예산 · 종료일 없는 상시 캠페인 — 총예산 잔여 없음';
+    daily.forEach(c => {
+      ['left', 'need'].forEach(k => swap(document.getElementById('bd-' + c.code + '-' + k), T1));
+      document.querySelectorAll('table').forEach(tb => { const rows = [...tb.rows]; if(rows.length < 2) return;
+        const r = rows.find(x => x.cells[0] && /^남은 예산/.test(x.cells[0].textContent.trim())); if(!r) return;
+        [...rows[0].cells].forEach((th, i) => { if(th.textContent.trim().indexOf(c.name || c.code) === 0 && r.cells[i]) swap(r.cells[i], T1); }); });
+    });
+    const Q = ((doc.insights || {}).quality) || {};
+    Object.entries(Q).forEach(([k, g]) => { if(!g || String(g.sessions) !== '0' || !QGL[k]) return;
+      document.querySelectorAll('tr').forEach(tr => { if(tr.cells[0] && tr.cells[0].textContent.trim().indexOf(QGL[k]) === 0) [...tr.cells].slice(1).forEach(td => swap(td, '세션 0 — 비율·평균을 계산할 수 없음')); }); });
+  }
+  try{ const _rc = refreshComputed; refreshComputed = function(){ const r = _rc.apply(this, arguments); try{ naTweak(); }catch(e){} return r; }; }catch(e){}
   function tweakTexts(){
+    naTweak();
     document.querySelectorAll('#summaryGrid .rv-kpi-sub').forEach(el => { if(el.textContent === '두 캠페인 합계') el.textContent = '운영 캠페인 전체 합계'; });
     document.querySelectorAll('#cumBox .rv-foot').forEach(el => { el.innerHTML = el.innerHTML.replace('구글 애즈에서 다시 조회한 값이에요', '구글 애즈에서 전체 캠페인(종료·상시·비교용)을 다시 조회한 값이에요'); });
   }
