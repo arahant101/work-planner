@@ -1259,7 +1259,7 @@ function emptyDoc(p){
   return {schema:2, kind:KIND, key:p.key, period:{start:p.start, end:p.end},
     data:emptyDataset(), compare: IS_WEEKLY ? null : emptyDataset(),
     campaignStatus:{}, details:{viewDrop:[], age:[], device:[], placement:[], sitelink:[]}, insights:emptyInsights(),
-    inquiries:[], verifications:[], review:{state:'', note:'', updatedAt:''}, organic:{lines:[], range:'', source:'', queriedAt:''}, cumulative:{start:'', end:'', totalCost:'', subCost:'', subConv:'', conConv:'', source:'', queriedAt:''}, banner:{summary:'', next:'', updatedAt:''},
+    inquiries:[], verifications:[], review:{state:'', note:'', updatedAt:''}, organic:{lines:[], range:'', source:'', queriedAt:''}, cumulative:{start:'', end:'', totalCost:'', subCost:'', subConv:'', conConv:'', source:'', queriedAt:''}, banner:{summary:'', next:'', updatedAt:''}, summary2:{lines:[], by:'', updatedAt:''}, campaignMeta:{}, infeedCompare:null, deviceFunnel:{},
     meta:{source:'', queryStart:'', queryEnd:'', compareStart:'', compareEnd:'', lastFetchedAt:'', dataQueriedAt:'', writtenAt:'', lastFetchOk:null, lastError:'', lastErrorAt:'', fetchCount:0},
     src:{}, revisions:[], memo:''};
 }
@@ -1278,7 +1278,7 @@ function normalizeDoc(v, key){
   d.compare = IS_WEEKLY ? null : normDataset(v.compare);
   d.campaignStatus = v.campaignStatus || {};
   Object.keys(d.details).forEach(k => d.details[k] = Array.isArray(v.details && v.details[k]) ? v.details[k] : []);
-  d.inquiries = Array.isArray(v.inquiries) ? v.inquiries.map(normInq) : []; d.verifications = Array.isArray(v.verifications) ? v.verifications : []; d.review = Object.assign(d.review, v.review || {}); d.organic = Object.assign(d.organic, v.organic || {}); d.cumulative = Object.assign(d.cumulative, v.cumulative || {}); d.banner = Object.assign(d.banner, v.banner || {}); d.inqCheck = Object.assign({gaLeads:'', tests:'', real:'', note:'', updatedAt:''}, v.inqCheck || {}); if(!Array.isArray(d.organic.lines)) d.organic.lines = [];
+  d.inquiries = Array.isArray(v.inquiries) ? v.inquiries.map(normInq) : []; d.verifications = Array.isArray(v.verifications) ? v.verifications : []; d.review = Object.assign(d.review, v.review || {}); d.organic = Object.assign(d.organic, v.organic || {}); d.cumulative = Object.assign(d.cumulative, v.cumulative || {}); d.banner = Object.assign(d.banner, v.banner || {}); d.summary2 = Object.assign({lines:[], by:'', updatedAt:''}, v.summary2 || {}); if(!Array.isArray(d.summary2.lines)) d.summary2.lines = []; d.campaignMeta = (v.campaignMeta && typeof v.campaignMeta === 'object') ? v.campaignMeta : {}; d.infeedCompare = v.infeedCompare || null; d.deviceFunnel = v.deviceFunnel || {}; d.inqCheck = Object.assign({gaLeads:'', tests:'', real:'', note:'', updatedAt:''}, v.inqCheck || {}); if(!Array.isArray(d.organic.lines)) d.organic.lines = [];
   d.insights = normInsights(v.insights); d.meta = Object.assign(d.meta, v.meta); d.src = v.src || {}; d.revisions = Array.isArray(v.revisions) ? v.revisions : []; d.memo = v.memo || '';
   return d;
 }
@@ -1362,7 +1362,7 @@ function reportHasContent(d){
   if(Object.values(d.campaignStatus || {}).some(s => Object.values(s).some(v => !isBlank(v)))) return true;
   if(insightsHasContent(d.insights)) return true;
   if((d.inquiries || []).length) return true;
-if(d.memo && d.memo.trim()) return true;
+if(d.memo && d.memo.trim()) return true; if(d.infeedCompare && (d.infeedCompare.blocks || []).length) return true;
   if(Object.values(d.details || {}).some(a => a.length)) return true;
   return false;
 }
@@ -2402,6 +2402,287 @@ body.rvx-inq-edit #rvxInq{display:none;}
   });
   if(window.adReportReady && typeof window.adReportReady.then === 'function') window.adReportReady.then(rvxRender);
   else document.addEventListener('DOMContentLoaded', rvxRender);
+})();
+</script>
+<style id="rv3Style">
+/* ===== rv3 (2026-12-22): 캠페인 구간 구분 · 계획 예산 vs 실제 지출 · 인피드 영상 비교 · 첫 장 2줄 요약 · 기기별 이탈 ===== */
+.rv3-sum{ margin-top:14px; background:#fff; border:1px solid var(--rv-line); border-left:4px solid var(--rv-g); border-radius:12px; padding:12px 16px; }
+.rv3-sum-h{ display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; color:var(--rv-g); margin-bottom:4px; }
+.rv3-sum-h small{ font-weight:500; color:var(--rv-sub); }
+.rv3-sum-h .btn{ margin-left:auto; }
+.rv3-sum ol{ margin:0; padding-left:20px; }
+.rv3-sum li{ font-size:14px; line-height:1.6; font-weight:600; color:var(--rv-ink); }
+.rv3-sum li.rv3-empty{ color:#8a9690; font-weight:500; list-style:none; margin-left:-20px; }
+.rv3-sum textarea{ width:100%; border:1px solid var(--rv-line); border-radius:8px; padding:6px 8px; font-size:13.5px; line-height:1.5; margin:3px 0; resize:vertical; min-height:40px; }
+.rv3-tag{ display:inline-block; font-size:10.5px; font-weight:700; border-radius:5px; padding:0 6px; margin-left:5px; vertical-align:1px; white-space:nowrap; }
+.rv3-tag.old{ background:#eceeed; color:#5d6b65; } .rv3-tag.live{ background:#e2ece6; color:#173f31; } .rv3-tag.test{ background:#fff0d9; color:#8a4b00; } .rv3-tag.learn{ background:#e8f1fd; color:#1d5fb8; }
+.rv3-t td small, .rv3-t th small{ display:block; font-size:10.5px; color:var(--rv-sub); font-weight:500; }
+.rv3-t td.rv3-key{ background:#f3f8f5; font-weight:800; color:var(--rv-g); }
+.rv3-t tr.rv3-hl td{ background:#f3f8f5; }
+.rv3-t tr.rv3-hl td.lbl{ color:var(--rv-g); }
+.rv3-t th.rv3-grp{ text-align:center !important; border-left:2px solid #fff !important; }
+.rv3-sub-h{ font-size:13px; font-weight:800; margin:14px 0 6px; color:var(--rv-ink); }
+.rv3-sub-h small{ font-weight:500; color:var(--rv-sub); margin-left:6px; }
+.rv3-era{ font-size:12px; color:var(--rv-sub); margin:0 0 8px; line-height:1.6; }
+.rv3-era b{ color:var(--rv-ink); }
+.rv3-mini{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px; }
+@media (max-width:760px){ .rv3-mini{ grid-template-columns:1fr; } }
+@media print{ .rv3-sum, .rv3-card, .rv3-mini > div{ break-inside:avoid; } .rv3-sum li{ font-size:11.5px; } .rv3-sum{ padding:6px 10px; margin-top:6px; } .rv3-mini{ grid-template-columns:1fr 1fr !important; } }
+</style>
+<script>
+/* ===== rv3 (2026-12-22) — 데이터 구조는 기존 그대로, 아래 항목만 추가 ===================================
+   · doc.summary2      {lines:[줄1, 줄2], by:'auto'|'manual', updatedAt}      — 첫 장 2줄 요약 (setWeeklySummary / getWeeklySummary)
+   · doc.campaignMeta  {코드:{era:'기존'|'상시'|'비교용', creative, startDate, endDate, budgetType:'total'|'daily',
+                         dailyBudget, totalBudget, planDaily, status, learning, campaignId, placement, note}}   (setCampaignMeta)
+   · doc.infeedCompare {blocks:[{label, start, end, rows:[{code, name, video, cost, impressions, views, clicks, conversions, convRate, followViews}]}],
+                         note, source, queriedAt}                                                             (setInfeedCompare)
+   · doc.deviceFunnel  {range, seg:{yt01:{mobile:{visitors,starters,submits}, desktop:{…}, tablet:{…}}, all:{…}}, source, queriedAt} (setDeviceFunnel)
+   · 계획 예산 = 일평균 계획 예산(일예산 또는 총예산 ÷ 운영 일수, planDaily가 있으면 그 값) × 이 기간 안의 운영 일수 — 실제 지출과 구분해 표시
+=========================================================================================================== */
+(function(){
+  if(window.__rv3Loaded) return; window.__rv3Loaded = true;
+  const H = s => (s === null || s === undefined) ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const blank = v => v === undefined || v === null || String(v).trim() === '';
+  const N = v => { if(blank(v)) return null; const n = Number(String(v).replace(/[^0-9.\-]/g,'')); return isFinite(n) ? n : null; };
+  const na = t => '<span class="rv-na">' + (t || '미수집') + '</span>';
+  const W = v => (v === null || v === undefined || !isFinite(v)) ? na() : Math.round(v).toLocaleString('en-US') + '원';
+  const C = (v, u) => (v === null || v === undefined || !isFinite(v)) ? na() : Math.round(v).toLocaleString('en-US') + (u || '');
+  const P = (v, d) => (v === null || v === undefined || !isFinite(v)) ? na() : v.toFixed(d === undefined ? 2 : d) + '%';
+  const div = (a, b) => (a === null || b === null || b === undefined) ? null : (b === 0 ? NaN : a / b);
+  const ERA = {'기존':['old','기존 · 종료'], '상시':['live','상시'], '비교용':['test','비교용']};
+  const metaOf = code => ((doc && doc.campaignMeta) || {})[code] || {};
+  const effEnd = () => minS(period.end, (doc.meta && doc.meta.queryEnd) || expectedAsOf(period));
+  function activeDays(m){
+    const s = m.startDate || period.start, e = m.endDate || '9999-12-31';
+    const a = maxS(s, period.start), b = minS(e, effEnd());
+    return a <= b ? diffDays(a, b) + 1 : 0;
+  }
+  function dailyPlan(m, code){
+    if(m.budgetType === 'daily') return N(m.dailyBudget);
+    if(N(m.planDaily) !== null) return N(m.planDaily);
+    const st = (doc.campaignStatus || {})[code] || {};
+    const tb = N(m.totalBudget) !== null ? N(m.totalBudget) : N(st.budget);
+    const s = m.startDate || st.startDate, e = m.endDate || st.endDate;
+    return (tb !== null && s && e) ? tb / (diffDays(s, e) + 1) : null;
+  }
+  function planOf(c){ const m = metaOf(c.code); if(!m || (!m.startDate && !m.budgetType && !m.dailyBudget && !m.planDaily && !m.totalBudget)) return null; const d = dailyPlan(m, c.code); return d === null ? null : d * activeDays(m); }
+  function eraTag(code){ const m = metaOf(code); const e = ERA[m.era]; let t = e ? '<span class="rv3-tag ' + e[0] + '">' + e[1] + '</span>' : ''; if(m.learning) t += '<span class="rv3-tag learn">학습 중</span>'; return t; }
+  const hasNum = c => CAMP_NUM.some(k => !blank(c[k]));
+
+  /* ---------- 첫 장 2줄 요약 ---------- */
+  function renderSummary2(){
+    const hero = document.getElementById('rvHero'); if(!hero) return;
+    let box = document.getElementById('rv3Sum');
+    if(!box){ box = document.createElement('div'); box.id = 'rv3Sum'; box.className = 'rv3-sum'; hero.insertAdjacentElement('afterend', box); }
+    const S = doc.summary2 || {lines:[]}; const lines = (S.lines || []).filter(x => !blank(x));
+    const editing = box.dataset.edit === '1';
+    const head = '<div class="rv3-sum-h">' + RVPL + ' 요약<small>' + (S.by === 'manual' ? '직접 작성' : (lines.length ? '자동 작성 · 검토 대상' : '')) + '</small><button type="button" class="btn btn-small no-print" id="rv3SumBtn">' + (editing ? '✔ 저장' : '✏️ 요약 편집') + '</button></div>';
+    box.innerHTML = head + (editing
+      ? '<textarea id="rv3L1" placeholder="1줄 — ' + RVPL + ' 결론(광고비·실제 접수·구독 단가 등 숫자 포함)">' + H((S.lines || [])[0] || '') + '</textarea><textarea id="rv3L2" placeholder="2줄 — 다음 판단·할 일">' + H((S.lines || [])[1] || '') + '</textarea>'
+      : '<ol>' + (lines.length ? lines.map(t => '<li>' + H(t) + '</li>').join('') : '<li class="rv3-empty">아직 요약이 없어요. 자동 조회 후 두 줄 요약이 들어가요.</li>') + '</ol>');
+    document.getElementById('rv3SumBtn').onclick = async () => {
+      if(box.dataset.edit !== '1'){ box.dataset.edit = '1'; renderSummary2(); return; }
+      const l = [document.getElementById('rv3L1').value, document.getElementById('rv3L2').value].map(x => String(x).trim()).filter(Boolean);
+      box.dataset.edit = '';
+      await window.setWeeklySummary(l, {by:'manual'});
+    };
+  }
+  window.setWeeklySummary = async function(lines, opt){
+    await window.adReportReady; opt = opt || {};
+    const by = opt.by === 'manual' ? 'manual' : 'auto';
+    const prev = doc.summary2 || {lines:[], by:''};
+    if(by === 'auto' && prev.by === 'manual' && (prev.lines || []).some(x => !blank(x)) && !opt.force) return {ok:true, keptManual:true, lines:prev.lines};
+    const L = (Array.isArray(lines) ? lines : [lines]).map(x => String(x || '').trim()).filter(Boolean).slice(0, 2);
+    const old = (prev.lines || []).join(' / ');
+    doc.summary2 = {lines:L, by, updatedAt:new Date().toISOString()};
+    if(old !== L.join(' / ')) logRev('summary2', old, L.join(' / '), by, RVPL + ' 2줄 요약');
+    docs[doc.key] = doc; const saved = await saveNow(false); renderAll();
+    return {ok:true, saved, by, lines:L};
+  };
+  window.getWeeklySummary = function(){ return JSON.parse(JSON.stringify(doc.summary2 || {lines:[]})); };
+
+  /* ---------- 캠페인 구성 · 인피드 비교 · 기기별 이탈 저장 함수 ---------- */
+  window.setCampaignMeta = async function(o){
+    await window.adReportReady; o = o || {};
+    const keys = ['era','name','creative','startDate','endDate','budgetType','dailyBudget','totalBudget','planDaily','status','learning','campaignId','placement','goalAction','note'];
+    const cur = doc.campaignMeta || {}; const before = JSON.stringify(cur);
+    Object.entries(o).forEach(([code, m]) => { code = String(code).toLowerCase(); const x = Object.assign({}, cur[code] || {});
+      keys.forEach(k => { if(m && m[k] !== undefined) x[k] = (k === 'learning') ? !!m[k] : (/Budget$|planDaily/.test(k) ? cleanNum(m[k]) : String(m[k] === null ? '' : m[k]).trim()); });
+      cur[code] = x; });
+    doc.campaignMeta = cur;
+    const changed = before !== JSON.stringify(cur);
+    if(changed) logRev('campaignMeta', '', Object.keys(o).join(','), 'auto', '캠페인 구성·계획 예산 갱신');
+    docs[doc.key] = doc; const saved = await saveNow(false); renderAll();
+    return {ok:true, saved, changed, campaignMeta:cur};
+  };
+  window.setInfeedCompare = async function(o){
+    await window.adReportReady; o = o || {};
+    const F = ['cost','impressions','views','clicks','conversions','convRate','followViews'];
+    const blocks = (Array.isArray(o.blocks) ? o.blocks : []).map(b => ({label:String(b.label || ''), start:String(b.start || ''), end:String(b.end || ''),
+      rows:(Array.isArray(b.rows) ? b.rows : []).map(r => { const x = {code:String(r.code || '').toLowerCase(), name:String(r.name || ''), video:String(r.video || '')}; F.forEach(k => x[k] = cleanNum(r[k])); return x; })}));
+    const prev = JSON.stringify((doc.infeedCompare || {}).blocks || []);
+    doc.infeedCompare = {blocks, note:String(o.note || ''), source:String(o.source || ''), queriedAt:o.queriedAt || new Date().toISOString()};
+    const changed = prev !== JSON.stringify(blocks);
+    if(changed && prev !== '[]') logRev('infeedCompare', '', blocks.map(b => b.label).join(','), 'auto', '인피드 영상 비교 재조회');
+    if(changed && prev !== '[]' && doc.review && doc.review.state === 'final') doc.review = {state:'draft', note:'인피드 비교 재조회로 값 변경', updatedAt:new Date().toISOString()};
+    docs[doc.key] = doc; const saved = await saveNow(false); renderAll();
+    return {ok:true, saved, changed, infeedCompare:doc.infeedCompare};
+  };
+  window.setDeviceFunnel = async function(o){
+    await window.adReportReady; o = o || {};
+    const seg = {}; Object.entries(o.seg || {}).forEach(([s, devs]) => { seg[s] = {}; Object.entries(devs || {}).forEach(([d, v]) => { seg[s][d] = {visitors:cleanNum(v.visitors), starters:cleanNum(v.starters), submits:cleanNum(v.submits)}; }); });
+    const prev = JSON.stringify((doc.deviceFunnel || {}).seg || {});
+    doc.deviceFunnel = {range:String(o.range || ''), seg, source:String(o.source || ''), queriedAt:o.queriedAt || new Date().toISOString()};
+    if(prev !== JSON.stringify(seg) && prev !== '{}') logRev('deviceFunnel', '', '기기별 상담 단계', 'auto', '기기별 이탈 재조회');
+    docs[doc.key] = doc; const saved = await saveNow(false); renderAll();
+    return {ok:true, saved, deviceFunnel:doc.deviceFunnel};
+  };
+
+  /* ---------- 01 광고별 성과 — 구간 구분 · 계획 예산 vs 실제 광고비 ---------- */
+  function renderKey3(){
+    const kt = document.getElementById('keyTableRv'); if(!kt) return;
+    const ST = doc.campaignStatus || {};
+    const cs = (doc.data.campaigns || []).filter(hasNum);
+    let pSum = null, aSum = null;
+    const rows = cs.map(c => {
+      const m = metaOf(c.code);
+      const cost = N(c.cost), imp = N(c.impressions), clk = N(c.clicks), cv = N(c.conversions);
+      const plan = planOf(c); if(plan !== null) pSum = (pSum || 0) + plan; if(cost !== null) aSum = (aSum || 0) + cost;
+      const ctr = (imp && clk !== null) ? clk / imp * 100 : null;
+      const cpa = cv === null ? na() : (cv === 0 ? na('산출 불가') : W(cost / cv));
+      const goal = c.goal === '상담' ? '설계의뢰' : (c.goal === '구독' ? '채널 구독' : H(c.goal || ''));
+      const days = activeDays(m);
+      const per = (m.startDate || m.endDate) ? md(maxS(m.startDate || period.start, period.start)) + '–' + md(minS(m.endDate || effEnd(), effEnd())) + (days ? ' · ' + days + '일' : '') : '';
+      const st = ST[c.code] || {};
+      const rem = m.budgetType === 'daily' ? '<small>일예산 ' + W(N(m.dailyBudget)) + ' · 종료일 없음</small>' : (N(st.remaining) !== null ? W(N(st.remaining)) + (st.asOf ? '<small>' + md(st.asOf) + ' 기준</small>' : '') : (m.era === '기존' ? '<small>종료</small>' : na()));
+      return '<tr><td class="lbl"><b>' + H(c.name || c.code) + '</b>' + eraTag(c.code) + (m.creative ? '<small>소재 ' + H(m.creative) + '</small>' : '') + '</td><td class="lbl">' + goal + (per ? '<small>' + per + '</small>' : '') + '</td>'
+        + '<td class="num">' + (plan === null ? na() : W(plan)) + '</td><td class="num"><b>' + W(cost) + '</b></td><td class="num">' + (ctr === null ? na() : ctr.toFixed(2) + '%') + '</td><td class="num">' + C(cv, '건') + '</td><td class="num">' + cpa + '</td><td class="num">' + rem + '</td></tr>';
+    }).join('');
+    const tot = cs.length > 1 ? '<tr class="sep"><td class="lbl"><b>합계</b><small>전환은 목표가 달라 합치지 않음</small></td><td></td><td class="num">' + (pSum === null ? na() : W(pSum)) + '</td><td class="num"><b>' + W(aSum) + '</b></td><td></td><td></td><td></td><td></td></tr>' : '';
+    kt.classList.add('rv3-t');
+    kt.innerHTML = '<tr><th>광고 · 구분</th><th>목표 · 운영 기간</th><th class="num">계획 예산<small>일평균 × 운영일</small></th><th class="num">실제 광고비</th><th class="num">클릭률</th><th class="num">목표 전환</th><th class="num">전환당 비용</th><th class="num">남은 예산</th></tr>' + rows + tot;
+    const eras = cs.map(c => { const m = metaOf(c.code); return H(c.name || c.code) + (m.startDate || m.endDate ? '(' + (m.startDate ? md(m.startDate) : '') + '~' + (m.endDate ? md(m.endDate) : '상시') + ')' : ''); }).join(' · ');
+    const learn = cs.filter(c => metaOf(c.code).learning).map(c => H(c.name || c.code));
+    rvNote('keyTable', '<p>' + (eras ? '이 기간 운영 캠페인: ' + eras + '. ' : '') + '같은 영상이라도 캠페인이 바뀌면 다른 행으로 나눠 집계하고, 합계는 캠페인 행을 한 번씩만 더해요(중복·누락 없음).</p>'
+      + '<p>계획 예산 = 일평균 계획 예산 × 이 기간의 운영 일수(일예산 캠페인은 일예산, 총예산 캠페인은 총예산 ÷ 운영 일수). 총예산 캠페인은 날마다 실제 지출이 달라질 수 있어 계획과 실제를 나눠 적어요. 전환이 0건이면 전환당 비용은 산출할 수 없어요.</p>'
+      + (learn.length ? '<p>' + learn.join(' · ') + '은 입찰 전략 학습 중이에요 — 단기 변동만으로 효율이 낮다고 판단하지 않아요.</p>' : '')
+      + '<p>전환은 상담 90일·구독 30일 동안 늘 수 있어 최근 주는 잠정이에요.</p>');
+  }
+
+  /* ---------- 01-B 인피드 영상 비교 ---------- */
+  function renderInfeed(){
+    const anchor = document.getElementById('keyTable'); if(!anchor) return;
+    const sec0 = anchor.closest('.section'); if(!sec0) return;
+    let sec = document.getElementById('rv3InfeedSec');
+    const IC = doc.infeedCompare || {}; const blocks = (IC.blocks || []).filter(b => (b.rows || []).length);
+    if(!blocks.length){ if(sec) sec.style.display = 'none'; return; }
+    if(!sec){ sec = document.createElement('div'); sec.id = 'rv3InfeedSec'; sec.className = 'section'; sec0.insertAdjacentElement('afterend', sec); }
+    sec.style.display = '';
+    const cols = []; blocks.forEach(b => b.rows.forEach(r => cols.push({b, r})));
+    const d = r => { const cost = N(r.cost), imp = N(r.impressions), vw = N(r.views), clk = N(r.clicks), cv = N(r.conversions), fv = N(r.followViews);
+      return {cost, imp, vw, clk, cv, fv, vr: div(vw, imp) === null ? null : div(vw, imp) * 100, ctr: div(clk, imp) === null ? null : div(clk, imp) * 100, cr:N(r.convRate), cpa:div(cost, cv), cpf:div(cost, fv), fps:div(fv, cv)}; };
+    const V = cols.map(x => d(x.r));
+    const fmtCpa = v => (v !== null && isNaN(v)) ? na('산출 불가') : W(v);
+    const MET = [
+      ['실제 광고비', v => W(v.cost)], ['노출수', v => C(v.imp)], ['광고 조회수', v => C(v.vw)], ['조회율', v => P(v.vr), '조회 ÷ 노출'],
+      ['클릭수', v => C(v.clk)], ['클릭률(CTR)', v => P(v.ctr), '클릭 ÷ 노출'], ['YouTube 구독 전환', v => C(v.cv, '건')], ['구독 전환율', v => P(v.cr), '구글 애즈 전환율'],
+      ['구독자 1명당 비용(CPA)', v => fmtCpa(v.cpa), '광고비 ÷ 구독 전환', true], ['YouTube 후속 조회수', v => C(v.fv, '회')], ['후속 조회당 비용', v => fmtCpa(v.cpf), '광고비 ÷ 후속 조회'], ['구독 1건당 후속 조회', v => (v.fps === null || isNaN(v.fps)) ? na(v.fps === null ? '미수집' : '산출 불가') : v.fps.toFixed(2) + '회', '후속 조회 ÷ 구독']];
+    const grp = blocks.length > 1 ? '<tr><th></th>' + blocks.map(b => '<th class="num rv3-grp" colspan="' + b.rows.length + '">' + H(b.label) + '<small>' + H(md(b.start) + '–' + md(b.end)) + '</small></th>').join('') + '</tr>' : '';
+    const head = '<tr><th>지표</th>' + cols.map(x => '<th class="num">' + H(x.r.video || x.r.name) + '<small>' + H(x.r.name || x.r.code) + (blocks.length === 1 ? ' · ' + H(md(x.b.start) + '–' + md(x.b.end)) : '') + '</small></th>').join('') + '</tr>';
+    const body = MET.map(([l, f, s, key]) => '<tr' + (key ? ' class="rv3-hl"' : '') + '><td class="lbl">' + (key ? '<b>' + l + '</b>' : l) + (s ? '<small>' + s + '</small>' : '') + '</td>' + V.map(v => '<td class="num' + (key ? ' rv3-key' : '') + '">' + f(v) + '</td>').join('') + '</tr>').join('');
+    // 같은 기간 두 영상 차이(구독 단가)
+    const cmpLines = blocks.map(b => { if(b.rows.length < 2) return ''; const a = d(b.rows[0]), c2 = d(b.rows[1]);
+      if(a.cpa === null || c2.cpa === null || isNaN(a.cpa) || isNaN(c2.cpa)) return '';
+      const lo = a.cpa <= c2.cpa ? [b.rows[0], a, c2] : [b.rows[1], c2, a];
+      return H(b.label) + ': ' + H(lo[0].video || lo[0].name) + '의 구독 1명당 비용이 ' + W(lo[2].cpa - lo[1].cpa) + ' 낮음(' + Math.round((lo[2].cpa - lo[1].cpa) / lo[2].cpa * 100) + '%)'; }).filter(Boolean);
+    const anyLearn = cols.some(x => metaOf(x.r.code).learning);
+    sec.innerHTML = '<div class="section-head"><span class="eyebrow">01-B</span><h2>인피드 영상 비교</h2><span class="rv-sub-right">구글 애즈 · 같은 기간 · 구독 1명당 비용 중심</span></div>'
+      + '<div class="card pad rv3-card"><div class="table-wrap"><table class="dt rv3-t">' + grp + head + body + '</table></div>'
+      + '<div class="calc-note rv-note">' + (cmpLines.length ? '<p><b>' + cmpLines.join(' · ') + '</b></p>' : '')
+      + '<p>두 영상은 같은 기간(12월 21일부터)끼리만 직접 비교해요. 가장 중요한 지표는 구독자 1명당 비용이고, 구독 1건당 후속 조회가 높을수록 구독 뒤에도 채널을 계속 볼 가능성이 높은 구독자로 봐요(가설 — 후속 조회는 30일 동안 늘 수 있음).</p>'
+      + (anyLearn ? '<p>두 캠페인 모두 입찰 전략 학습 중이라 초기 며칠의 차이만으로 우열을 판단하지 않아요(12/28 1차 비교, 1/4 이후 14일 전체 비교 예정).</p>' : '')
+      + (IC.note ? '<p>' + H(IC.note) + '</p>' : '') + '<p class="rv-foot">출처 · ' + H(IC.source || '구글 애즈') + (IC.queriedAt ? ' · 조회 ' + H(rvMDot(IC.queriedAt)) : '') + '</p></div></div>';
+  }
+
+  /* ---------- 02 상담 — 기기별 이탈 · 측정 기록 구분 · 광고비 대비 효율 ---------- */
+  function renderConsult3(){
+    const gt = document.getElementById('gaTable'); if(!gt) return;
+    const card = gt.closest('.card'); if(!card) return;
+    let box = document.getElementById('rv3Consult');
+    if(!box){ box = document.createElement('div'); box.id = 'rv3Consult'; const note = card.querySelector('.rv-note'); if(note) card.insertBefore(box, note); else card.appendChild(box); }
+    const A = aggregate(doc.data); applyInqStats(A, inqStats(doc));
+    const Y = (A.seg && A.seg.yt01) || {};
+    const conCost = A.conCost;
+    const eff = [['상담 페이지 방문 1명당', div(conCost, Y.visitors)], ['작성 시작 1명당', div(conCost, Y.starters)], ['제출 완료 1명당', div(conCost, Y.submits)]];
+    const effT = '<div><div class="rv3-sub-h">광고비 대비 효율<small>상담 광고비 ' + W(conCost) + ' 기준</small></div><table class="dt rv-t rv3-t"><tr><th>지표</th><th class="num">상담 광고</th></tr>'
+      + eff.map(([l, v]) => '<tr><td class="lbl">' + l + '</td><td class="num">' + ((v !== null && isNaN(v)) ? na('산출 불가') : W(v)) + '</td></tr>').join('') + '</table></div>';
+    const ic = doc.inqCheck || {};
+    let inqN = (A.inq && A.inq.fromList) ? A.inq.n : N(A.imwebInquiries); if(inqN === null) inqN = N(ic.real);
+    const meas = '<div><div class="rv3-sub-h">상담 측정 기록 구분<small>서로 다른 기록 — 합치지 않음</small></div><table class="dt rv-t rv3-t"><tr><th>기록</th><th class="num">' + RVPL + '</th></tr>'
+      + '<tr><td class="lbl">실제 상담 접수<small>아임웹 입력폼 · 테스트 제외</small></td><td class="num">' + C(inqN, '건') + '</td></tr>'
+      + '<tr><td class="lbl">GA4 상담 완료 이벤트<small>generate_lead · 테스트 포함 가능</small></td><td class="num">' + C(N(ic.gaLeads), '건') + '</td></tr>'
+      + '<tr><td class="lbl">GA4 상담 광고 유입 완료<small>순서대로 도달한 사용자</small></td><td class="num">' + C(Y.submits, '명') + '</td></tr>'
+      + '<tr><td class="lbl">Google Ads 설계의뢰 전환<small>광고 귀속 전환</small></td><td class="num">' + C(A.conConv, '건') + '</td></tr></table></div>';
+    const DF = doc.deviceFunnel || {}; const ds = (DF.seg || {}).yt01 || {};
+    const devs = [['mobile','휴대전화'],['desktop','PC'],['tablet','태블릿']].filter(([k]) => ds[k]);
+    let devT = '';
+    if(devs.length){
+      devT = '<div class="rv3-sub-h">기기별 이탈 — 상담 광고 유입<small>' + H(DF.range || '') + ' · 구글 애널리틱스 사용자</small></div><table class="dt rv-t rv3-t"><tr><th>기기</th><th class="num">상담 페이지 방문</th><th class="num">작성 시작</th><th class="num">제출 완료</th><th class="num">작성 시작률</th><th class="num">방문 후 이탈</th></tr>'
+        + devs.map(([k, l]) => { const v = ds[k], vi = N(v.visitors), st = N(v.starters), sb = N(v.submits); const r = div(st, vi);
+          return '<tr><td class="lbl">' + l + '</td><td class="num">' + C(vi, '명') + '</td><td class="num">' + C(st, '명') + '</td><td class="num">' + C(sb, '명') + '</td><td class="num">' + ((r !== null && isNaN(r)) ? na('산출 불가') : P(r === null ? null : r * 100, 1)) + '</td><td class="num">' + ((vi === null || st === null) ? na() : C(vi - st, '명')) + '</td></tr>'; }).join('') + '</table>';
+    }
+    const tn = Object.entries(doc.campaignMeta || {}).filter(([, m]) => m.note && /전환|태그|추적/.test(m.note)).map(([code, m]) => H(m.note));
+    box.innerHTML = '<div class="rv3-mini">' + effT + meas + '</div>' + devT + (tn.length ? '<p class="rv-foot">전환 추적: ' + tn.join(' · ') + '</p>' : '');
+  }
+
+  /* ---------- 상세 영역 — 캠페인 구성 · 계획 예산 vs 실제 지출 ---------- */
+  function renderCampDetail(){
+    const area = document.querySelector('.detail-area'); if(!area) return;
+    let box = document.getElementById('rv3Camp');
+    const metas = doc.campaignMeta || {};
+    const cs = (doc.data.campaigns || []).filter(c => hasNum(c) || metas[c.code]);
+    if(!Object.keys(metas).length){ if(box) box.style.display = 'none'; return; }
+    if(!box){ box = document.createElement('div'); box.id = 'rv3Camp'; box.className = 'section'; const anchor = document.getElementById('rvxDetail'); if(anchor) anchor.insertAdjacentElement('beforebegin', box); else area.insertBefore(box, area.firstChild); }
+    box.style.display = '';
+    const rows = cs.map(c => { const m = metas[c.code] || {}; const plan = planOf(c), cost = N(c.cost); const dp = dailyPlan(m, c.code);
+      return '<tr><td class="lbl"><b>' + H(c.name || c.code) + '</b>' + eraTag(c.code) + '<small>' + H([m.campaignId ? 'ID ' + m.campaignId : '', m.placement, m.creative ? '소재 ' + m.creative : ''].filter(Boolean).join(' · ')) + '</small></td>'
+        + '<td class="lbl">' + H((m.startDate ? dot(m.startDate) : '') + ' ~ ' + (m.endDate ? dot(m.endDate) : '종료일 없음')) + '<small>' + H(m.status || '') + '</small></td>'
+        + '<td class="num">' + (m.budgetType === 'daily' ? '일 ' + W(N(m.dailyBudget)) : '총 ' + W(N(m.totalBudget) !== null ? N(m.totalBudget) : N(((doc.campaignStatus || {})[c.code] || {}).budget))) + '<small>일평균 ' + W(dp) + '</small></td>'
+        + '<td class="num">' + C(activeDays(m), '일') + '</td><td class="num">' + (plan === null ? na() : W(plan)) + '</td><td class="num"><b>' + W(cost) + '</b></td><td class="num">' + ((plan && cost !== null) ? P(cost / plan * 100, 1) : na()) + '</td></tr>'; }).join('');
+    const notes = cs.map(c => (metas[c.code] || {}).note).filter(Boolean).map(H);
+    box.innerHTML = '<div class="rvx-card"><h3 class="rvx-h">캠페인 구성 · 계획 예산 vs 실제 지출</h3><div class="table-wrap"><table class="dt rv3-t"><tr><th>캠페인 · 구분</th><th>운영 기간 · 상태</th><th class="num">예산 방식</th><th class="num">이 기간 운영일</th><th class="num">계획 예산</th><th class="num">실제 광고비</th><th class="num">집행률</th></tr>' + rows + '</table></div>'
+      + '<p class="rvx-note">계획 예산은 일평균 계획 예산 × 이 기간 운영일이에요(진행 중이면 조회 마지막 날까지). 실제 광고비는 구글 애즈 캠페인 화면 값이에요. 종료된 기존 캠페인은 과거 실적 비교 자료로 보존하고 현재 운영 캠페인과 구분해요.' + (notes.length ? '<br>' + notes.join('<br>') : '') + '</p></div>';
+  }
+
+  /* ---------- 문구 조정 · 분석 보완 ---------- */
+  function tweakTexts(){
+    document.querySelectorAll('#summaryGrid .rv-kpi-sub').forEach(el => { if(el.textContent === '두 캠페인 합계') el.textContent = '운영 캠페인 전체 합계'; });
+    document.querySelectorAll('#cumBox .rv-foot').forEach(el => { el.innerHTML = el.innerHTML.replace('구글 애즈에서 다시 조회한 값이에요', '구글 애즈에서 전체 캠페인(종료·상시·비교용)을 다시 조회한 값이에요'); });
+  }
+  const _an = analyze;
+  analyze = function(A, O){
+    const r = _an.apply(this, arguments);
+    try{
+      const IC = doc.infeedCompare || {}; const b = (IC.blocks || [])[0];
+      if(b && b.rows && b.rows.length >= 2){
+        const t = b.rows.map(x => { const cost = N(x.cost), cv = N(x.conversions); return (x.video || x.name) + ' ' + (cv ? Math.round(cost / cv).toLocaleString('en-US') + '원' : '산출 불가') + '(구독 ' + (cv === null ? '미수집' : cv) + '건)'; }).join(' vs ');
+        r.facts.push('인피드 영상 비교(' + md(b.start) + '~' + md(b.end) + ') 구독 1명당 비용: ' + t + '.');
+      }
+      const learn = (doc.data.campaigns || []).filter(c => hasNum(c) && metaOf(c.code).learning).map(c => c.name || c.code);
+      if(learn.length) r.holds.push('신규 캠페인 학습 중(' + learn.join('·') + ') — 단기 성과 변동만으로 효율이 낮다고 단정하지 않음.');
+    }catch(e){ console.warn('rv3 analyze', e); }
+    return r;
+  };
+
+  function rv3Render(){
+    if(!doc) return;
+    [renderSummary2, renderKey3, renderInfeed, renderConsult3, renderCampDetail, tweakTexts].forEach(f => { try{ f(); }catch(e){ console.warn('rv3', f.name, e); } });
+  }
+  window.rv3Render = rv3Render;
+  const _ra = renderAll;
+  renderAll = function(){ const r = _ra.apply(this, arguments); rv3Render(); return r; };
+  window.renderAll = renderAll;
+  if(window.adReportReady && typeof window.adReportReady.then === 'function') window.adReportReady.then(rv3Render);
 })();
 </script>
 </body>
